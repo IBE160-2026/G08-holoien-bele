@@ -13,7 +13,7 @@ Daniel confirmed ownership of the group's Vercel and Supabase projects on 2026-1
 | Database | PostgreSQL 17.11; November 9 query passed. On November 29 provider reports `INACTIVE` (paused); no new database query run |
 | Schema | `public` has no tables; no application migrations run |
 | Security advisor | No findings on the empty project; application security remains untested |
-| Vercel | Created November 29: `g08-skarmory/g08-holoien-bele`, Hobby; GitHub repo connected, production branch `main`; automatic Git deployments disabled; zero deployments |
+| Vercel | Created November 29: `g08-skarmory/g08-holoien-bele`, Hobby; GitHub repo connected, production branch `main`; build hold set after two unintended Git deployments from the setup branch |
 | Hosted database secret | `DATABASE_URL` stored in Vercel as a sensitive/Secret variable for Production only; Preview and Development unset |
 | GitHub CLI | 2.103.3 installed per-user; signed in as NorskNoobing using Windows keyring; repository WRITE access verified |
 | Docker | Engine 29.9.2 and Compose v5.6.1 available; `docker run --rm hello-world` passed outside agent sandbox |
@@ -23,7 +23,7 @@ Daniel confirmed ownership of the group's Vercel and Supabase projects on 2026-1
 
 [Open the Supabase project](https://supabase.com/dashboard/project/jyscyqgsztgokuveolgt).
 
-## Vercel project created; deployment deferred
+## Vercel project and deployment hold
 
 On 2026-11-29 Daniel created a new Vercel account and authorized CLI 68.0.0. Created the empty project through the authenticated API separately from deployment, then connected the existing GitHub repo. No framework was selected (`framework: null`) because current main has no runnable application/build manifest.
 
@@ -31,16 +31,17 @@ On 2026-11-29 Daniel created a new Vercel account and authorized CLI 68.0.0. Cre
 - Team: G08 Skarmory, slug `g08-skarmory`, ID `team_E02xJgVtoMouCZ05uXwt97ti`, Hobby plan.
 - Project: `g08-holoien-bele`, ID `prj_oz1j98Dr8WhB4hIlKT88AHfqspth`.
 - Git link verified: `IBE160-2026/G08-holoien-bele`, production branch `main`.
-- Deployment hold verified: `gitProviderOptions.createDeployments = "disabled"`. This deliberately prevents pushes/PRs from deploying until the app is ready. The deployment list was empty after project creation, Git linking and secret configuration.
+- The deployment list was empty immediately after setup. Vercel later produced two Git deployments from the setup branch, one Preview and one Production, while `gitProviderOptions.createDeployments` still read `disabled`. The Production alias returned HTTP 200 for a tracked Markdown file.
+- Set and verified the project’s Ignored Build Step as `exit 0` to skip subsequent builds. Existing deployments need separate handling. Vercel CLI requires the account owner to confirm a Production pause in an interactive terminal.
 - Production-only `DATABASE_URL` copied securely from Daniel's ignored `.env` via stdin and stored as a sensitive Vercel Secret. Only key/type/target metadata was read back; no secret value displayed or committed. The saved value is the previously tested session-pooler URI. Review transaction-pooler/driver settings before using it for the actual serverless runtime.
 - Local directory linked in ignored `.vercel/project.json`. CLI also generated ignored `.env.local` with a development OIDC token. Redundant CLI-added ignore rules were removed so the existing `.env.example` exception still works. No application dependency or tracked Vercel configuration added.
 
-Before the first deployment:
+Before the first application deployment:
 
 1. Restore the paused Supabase project when needed and verify the connection again.
 2. Once F01 provides the app, set its actual framework, root directory, build/output settings and required environment variables. Keep database access server-side.
 3. Set up separate test data/connection for Preview within the free budget; do not copy the Production secret to every PR by default.
-4. Remove the deployment hold by setting `gitProviderOptions.createDeployments` back to `"enabled"` in the project settings/API when ready, then deploy deliberately.
+4. Clear the Ignored Build Step and restore automatic Git deployments when ready. Resume Production traffic if it was paused and deploy the application.
 5. Verify the application and a PR preview, then add the observed production URL to README. Project creation and a saved secret are not a working application deployment.
 
 ## Supabase inactivity emails and current state
@@ -61,7 +62,7 @@ Store credentials in provider environment settings and ignored local environment
 
 ## Shared Supabase access
 
-Daniel owns the G08 Skarmory organization. On 2026-11-09 Daniel confirmed that Jakob created his own account, accepted the invitation and can see `g08-skarmory`. Daniel then supplied a screenshot of Jakob's Codex test report: `SELECT 1` passed in a read-only transaction, SSL was confirmed with TLS 1.3, and `.env` is ignored by Git. The report also states that no data changed and the URI/password were neither displayed nor committed. This is supplied test evidence from Jakob's environment; this agent did not rerun the test on his machine. The Vercel project was subsequently created on November 29; deployment remains deferred.
+Daniel owns the G08 Skarmory organization. On 2026-11-09 Daniel confirmed that Jakob created his own account, accepted the invitation and can see `g08-skarmory`. Daniel then supplied a screenshot of Jakob's Codex test report: `SELECT 1` passed in a read-only transaction, SSL was confirmed with TLS 1.3, and `.env` is ignored by Git. The report also states that no data changed and the URI/password were neither displayed nor committed. This is supplied test evidence from Jakob's environment; this agent did not rerun the test on his machine. The Vercel project was subsequently created on November 29; application deployment remains deferred.
 
 GitHub repository membership does not automatically grant Supabase dashboard access. Each developer uses their own Supabase account; no shared account password is needed. The onboarding steps below remain as reference:
 
@@ -80,7 +81,7 @@ Recommended minimal setup for this database-only application:
 |---|---|---|
 | Git repository | Blank `.env.example`, setup documentation and future migration files | Both developers through task PRs |
 | Each developer machine | Ignored `.env` with a private `DATABASE_URL` | Each developer |
-| Vercel Production | Server-only `DATABASE_URL` stored as a Secret; no deployment yet | Daniel as Vercel project owner |
+| Vercel Production | Server-only `DATABASE_URL` stored as a Secret for the future application | Daniel as Vercel project owner |
 | Future Vercel Preview | Its own test database connection; no production data | Daniel after preview separation is agreed |
 | GitHub Actions | Local disposable database for tests; no hosted DB secret currently needed | F01 CI setup |
 
