@@ -10,10 +10,11 @@ Daniel confirmed ownership of the group's Vercel and Supabase projects on 2026-1
 | Supabase project | `g08-skarmory` (`jyscyqgsztgokuveolgt`) |
 | Region | Stockholm, `eu-north-1`, explicitly confirmed by Daniel |
 | Cost quote | $0/month for project creation; no paid plan or add-on requested |
-| Database | PostgreSQL 17.11; test query succeeded; provider reports `ACTIVE_HEALTHY` |
+| Database | PostgreSQL 17.11; November 9 query passed. On November 29 provider reports `INACTIVE` (paused); no new database query run |
 | Schema | `public` has no tables; no application migrations run |
 | Security advisor | No findings on the empty project; application security remains untested |
-| Vercel | Daniel submitted a signup appeal; account/import pending; no deployment URL |
+| Vercel | Created November 29: `g08-skarmory/g08-holoien-bele`, Hobby; GitHub repo connected, production branch `main`; build hold set after two unintended Git deployments from the setup branch |
+| Hosted database secret | `DATABASE_URL` stored in Vercel as a sensitive/Secret variable for Production only; Preview and Development unset |
 | GitHub CLI | 2.103.3 installed per-user; signed in as NorskNoobing using Windows keyring; repository WRITE access verified |
 | Docker | Engine 29.9.2 and Compose v5.6.1 available; `docker run --rm hello-world` passed outside agent sandbox |
 | Daniel's local hosted database connection | Ignored `.env` configured; session-pooler authentication and read-only `SELECT 1` passed from local Docker psql 17.11; client reports TLS 1.3 |
@@ -22,13 +23,32 @@ Daniel confirmed ownership of the group's Vercel and Supabase projects on 2026-1
 
 [Open the Supabase project](https://supabase.com/dashboard/project/jyscyqgsztgokuveolgt).
 
-## Vercel account and import
+## Vercel project and deployment hold
 
-1. Daniel submitted the required signup appeal; await Vercel's response. Once cleared, complete a Hobby account at [Vercel signup](https://vercel.com/signup), using Continue with GitHub and his course GitHub account. Daniel completes sign-in and any account terms himself.
-2. Use one Vercel project for `IBE160-2026/G08-holoien-bele`. Check for an existing project before importing. The supplied teacher announcement says the organization GitHub integration is already installed; do not reinstall it or change GitHub settings as part of this task.
-3. After F01 provides a deployable app, choose Add New / Project and import the group repository. Confirm the actual framework, root directory, build command and output from the app. Today the repository has planning artifacts and no runnable app, so these values cannot yet be verified.
-4. Confirm production branch `main`; configure server-only environment variables against the agreed application contract. Keep preview data separate from production. R01 must decide how to achieve this within the free budget before database-backed previews run.
-5. Deploy, verify the actual application and a PR preview, and add the observed production URL to README. A connected repo or successful static placeholder would not establish that the game works.
+On 2026-11-29 Daniel created a new Vercel account and authorized CLI 68.0.0. Created the empty project through the authenticated API separately from deployment, then connected the existing GitHub repo. No framework was selected (`framework: null`) because current main has no runnable application/build manifest.
+
+- [Project dashboard](https://vercel.com/g08-skarmory/g08-holoien-bele)
+- Team: G08 Skarmory, slug `g08-skarmory`, ID `team_E02xJgVtoMouCZ05uXwt97ti`, Hobby plan.
+- Project: `g08-holoien-bele`, ID `prj_oz1j98Dr8WhB4hIlKT88AHfqspth`.
+- Git link verified: `IBE160-2026/G08-holoien-bele`, production branch `main`.
+- The deployment list was empty immediately after setup. Vercel later produced two Git deployments from the setup branch, one Preview and one Production, while `gitProviderOptions.createDeployments` still read `disabled`. The Production alias returned HTTP 200 for a tracked Markdown file.
+- Set and verified the project’s Ignored Build Step as `exit 0` to skip subsequent builds. Existing deployments need separate handling. Vercel CLI requires the account owner to confirm a Production pause in an interactive terminal.
+- Production-only `DATABASE_URL` copied securely from Daniel's ignored `.env` via stdin and stored as a sensitive Vercel Secret. Only key/type/target metadata was read back; no secret value displayed or committed. The saved value is the previously tested session-pooler URI. Review transaction-pooler/driver settings before using it for the actual serverless runtime.
+- Local directory linked in ignored `.vercel/project.json`. CLI also generated ignored `.env.local` with a development OIDC token. Redundant CLI-added ignore rules were removed so the existing `.env.example` exception still works. No application dependency or tracked Vercel configuration added.
+
+Before the first application deployment:
+
+1. Restore the paused Supabase project when needed and verify the connection again.
+2. Once F01 provides the app, set its actual framework, root directory, build/output settings and required environment variables. Keep database access server-side.
+3. Set up separate test data/connection for Preview within the free budget; do not copy the Production secret to every PR by default.
+4. Clear the Ignored Build Step and restore automatic Git deployments when ready. Resume Production traffic if it was paused and deploy the application.
+5. Verify the application and a PR preview, then add the observed production URL to README. Project creation and a saved secret are not a working application deployment.
+
+## Supabase inactivity emails and current state
+
+Checked Daniel's inbox on 2026-11-29. Supabase sent an inactivity warning on November 15 and a pause confirmation on November 16 for `g08-skarmory` (`jyscyqgsztgokuveolgt`). The confirmation says the Free project paused after seven inactive days and can be restored through the dashboard. Live project metadata confirms `INACTIVE`; the earlier November 9 connection tests are historical evidence, not a current availability check.
+
+No restore, paid upgrade, replacement database or keep-alive automation was performed. The user asked to check the emails; creating the Vercel project and saving its database secret does not require waking the database. Restore from the [Supabase project dashboard](https://supabase.com/dashboard/project/jyscyqgsztgokuveolgt) when development/deployment needs it, then recheck connectivity. See the current [pausing documentation](https://supabase.com/docs/guides/platform/free-project-pausing) for restoration terms; the November 16 email mentions 90 days, while current public documentation lists a longer window, so do not treat the old email as a permanent policy guarantee.
 
 The announcement supplies course context; it does not make Supabase a course requirement. The team previously selected Supabase for hosted PostgreSQL and app-owned username/password authentication. Local delivery still uses the agreed Docker Compose stack with plain PostgreSQL.
 
@@ -42,7 +62,7 @@ Store credentials in provider environment settings and ignored local environment
 
 ## Shared Supabase access
 
-Daniel owns the G08 Skarmory organization. On 2026-11-09 Daniel confirmed that Jakob created his own account, accepted the invitation and can see `g08-skarmory`. Daniel then supplied a screenshot of Jakob's Codex test report: `SELECT 1` passed in a read-only transaction, SSL was confirmed with TLS 1.3, and `.env` is ignored by Git. The report also states that no data changed and the URI/password were neither displayed nor committed. This is supplied test evidence from Jakob's environment; this agent did not rerun the test on his machine. Vercel signup appeal/import remains pending.
+Daniel owns the G08 Skarmory organization. On 2026-11-09 Daniel confirmed that Jakob created his own account, accepted the invitation and can see `g08-skarmory`. Daniel then supplied a screenshot of Jakob's Codex test report: `SELECT 1` passed in a read-only transaction, SSL was confirmed with TLS 1.3, and `.env` is ignored by Git. The report also states that no data changed and the URI/password were neither displayed nor committed. This is supplied test evidence from Jakob's environment; this agent did not rerun the test on his machine. The Vercel project was subsequently created on November 29; application deployment remains deferred.
 
 GitHub repository membership does not automatically grant Supabase dashboard access. Each developer uses their own Supabase account; no shared account password is needed. The onboarding steps below remain as reference:
 
@@ -61,7 +81,7 @@ Recommended minimal setup for this database-only application:
 |---|---|---|
 | Git repository | Blank `.env.example`, setup documentation and future migration files | Both developers through task PRs |
 | Each developer machine | Ignored `.env` with a private `DATABASE_URL` | Each developer |
-| Future Vercel Production | Server-only `DATABASE_URL` in project environment settings | Daniel as Vercel project owner |
+| Vercel Production | Server-only `DATABASE_URL` stored as a Secret for the future application | Daniel as Vercel project owner |
 | Future Vercel Preview | Its own test database connection; no production data | Daniel after preview separation is agreed |
 | GitHub Actions | Local disposable database for tests; no hosted DB secret currently needed | F01 CI setup |
 
@@ -81,7 +101,7 @@ For Daniel's first local client test, an ignored `.env` has been created from th
 
 The official `postgres:17-alpine` Docker image is cached for a disposable PostgreSQL client test (`psql` 17.11 verified). It is only a client for the hosted database in this check; no local database server or volume was created. Daniel saved the private URI/password in `.env`; the agent added the missing `sslmode=require` option without displaying the secret. Session-pooler authentication and read-only `SELECT 1` passed from this machine, and psql's `\conninfo` reported TLS 1.3. Database-side `pg_stat_ssl` is not the client-to-pooler TLS check; use the client's connection information for this hop. No tables or application data changed, and test containers used `--rm`. This does not establish that the future backend loads `.env` correctly.
 
-Once Vercel signup is approved, import the existing GitHub repo, add `DATABASE_URL` for the intended environment, and deploy the actual backend. Pushing code to GitHub does not upload local `.env` values. Keep the current shared hosted database to disposable development/test data until production/preview separation is established. Do not enable paid database branching or provision another project as an implicit part of onboarding.
+Vercel signup, repository linking and the Production `DATABASE_URL` secret are now configured. Pushing code to GitHub does not upload local `.env` values. Keep the current shared hosted database to disposable development/test data until production/preview separation is established. Do not enable paid database branching or provision another project as an implicit part of onboarding.
 
 ## Local tool setup
 
@@ -97,7 +117,8 @@ After pulling this setup branch (or main after its PR merges), Daniel and Jakob 
 
 ## Remaining verification
 
-- Vercel account, project import, Git linkage and production branch.
+- Restore paused Supabase when needed and recheck database connectivity.
+- Configure the actual app and re-enable automatic Git deployments only when ready.
 - R01/F01 app framework, server-only environment contract, migration process and preview data separation.
 - Runtime connection from the deployed application, account isolation and persisted progress.
 - Production URL in README and working per-PR preview.
