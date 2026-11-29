@@ -32,7 +32,7 @@ On 2026-11-29 Daniel created a new Vercel account and authorized CLI 68.0.0. Cre
 - Project: `g08-holoien-bele`, ID `prj_oz1j98Dr8WhB4hIlKT88AHfqspth`.
 - Git link verified: `IBE160-2026/G08-holoien-bele`, production branch `main`.
 - The deployment list was empty immediately after setup. Vercel later produced two Git deployments from the setup branch, one Preview and one Production, while `gitProviderOptions.createDeployments` still read `disabled`. The Production alias returned HTTP 200 for a tracked Markdown file.
-- Set and verified the project’s Ignored Build Step as `exit 0` to skip subsequent builds. Existing deployments need separate handling. Vercel CLI requires the account owner to confirm a Production pause in an interactive terminal.
+- Set and verified the project’s Ignored Build Step as `exit 0` to skip subsequent builds. Daniel paused the Vercel project on November 29. Unauthenticated GET requests to `/` and `/.docs/hosting-setup.md` on the Production alias (`g08-holoien-bele.vercel.app`), team alias (`g08-holoien-bele-g08-skarmory.vercel.app`) and original deployment hostname (`g08-holoien-bele-oess80oxg-g08-skarmory.vercel.app`) all returned HTTP 503 with `X-Vercel-Error: DEPLOYMENT_PAUSED`. The Markdown path previously returned HTTP 200.
 - Production-only `DATABASE_URL` copied securely from Daniel's ignored `.env` via stdin and stored as a sensitive Vercel Secret. Only key/type/target metadata was read back; no secret value displayed or committed. The saved value is the previously tested session-pooler URI. Review transaction-pooler/driver settings before using it for the actual serverless runtime.
 - Local directory linked in ignored `.vercel/project.json`. CLI also generated ignored `.env.local` with a development OIDC token. Redundant CLI-added ignore rules were removed so the existing `.env.example` exception still works. No application dependency or tracked Vercel configuration added.
 
@@ -41,7 +41,7 @@ Before the first application deployment:
 1. Restore the paused Supabase project when needed and verify the connection again.
 2. Once F01 provides the app, set its actual framework, root directory, build/output settings and required environment variables. Keep database access server-side.
 3. Set up separate test data/connection for Preview within the free budget; do not copy the Production secret to every PR by default.
-4. Clear the Ignored Build Step and restore automatic Git deployments when ready. Resume Production traffic if it was paused and deploy the application.
+4. Clear the Ignored Build Step and restore automatic Git deployments when ready. Coordinate resuming Production traffic with the first application deployment.
 5. Verify the application and a PR preview, then add the observed production URL to README. Project creation and a saved secret are not a working application deployment.
 
 ## Supabase inactivity emails and current state
