@@ -21,3 +21,8 @@ Daniel requested that the skills and docs reflect Docker's role in both local de
 ### Open items
 
 - F01 supplies the Compose stack and README instructions. I01 rehearses clean startup, key-free play and restart with retained storage. See the [shared register](../../.docs/team-work.md#task-register).
+
+### Branch synchronization at 14:07 Oslo time
+
+- After PR #9 landed, merged current `main` into the PR #8 branch as `be4e7fb`. Resolved the overlap in the team register and personal open items by keeping the Docker evaluation and human playtest entries from their respective PRs.
+- Verified 12 relative Markdown links, the four BMAD workflow resolutions, the combined PRD requirements and a clean whitespace check. The Compose application stack and the evaluation rehearsal remain tracked under F01 and I01.
