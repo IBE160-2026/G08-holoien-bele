@@ -2,7 +2,7 @@
 title: "Product Brief: AI Detective Game"
 status: final
 created: 2026-09-16
-updated: 2026-11-08
+updated: 2026-11-30
 ---
 
 # AI Detective Game
@@ -61,7 +61,7 @@ Start with 12 AI-agent sessions: six blind investigations and six directed sessi
 
 ## Schedule and assessment
 
-Target a **near-complete product by 2026-11-21**, with subsequent time for final checks, corrections, reflection and submission preparation rather than a planned delay. Both code/functionality and group reflection are due **2026-12-05**. Weekly team hours remain open.
+Both code/functionality and the group reflection are due **15 December 2026 at 15:00 (Oslo time)**. Allow time before submission for final checks, corrections and reflection. Weekly team hours remain open.
 
 The portfolio comprises code/functionality (70%) and group reflection (30%); there is no oral examination. See [addendum.md](addendum.md) for assessment obligations, sources and implementation context.
 

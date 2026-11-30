@@ -30,8 +30,9 @@ Statuses: `ready`, `needs-input`, `blocked`, `in-progress`, `review`, `done`. `d
 | G02 | Investigation/accusation/results experience and deliberate reveal, including UI/backend/tests (FR-5–FR-13/FR-15) | Jakob | Daniel | blocked — U01/G01 and A02 integration interface |
 | A03 | Landing, briefing/rules, player navigation and agreed shared presentation components (FR-14 and U01) | Daniel | Jakob | blocked — U01/F01; coordinate shared components before G02 |
 | I01 | Integrate slices; verify ownership isolation, duplicate/stale action handling, retained saves, clean key-free Compose startup, hosted preview and README | Daniel (joint execution) | Jakob | blocked — A02/G02/A03; use full FR/NFR checks |
-| T01 | Six blind + six directed starting agent sessions, verified fixes/reruns, then three human sessions; evidence and pacing decisions | Jakob (joint execution) | Daniel | blocked — I01; test the other person's area too |
+| T01 | Six blind + six directed starting agent sessions and verified fixes/reruns, then three uncoached human sessions. Collect pre-reveal verdict explanations, revise instructions or verdict wording when confusion recurs, and retest | Jakob (joint execution) | Daniel | blocked — I01; use the PRD's SM-3 criteria and test the other person's area too |
 | D01 | Group reflection and evidence trail, citing shared decisions and each person's implementation/review work | Daniel (joint writing) | Jakob | ready — collect evidence continuously; final conclusions depend on T01 |
+| C04 | Update the submission deadline in the active planning docs, clarify PRD requirements and document human playtest follow-up | Daniel | Jakob | done on landing — [PR #9](https://github.com/IBE160-2026/G08-holoien-bele/pull/9); deadline, requirement IDs and links checked |
 
 ## Ready-task record
 
@@ -51,4 +52,4 @@ Until a separate task tracker is adopted, confirm new claims with the teammate o
 
 Follow [CONTRIBUTING.md](../CONTRIBUTING.md). The owner self-reviews the final PR state and verifies acceptance evidence. Ask the review buddy for another perspective when useful, especially for shared or risky changes; do not wait for mandatory approval. Pairing/review contributions are recorded honestly. Do not use another account or pretend that an agent review is someone else's sign-off.
 
-Target a near-complete product by **2026-11-21**; code/functionality and reflection are due **2026-12-05**. Weekly hours remain intentionally open, so this register does not invent person-day estimates. If capacity threatens the target, jointly reduce unapproved work rather than silently drop required features. Every feature owner supplies test evidence; integration is continuous, not a final-week handoff.
+The original internal target for a near-complete product was 21 November 2026. Code/functionality and the group reflection are due **15 December 2026 at 15:00 (Oslo time)**. Weekly hours remain open. If capacity threatens submission, agree on scope changes as a team. Every feature owner supplies test evidence and integrates work throughout development.
