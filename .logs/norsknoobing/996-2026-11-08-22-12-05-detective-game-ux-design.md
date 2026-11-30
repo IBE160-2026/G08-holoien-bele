@@ -25,3 +25,17 @@ After approving the complete case including its admission-based ending, the user
 
 - Ask the user for visual feeling/references or dislikes, the interview screen's information priorities and displayed game name; then capture further layout/navigation/component/state/responsive/accessibility choices. Tracked in [issues.md](issues.md).
 - Complete the two UX spines, visual references/mocks as useful, and the workflow's review/coverage decisions before finalizing UX. Architecture and implementation stories follow; no UI-system choice is implied by the current sources.
+
+## 2026-11-30 kl. 14:51 — NorskNoobing
+
+### Oppgave
+Skisser alle spillflatene i ti ulike SVG-konsepter med særlig vekt på avhør, landingsside og spillerside.
+
+### Plan
+Bruk BMAD UX-kildene og Impeccable fra C05. Fordel ti retninger på ti subagenter i puljer, samle dem i et lokalt galleri og sammenlign samme avhør på tvers av retningene.
+
+### Resultat
+[Konseptgalleriet](../../.docs/planning-artifacts/ux-designs/ux-G08-holoien-bele-2026-11-08/concepts/index.html) viser 22 sider og tilstander per retning. Fire trinn viser gratis personbytte, et betalt spørsmål, automatisk bevisinnsamling og gratis gjenlesing. Chrome rendret alle 220 visningene uten tekstoverlapp eller tekst utenfor rammen. Alle 30 frittstående SVG-filer ble XML-validert. Impeccables lokale motor manglet, så veiledningen ble brukt direkte. Spillkjøring i Compose og Vercel gjelder senere implementasjon. Konseptcommit 748d07f, [utkast-PR 10](https://github.com/IBE160-2026/G08-holoien-bele/pull/10).
+
+### Åpne punkter
+Vurder retningene, velg visuell identitet og informasjonshierarki for avhøret, og fullfør U01-kontraktene.
