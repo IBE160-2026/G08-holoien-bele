@@ -26,3 +26,8 @@ Daniel requested that the skills and docs reflect Docker's role in both local de
 
 - After PR #9 landed, merged current `main` into the PR #8 branch as `be4e7fb`. Resolved the overlap in the team register and personal open items by keeping the Docker evaluation and human playtest entries from their respective PRs.
 - Verified 12 relative Markdown links, the four BMAD workflow resolutions, the combined PRD requirements and a clean whitespace check. The Compose application stack and the evaluation rehearsal remain tracked under F01 and I01.
+
+### Merge readiness at 14:08 Oslo time
+
+- The user authorized merging PR #8. Reviewed the documentation and workflow overrides against current `main` and confirmed a clean whitespace check and GitHub mergeability. Application runtime and preview checks are inapplicable to this guidance update.
+- [PR #8](https://github.com/IBE160-2026/G08-holoien-bele/pull/8) records the merge outcome. F01 and I01 remain open in `issues.md`.
