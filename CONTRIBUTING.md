@@ -49,8 +49,18 @@ A PR is ready only when its owner has:
 - completed the task's acceptance criteria and linked the task/FR IDs;
 - run relevant available checks and recorded commands/results and any limitations;
 - added/updated meaningful tests for new application behaviour;
+- verified the affected flow in Docker Compose for changes to application behaviour, startup, configuration or migrations, with commands and results recorded in the PR;
 - checked the Vercel preview for UI/deployment changes, or recorded a reason it is not applicable;
 - synchronized with `main`, resolved conflicts and updated docs/session logs.
+
+Docker Compose is the primary path for local development and teacher evaluation
+(NFR-2). Prioritize keeping it runnable. Vercel previews verify hosted behaviour
+(NFR-3). Record each environment's results independently, including any checks
+you could not run.
+
+For submission readiness, verify `docker compose up --build` from a clean
+checkout, a full core playthrough without hosted credentials and a restart with
+retained storage.
 
 The owner self-reviews the final diff and test evidence and checks the important flow. A second-person approval is **not required**: the author may merge a ready PR without waiting for the teammate. Request optional help for authentication, migrations, shared interfaces, deployment changes or uncertainty; do not record an approval that did not happen. Resolve any review feedback/conversations that were actually raised. After new commits, refresh the self-review and rerun affected checks.
 

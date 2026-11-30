@@ -1,5 +1,11 @@
 # Hosting setup
 
+Docker Compose with local PostgreSQL is the primary path for development and
+teacher evaluation. Its full core flow must work from a clean checkout without
+hosted accounts or credentials. This guide records Vercel and Supabase setup for
+the hosted application and PR previews. See the [README](../README.md#lokal-utvikling-og-evaluering)
+for local delivery and the [team register](team-work.md#task-register) for F01 and I01.
+
 ## Setup status
 
 Daniel confirmed ownership of the group's Vercel and Supabase projects on 2026-11-09. H01 covers provider setup; R01/F01 retain framework, schema, migration and application configuration decisions.
