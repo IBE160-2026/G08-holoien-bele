@@ -1,6 +1,6 @@
 # PRD supporting context
 
-Updated: 2026-11-08. The [PRD](prd.md) builds on the [brief](../../briefs/brief-G08-holoien-bele-2026-09-16/brief.md) and [brief addendum](../../briefs/brief-G08-holoien-bele-2026-09-16/addendum.md). Source history and teacher evidence remain there; PRD decisions confirmed later in the conversation refine the baseline as described below. The append-only `.memlog.md` holds decision history.
+Updated: 2026-11-30. The [PRD](prd.md) builds on the [brief](../../briefs/brief-G08-holoien-bele-2026-09-16/brief.md) and [brief addendum](../../briefs/brief-G08-holoien-bele-2026-09-16/addendum.md). Source history and teacher evidence remain there; PRD decisions confirmed later in the conversation refine the baseline as described below. The append-only `.memlog.md` holds decision history.
 
 ## Confirmed refinements to the brief
 
@@ -62,7 +62,7 @@ The password-length, Unicode and common-password policy is informed by [NIST SP 
 | Limits | Server-enforced expiry after 30 minutes without a user-initiated authenticated request, or 8 hours after sign-in, whichever occurs first. Background polling must not extend inactivity. Requests from deliberately reviewing/hinting/playing count as activity when they reach the server; scrolling alone does not. |
 | Browser and devices | No remember-me option. A persistent session cookie can survive browser closure within those limits. Multiple device sessions are allowed; the existing first-valid-action policy protects the shared attempt. |
 | Logout | End the current browser session on the server and clear its cookie. Other device sessions remain subject to their own expiry. No log-out-all-devices feature is added. |
-| Expired requests | Reject new authenticated game actions before mutating progress or spending a turn. Show `Your session has expired. Sign in to continue. Your saved progress is safe.` |
+| Expired requests | Reject new game actions submitted with an expired session before changing progress or spending a turn. Show `Your session has expired. Sign in to continue. Your saved progress is safe.` |
 | After signing in again | Restore the current saved state; do not automatically resubmit a previously pending accusation, restart or question. Reconcile any earlier uncertain completed action using NFR-1. Expiry/logout do not delete the account, active attempt or latest completed result. |
 
 Idle/absolute expiry and server enforcement follow the approach described by the [OWASP Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html). The specific limits above are approved settings for this short-session game.
@@ -80,6 +80,6 @@ Idle/absolute expiry and server enforcement follow the approach described by the
 
 Use the PRD FR/NFR IDs as stable references in stories and evidence. The brief's eight criteria are preserved across ownership, accounting/retry, zero-turn review, unlocks, resume, verdicts, deliberate reveal and clean key-free startup checks. Add tests for later refinements such as confirmations, free repeats, hints and retained results.
 
-For blind agent sessions, give only player-visible information and avoid solution contamination across runs. Directed checks may use the known case specification. Record browser versions, viewport/zoom settings and timing setup. Students verify agent findings; human sessions assess readability, pacing and verdict understanding rather than guarantee a win rate. No actual agent or human playtests have been run as part of writing this PRD.
+For blind agent sessions, give only player-visible information and avoid solution contamination across runs. Directed checks may use the known case specification. Record browser versions, viewport/zoom settings and timing setup. Students verify agent findings. In the three uncoached human sessions, ask each tester to explain their verdict before the solution reveal. Use the [SM-3 follow-up rule](prd.md#success-criteria-and-verification) to revise the relevant instructions or verdict wording and retest recurring confusion. No actual agent or human playtests have been run as part of writing this PRD.
 
-Keep AI-assisted development/testing evidence separate from optional runtime AI. The 2026-11-21 near-complete-product target and 2026-12-05 submission remain unchanged; weekly capacity is deliberately open. Optional model/provider costs are deferred until an AI extension is explicitly pursued.
+Keep AI-assisted development/testing evidence separate from optional runtime AI. Code/functionality and the group reflection are due **15 December 2026 at 15:00 (Oslo time)**. Optional model/provider costs are deferred until an AI extension is explicitly pursued.

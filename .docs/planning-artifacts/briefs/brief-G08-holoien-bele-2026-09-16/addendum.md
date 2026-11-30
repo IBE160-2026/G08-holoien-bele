@@ -8,7 +8,7 @@ The product decisions come from team discussions on 2026-09-16, 2026-09-19, 2026
 
 The four-page assignment proposal, *Prosjektforslag: Programmering med KI*, permits self-defined projects and invites instructor feedback (p. 1). Difficulty influences assessment, but it supplies no detailed rubric or grade guarantee. Medium examples include a course FAQ chatbot (p. 4); hard examples include project-management simulation (p. 2) and calibrated exam assessment (p. 3). This game is the team's own project. The personal-machine source path has been removed for repository portability.
 
-The examination description supplied by the user specifies groups of 1-4, code/functionality at 70%, and group reflection at 30%. Document AI-assisted development, student quality assurance, challenges, solutions and ethical and technological implications. The user confirms there is no oral examination. Both components are due 2026-12-05.
+The examination description supplied by the user specifies groups of 1-4, code/functionality at 70%, and group reflection at 30%. Document AI-assisted development, student quality assurance, challenges, solutions and ethical and technological implications. The user confirms there is no oral examination. The updated deadline for both components is **15 December 2026 at 15:00 (Oslo time)**.
 
 The teacher's reply supplied on 2026-09-19 requires fullstack development and a database at every difficulty level. Local execution is sufficient; source code and a Docker file are required. Hosting may use free tiers. The user's subsequent requirement is more specific: the entire website must run through one `docker-compose.yml`.
 
@@ -90,7 +90,7 @@ After agent testing and corrections, have three people outside the team play wit
 
 ## Schedule and reflection
 
-Aim for a near-complete product by **2026-11-21**. Use the remaining period for final checks, corrections, reflection and submission preparation, rather than plan to defer core features. Both submission components remain due **2026-12-05**. Weekly hours remain open. The user's expectation that the teacher's parallel app work runs over approximately two weeks is context, not a confirmed revised deadline.
+The original internal target for a near-complete product was 21 November 2026. Use the time before the confirmed submission deadline for core implementation, final checks, corrections and reflection. Weekly hours remain open.
 
 Retain representative AI suggestions, agent playtest reports, student assessments, corrections and test results. Distinguish AI-assisted development/testing from AI dialogue as a product feature. Explain the scope reduction in the reflection and trace teacher feedback through decisions, requirements, implementation and checks. Record observed limitations honestly.
 
