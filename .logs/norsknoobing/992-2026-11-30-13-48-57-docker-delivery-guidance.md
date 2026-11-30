@@ -1,0 +1,23 @@
+# Docker delivery guidance
+
+## 2026-11-30 kl. 13:48 — NorskNoobing
+
+### Task
+
+Daniel requested that the skills and docs reflect Docker's role in both local development and teacher evaluation and give it priority alongside hosted deployment.
+
+### Plan
+
+- Check the approved delivery requirements and PR verification guidance.
+- Update the README, project instructions, PRD, team workflow and BMAD team overrides.
+- Verify the links and overrides, then publish the documentation change for review.
+
+### Results
+
+- `41441d9` makes Docker Compose the primary local development and evaluation path and documents independent Vercel and Supabase checks for the hosted path. The branch is published as [draft PR #8](https://github.com/IBE160-2026/G08-holoien-bele/pull/8).
+- Whitespace checks passed. Five relative Markdown links and anchors resolved. The BMAD resolver loaded the Architecture and Build overrides for both Codex and Claude.
+- The repository has no application Compose stack yet. This documentation change supplies no application runtime evidence.
+
+### Open items
+
+- F01 supplies the Compose stack and README instructions. I01 rehearses clean startup, key-free play and restart with retained storage. See the [shared register](../../.docs/team-work.md#task-register).
