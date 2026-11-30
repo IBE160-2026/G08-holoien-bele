@@ -2,7 +2,7 @@
 title: "PRD: AI Detective Game"
 status: final
 created: 2026-11-08
-updated: 2026-11-08
+updated: 2026-11-30
 ---
 
 # PRD: AI Detective Game
@@ -21,7 +21,7 @@ The approved case is [The Last Invoice, version 1.0](case-spec.md): a small-comp
 
 ## Required scope and non-goals
 
-Required: one fixed murder case, three characters, an initial six-item evidence set, selectable authored dialogue, confrontations, turns, verdicts, accounts, saved progress, latest completed-attempt review, rules, hints and the delivery requirements below. A serious tone does not require graphic content.
+Required: one fixed murder case, three characters, six evidence items in total (two available at the start and four discovered during play), selectable authored dialogue, confrontations, turns, verdicts, accounts, saved progress, latest completed-attempt review, rules, hints and the delivery requirements below. A serious tone does not require graphic content.
 
 Outside required scope: runtime AI, free-text questioning, case variations, generated plots, alternative valid proof sets, full attempt history, email verification, social login, email-based recovery, cross-installation save synchronization and phone-specific features. Optional extensions receive no planned development time. Use the same case on replay.
 
@@ -117,7 +117,7 @@ Acceptance: a new confrontation consumes one turn even when unsuccessful. An uns
 
 #### FR-9 — Turn accounting
 
-Start each attempt with 12 turns shared across all characters, adjustable through documented playtesting. Charge one turn per new question, follow-up or confrontation exchange. Realizes UJ-4.
+Start each attempt with 12 turns shared across all characters. Changing the starting budget requires a recorded team decision based on playtest evidence. Charge one turn per new question, follow-up or confrontation exchange. Realizes UJ-4.
 
 Acceptance: completed new exchanges decrement the counter exactly once. Switching, rereading, repeated unchanged confrontation responses, evidence review and hints cost zero. Remaining turns are visible during investigation. Technical failure/retry behaviour follows NFR-1.
 
@@ -165,7 +165,7 @@ Acceptance: explain charged/free actions, the shared budget, evidence collection
 
 Offer free prewritten guidance based on current progress. Realizes UJ-4.
 
-Acceptance: requesting a hint consumes no turn and does not require runtime AI. It suggests a useful action without naming the culprit, identifying the required proof set or revealing the solution. Hint-changing progress means an explicitly authored discovery milestone, such as collecting evidence or unlocking testimony; it does not mean every action or turn deduction. Repeat requests return the same hint until a relevant milestone changes, except that reaching zero turns switches to guidance for reviewing collected material rather than unavailable questioning. Spending a turn without a milestone does not otherwise advance the hint. The case specification must define the exact milestone-to-hint selection, priority and fallback conditions before implementation.
+Acceptance: requesting a hint consumes no turn and does not require runtime AI. It suggests a useful action without naming the culprit, identifying the required proof set or revealing the solution. Use the [approved milestone and hint table](case-spec.md#milestones-and-deterministic-hints) for selection, priority and fallback. Repeat requests return the same hint until a discovery milestone changes which rule applies or the budget reaches zero. At zero turns, hints guide review of collected material. Spending a turn without a discovery milestone leaves the hint unchanged while turns remain.
 
 ## Cross-cutting requirements
 
@@ -181,10 +181,10 @@ Acceptance: requesting a hint consumes no turn and does not require runtime AI. 
 
 - **SM-1 — Functional completion:** Verify FR-1 through FR-15 and NFR-1 through NFR-7, including all three verdict outcomes, owner isolation and a complete key-free Compose playthrough. This expands the brief's eight functional criteria into implementable checks.
 - **SM-2 — Agent testing:** Start with 12 sessions: six blind investigations using only player-visible information and six directed sessions covering wrong accusations, insufficient proof, exhausted turns, hints, restart and resume. Students verify findings, fix blockers and rerun affected scenarios before human testing. Twelve is a starting plan, not a cap; record instructions, paths, findings and corrections.
-- **SM-3 — Human evaluation:** After agent testing/corrections, three people outside the team play without coaching. Record duration against the approximately 15-minute target, confusing interactions and understanding of verdict/evidence. Record observations and resulting decisions rather than invent a pass percentage from three participants.
+- **SM-3 — Human evaluation:** After agent testing and corrections, three people outside the team play without coaching. Before revealing the solution, ask each tester to explain in their own words why they received their verdict. Record duration against the approximately 15-minute pacing target, confusing interactions and the tester's explanation. If two or more testers encounter the same confusion, revise the relevant instructions or verdict wording and retest that part of the flow. Record the change and the retest outcome.
 - **SM-C1 — Counter-metrics:** Do not optimize for every player winning, rapid completion through guessing, hint avoidance or progression to other games. Assess understandable, evidence-based play rather than perfect scores.
 
-Retain AI suggestions, student assessments, test evidence and corrections for the course reflection. The portfolio comprises code/functionality (70%) and group reflection (30%); there is no oral examination. Both are due 2026-12-05. Target a near-complete product by 2026-11-21, followed by final checks, corrections, reflection and submission preparation. Weekly hours remain open.
+Retain AI suggestions, student assessments, test evidence and corrections for the course reflection. The portfolio comprises code/functionality (70%) and group reflection (30%); there is no oral examination. Both are due **15 December 2026 at 15:00 (Oslo time)**. See the [team register](../../../team-work.md#review-milestones-and-dates) for scheduling.
 
 ## Implementation readiness
 
@@ -210,6 +210,6 @@ Before dependent implementation, produce and approve the UX contracts, architect
 - **Approved case maintenance:** team; implement version 1.0 verbatim. Record and approve any future content/rule revision, update both case representations and rerun model validation before implementation changes. Do not silently invent facts through technical requirements.
 - **Agent tools and individual scenario assignments:** team/test planning; resolve before the first agent sessions. Use the agreed six-blind/six-directed starting plan.
 - **Concrete test environments for usability and response time:** team/UX/QA; use the approved viewport/zoom settings and sample criteria in NFR-5/NFR-6. Record browser versions, machine/Docker configuration, fixtures and observations when executing; do not substitute looser bounds without a recorded scope decision.
-- **Weekly capacity:** team; remains open by explicit choice, revisit if the 2026-11-21 target is threatened.
+- **Weekly capacity:** team; revisit if capacity threatens the submission deadline.
 
 No unconfirmed product assumptions are used to expand scope. Alex is only an illustrative name; fine visual design, transport choices and provider setup are downstream work, not implicit new requirements.
