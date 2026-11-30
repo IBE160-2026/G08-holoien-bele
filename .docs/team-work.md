@@ -37,6 +37,8 @@ Statuses: `ready`, `needs-input`, `blocked`, `in-progress`, `review`, `done`. `d
 
 ## Ready-task record
 
+C05 — Jakob (git: korok2): install Impeccable for personal Codex use before UX work. Branch: `codex/c05-impeccable-setup`. Scope: tooling installation and its record; no UX decisions or U01 ownership changes. Acceptance: official skill installed and files verified; achieved with Impeccable 4.12.0 on 2026-11-30. No application tests apply. Status: review; draft PR creation pending because GitHub CLI/connector is unavailable. [Compare/create PR](https://github.com/IBE160-2026/G08-holoien-bele/compare/main...codex/c05-impeccable-setup). No dependencies.
+
 Before moving a story to `in-progress`, record its objective, acceptance/FR IDs, owner, optional review buddy, dependencies, affected area, branch and expected tests. Keep its PR link, actual test results, blocker and next action current. Both can amend allocations by agreement; record the change before simultaneous editing starts.
 
 Until a separate task tracker is adopted, confirm new claims with the teammate on Discord and link the draft PR. An unmerged branch edit is not yet reflected in `main`'s copy of this register; use the draft PR for live progress and coordinate register edits. Do not maintain an independent personal assignment list with different owners.
