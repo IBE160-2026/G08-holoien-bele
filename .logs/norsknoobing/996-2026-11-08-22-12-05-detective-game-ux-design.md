@@ -45,3 +45,9 @@ Vurder retningene, velg visuell identitet og informasjonshierarki for avhøret, 
 Brukeren opplevde første runde som presentasjonsbilder og ønsket en ny retning som passer et mordmysterium. Vi brukte samme replikk og spørsmål som sammenligningsgrunnlag og laget fire avhør med egen landingsside og spillerside. Filmstill og tresnitt er genererte rasterbilder innebygd i SVG. Protokollen og lysbordet er tegnet i vektor.
 
 [Åpne studiene](../../.docs/planning-artifacts/ux-designs/ux-G08-holoien-bele-2026-11-08/concepts/noir/index.html). Chrome viste alle tolv flater og gjennomførte spørsmål, gratis gjenlesing og nullstilling i alle fire. De fire frittstående SVG-ene ble XML-validert. Konseptcommit 4936623. Neste åpne valg er hvilken spillopplevelse som skal bearbeides videre.
+
+### Ordrett som hovedretning
+
+Brukeren valgte å gå videre med Ordrett og avgrenset arbeidet til UI/UX. Vi laget en lokal [avhørsprototype](../../.docs/planning-artifacts/ux-designs/ux-G08-holoien-bele-2026-11-08/ordrett/index.html) med eksempeldata, lesing av bevis og separat bekreftelse før konfrontasjon. Visuell retning og interaksjon er ført i utkastene til DESIGN og EXPERIENCE. Commit a961dcc.
+
+I Chrome ved 1280×800 og 360×800 ble gratis personbytte, dokumentinnsamling, fokusretur, mobil rulleposisjon, avbrutt og bekreftet konfrontasjon og begge bevarte svar kontrollert. Ingen horisontal sideoverflyt i de kontrollerte tilstandene. Gjenstår å observere om en førstegangsspiller selv oppdager motsetningen.
