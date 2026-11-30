@@ -39,3 +39,9 @@ Bruk BMAD UX-kildene og Impeccable fra C05. Fordel ti retninger på ti subagente
 
 ### Åpne punkter
 Vurder retningene, velg visuell identitet og informasjonshierarki for avhøret, og fullfør U01-kontraktene.
+
+### Ny skisserunde i svart-hvitt
+
+Brukeren opplevde første runde som presentasjonsbilder og ønsket en ny retning som passer et mordmysterium. Vi brukte samme replikk og spørsmål som sammenligningsgrunnlag og laget fire avhør med egen landingsside og spillerside. Filmstill og tresnitt er genererte rasterbilder innebygd i SVG. Protokollen og lysbordet er tegnet i vektor.
+
+[Åpne studiene](../../.docs/planning-artifacts/ux-designs/ux-G08-holoien-bele-2026-11-08/concepts/noir/index.html). Chrome viste alle tolv flater og gjennomførte spørsmål, gratis gjenlesing og nullstilling i alle fire. De fire frittstående SVG-ene ble XML-validert. Konseptcommit 4936623. Neste åpne valg er hvilken spillopplevelse som skal bearbeides videre.
