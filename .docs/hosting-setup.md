@@ -10,7 +10,7 @@ Daniel confirmed ownership of the group's Vercel and Supabase projects on 2026-1
 | Supabase project | `g08-skarmory` (`jyscyqgsztgokuveolgt`) |
 | Region | Stockholm, `eu-north-1`, explicitly confirmed by Daniel |
 | Cost quote | $0/month for project creation; no paid plan or add-on requested |
-| Database | PostgreSQL 17.11; November 9 query passed. On November 29 provider reports `INACTIVE` (paused); no new database query run |
+| Database | PostgreSQL 17.11, restored November 30. Supabase reports `ACTIVE_HEALTHY`. Daniel's saved `DATABASE_URL` passed a local read-only query over TLS. |
 | Schema | `public` has no tables; no application migrations run |
 | Security advisor | No findings on the empty project; application security remains untested |
 | Vercel | Created November 29: `g08-skarmory/g08-holoien-bele`, Hobby; GitHub repo connected, production branch `main`; build hold set after two unintended Git deployments from the setup branch |
@@ -38,7 +38,7 @@ On 2026-11-29 Daniel created a new Vercel account and authorized CLI 68.0.0. Cre
 
 Before the first application deployment:
 
-1. Restore the paused Supabase project when needed and verify the connection again.
+1. Check Supabase availability and verify connectivity again if the project has paused since the November 30 restore.
 2. Once F01 provides the app, set its actual framework, root directory, build/output settings and required environment variables. Keep database access server-side.
 3. Set up separate test data/connection for Preview within the free budget; do not copy the Production secret to every PR by default.
 4. Clear the Ignored Build Step and restore automatic Git deployments when ready. Coordinate resuming Production traffic with the first application deployment.
@@ -46,9 +46,9 @@ Before the first application deployment:
 
 ## Supabase inactivity emails and current state
 
-Checked Daniel's inbox on 2026-11-29. Supabase sent an inactivity warning on November 15 and a pause confirmation on November 16 for `g08-skarmory` (`jyscyqgsztgokuveolgt`). The confirmation says the Free project paused after seven inactive days and can be restored through the dashboard. Live project metadata confirms `INACTIVE`; the earlier November 9 connection tests are historical evidence, not a current availability check.
+Checked Daniel's inbox on 2026-11-29. Supabase sent an inactivity warning on November 15 and a pause confirmation on November 16 for `g08-skarmory` (`jyscyqgsztgokuveolgt`). The confirmation says the Free project paused after seven inactive days and can be restored through the dashboard. Project metadata on November 29 confirmed `INACTIVE`.
 
-No restore, paid upgrade, replacement database or keep-alive automation was performed. The user asked to check the emails; creating the Vercel project and saving its database secret does not require waking the database. Restore from the [Supabase project dashboard](https://supabase.com/dashboard/project/jyscyqgsztgokuveolgt) when development/deployment needs it, then recheck connectivity. See the current [pausing documentation](https://supabase.com/docs/guides/platform/free-project-pausing) for restoration terms; the November 16 email mentions 90 days, while current public documentation lists a longer window, so do not treat the old email as a permanent policy guarantee.
+On November 30, the existing project was restored and reached `ACTIVE_HEALTHY`. Psycopg 3.3.3 used Daniel’s existing `DATABASE_URL` from the ignored local `.env`. `SELECT 1` returned `1`, PostgreSQL confirmed the transaction was read-only, and libpq confirmed TLS. The old Vercel Production Markdown path still returned HTTP 503 with `DEPLOYMENT_PAUSED`. See [Supabase’s pausing documentation](https://supabase.com/docs/guides/platform/free-project-pausing) for future inactivity and restoration terms.
 
 The announcement supplies course context; it does not make Supabase a course requirement. The team previously selected Supabase for hosted PostgreSQL and app-owned username/password authentication. Local delivery still uses the agreed Docker Compose stack with plain PostgreSQL.
 
@@ -117,7 +117,7 @@ After pulling this setup branch (or main after its PR merges), Daniel and Jakob 
 
 ## Remaining verification
 
-- Restore paused Supabase when needed and recheck database connectivity.
+- Recheck Supabase availability and database connectivity before the first application deployment.
 - Configure the actual app and re-enable automatic Git deployments only when ready.
 - R01/F01 app framework, server-only environment contract, migration process and preview data separation.
 - Runtime connection from the deployed application, account isolation and persisted progress.
