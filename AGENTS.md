@@ -21,6 +21,15 @@ merge only on an explicit user merge request and after the PR readiness checks.
 Never invent another person's approval. Record tests honestly; a pushed WIP is a
 backup, not evidence that a version works.
 
+## Application delivery
+
+Docker Compose is the primary path for local development and teacher evaluation
+(NFR-2). Prioritize a complete, key-free Compose run from a clean checkout. For
+changes that affect this path, verify startup and the affected user flow in
+Compose. Vercel and Supabase support hosted deployments and PR previews (NFR-3).
+Record Compose and hosted checks independently when they apply, following
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Session logging
 
 Before the final summary of a task or session that changes state, use the

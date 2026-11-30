@@ -10,7 +10,9 @@ Commands/checks run and actual results:
 
 Manual flow checked (include viewport/zoom when relevant):
 
-Preview URL, or why a preview is not applicable:
+Docker Compose startup and affected flow, or why Compose is not applicable:
+
+Vercel preview URL and checks, or why a preview is not applicable:
 
 Known failing/not-run checks, blockers or limitations:
 
