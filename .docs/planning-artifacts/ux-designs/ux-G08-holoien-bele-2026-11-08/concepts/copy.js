@@ -1,0 +1,14 @@
+const copy = {
+  "question": "Walk me through your departure.",
+  "answer": "I left at 18:50 and went to my car. I did not return to the office. I cannot tell you what happened after I left.",
+  "next": "Why did Martin want to meet you?",
+  "brief": "Martin Hale, owner of North Quay Logistics, was found dead in his office at 19:10 on Friday evening. Police are treating his death as a murder. He had scheduled a review of unusual company payments for the next morning. Nora Reed, his business partner, Elias Ward, the accountant, and June Park, the building caretaker, are at the station to give statements. Read the incident summary and appointment note, question the three characters, and compare what they say with the records you uncover. You have 12 turns. A new question or confrontation costs one turn; reviewing material and asking for a hint are free. When ready, choose a culprit and up to three collected evidence items. Your confirmed accusation ends the attempt.",
+  "note": "A note in Martin's handwriting reads: '19:00 - Nora. Discuss the supplier transfers. Full payment review tomorrow, 08:00.' The note establishes an appointment and an issue to investigate; it does not establish who committed the murder.",
+  "hint": "Ask the building caretaker about records of movement near the office.",
+  "zero": "No turns remain. Review the evidence and interview history you have already collected, then decide whom you can accuse and which items support it. You can still submit an accusation.",
+  "solution": "Nora Reed killed Martin Hale. She claimed she never returned after 18:50, but the landing and intercom record places her alone with him while he was alive at 19:04, before she left at 19:08 and June found him at 19:10. The supplier payment report explains why she wanted the review stopped: Martin had found GBP 18,000 diverted through her authorizations. Confronted with her return and the payment report, Nora admitted striking Martin with the desk paperweight and leaving at 19:08. The required proof set is the landing/intercom record, supplier payment report and corroborated recorded admission. The appointment note and incident summary establish context; the archive record supports Elias's account. Elias's separate GBP 300 expense mistake and June's emergency key do not make either the murderer.",
+  "username": "3-24 characters. Use letters (A-Z or a-z), numbers (0-9) or underscores (_). Usernames are not case-sensitive.",
+  "password": "15-128 characters. Spaces are allowed. No required mix of capitals, numbers or symbols. Common passwords are not accepted.",
+  "juneQuestion": "Are there records of movement near the office?",
+  "juneAnswer": "Yes. The landing recording shows Nora entering at 19:02 and leaving at 19:08, then me arriving at 19:10. Nobody else enters in between. The time check and Martin's 19:04 intercom contact are included. Here is the complete record."
+};
