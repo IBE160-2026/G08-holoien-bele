@@ -17,7 +17,7 @@ Provide crime-fiction fans, including newcomers to detective games, with an appr
 
 The required game is one English-language, fixed authored police-station murder mystery with three interviewable characters, including the culprit. Keep the tone serious and the writing/rules easy to understand; avoid graphic descriptions and imagery. Desktop/laptop browsers are primary, with a basic phone layout. Fifteen minutes is a pacing target, not a countdown. Runtime AI is not required.
 
-The approved case is [The Last Invoice, version 1.1](case-spec.md): a small-company owner murdered shortly before a financial review, with the business partner, accountant and building caretaker as the three interviewable roles. The user approved the complete authored case on 2026-11-08, including names, culprit, exact dialogue, graph, hint table and admission-based ending. [case-data.json](case-data.json) is the matching exact data contract.
+The game is Readback. Its approved case is [The North Quay File, version 1.2](case-spec.md): a small-company owner murdered shortly before a financial review, with the business partner, accountant and building caretaker as the three interviewable roles. The user approved the complete authored case on 2026-11-08, including names, culprit, exact dialogue, graph, hint table and admission-based ending. [case-data.json](case-data.json) is the matching exact data contract.
 
 ## Required scope and non-goals
 
@@ -208,7 +208,7 @@ Before dependent implementation, produce and approve the UX contracts, architect
 
 - **UX visual and interaction contracts:** team/UX; complete and approve [DESIGN.md](../../ux-designs/ux-G08-holoien-bele-2026-11-08/DESIGN.md) and [EXPERIENCE.md](../../ux-designs/ux-G08-holoien-bele-2026-11-08/EXPERIENCE.md) before dependent UI stories. They are currently draft frontmatter scaffolds, not a completed layout or visual contract.
 - **Framework, authentication library, schema and hosted compatibility:** architecture owner/team; resolve during architecture before implementation stories depend on them.
-- **Approved case maintenance:** team; implement version 1.1 verbatim. Record and approve any future content/rule revision, update both case representations and rerun model validation before implementation changes. Do not silently invent facts through technical requirements.
+- **Approved case maintenance:** team; implement version 1.2 verbatim. Record and approve any future content/rule revision, update both case representations and rerun model validation before implementation changes. Do not silently invent facts through technical requirements.
 - **Agent tools and individual scenario assignments:** team/test planning; resolve before the first agent sessions. Use the agreed six-blind/six-directed starting plan.
 - **Concrete test environments for usability and response time:** team/UX/QA; use the approved viewport/zoom settings and sample criteria in NFR-5/NFR-6. Record browser versions, machine/Docker configuration, fixtures and observations when executing; do not substitute looser bounds without a recorded scope decision.
 - **Weekly capacity:** team; revisit if capacity threatens the submission deadline.

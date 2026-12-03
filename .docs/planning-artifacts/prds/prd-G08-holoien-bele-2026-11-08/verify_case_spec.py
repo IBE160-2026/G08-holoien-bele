@@ -207,7 +207,7 @@ def main():
     assert data['player_briefing'] in readable and data['solution_text'] in readable
     result = verify(data)
     report = [
-        '# Case-model validation: The Last Invoice', '',
+        f'# Case-model validation: {data["title"]}', '',
         ('Status: PASS for the approved authoring model. Human case approval recorded on '+data['approved_on']+'.' if data.get('status') == 'approved' else 'Status: PASS for the draft authoring model. Human approval is pending.'), '',
         f'- Input: `case-data.json`, version `{data["version"]}`.',
         f'- Input SHA-256 (BOM-free UTF-8 text, LF-normalized): `{source_digest(source)}`.',

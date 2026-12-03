@@ -1,8 +1,8 @@
 {
   "case_id": "the-last-invoice",
-  "version": "1.1",
+  "version": "1.2",
   "status": "approved",
-  "title": "The Last Invoice",
+  "title": "The North Quay File",
   "language": "English",
   "starting_turns": 12,
   "approved_foundation": [
@@ -942,6 +942,7 @@
     "Approved routes: an expert can prove the case in four charged actions; the example investigation takes nine. Twelve is a ceiling, not a minimum. The approximately 15-minute pacing target still requires real playtesting.",
     "Approved evidence split: two initial supporting cards and four discoveries, including all three required proof items. Other dialogue remains in the transcript rather than creating additional evidence cards.",
     "The user approved the complete case as drafted, including names, culprit, timeline, exact dialogue, graph, hint table and admission-based ending, on 2026-11-08. Any revision requires a recorded approval and revalidation.",
-    "On 2026-12-03 the user approved the neutral Ordrett evidence-card wording for players. Version 1.1 adopts that copy."
+    "On 2026-12-03 the user approved the neutral Ordrett evidence-card wording for players. Version 1.1 adopts that copy.",
+    "On 2026-12-03 the user selected Readback as the game title and The North Quay File as the case title. Version 1.2 records the title change."
   ]
 }

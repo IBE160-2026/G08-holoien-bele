@@ -1,6 +1,6 @@
 ---
-title: "UX experience contract: AI Detective Game"
-status: draft
+title: "UX experience contract: Readback"
+status: final
 created: 2026-11-08
 updated: 2026-12-03
 visual_contract: DESIGN.md
@@ -12,7 +12,7 @@ sources:
 
 ## Investigation playtest
 
-The [Ordrett prototype](ordrett/index.html) opens with the case introduction and a local demo account. The briefing offers the two initial documents. The first interview starts with 12 shared turns, three equally available interviewees, four opening questions each and no preselected speaker. Additional dialogue opens through discoveries. Saved testimony remains free to read, including earlier versions of an answer.
+The [Readback prototype](ordrett/index.html) opens with the case introduction and a local demo account. The briefing offers the two initial documents. The first interview starts with 12 shared turns, three equally available interviewees, four opening questions each and no preselected speaker. Additional dialogue opens through discoveries. Saved testimony remains free to read, including earlier versions of an answer.
 
 Each collected document has a visible Open button. In the side-by-side layout, readers open a document directly from the evidence panel. In the stacked layout, Choose a document beside an answer opens the same list with the witness, line number and quotation above it. No document is preselected. Readers may change documents and return to the invoking line. Desktop uses a side panel. Narrow screens switch to the file and restore focus and scroll position on return. Presenting a document is a separate, priced action with confirmation. Hints are requested explicitly. The four discoverable documents are added as their authored exchanges occur.
 

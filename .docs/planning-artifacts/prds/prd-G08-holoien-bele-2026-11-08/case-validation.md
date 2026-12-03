@@ -1,9 +1,9 @@
-# Case-model validation: The Last Invoice
+# Case-model validation: The North Quay File
 
 Status: PASS for the approved authoring model. Human case approval recorded on 2026-12-03.
 
-- Input: `case-data.json`, version `1.1`.
-- Input SHA-256 (BOM-free UTF-8 text, LF-normalized): `ea08f1e330fd68630879fbfde13e80f224efdedb7086d28a27a0fb132ac34667`.
+- Input: `case-data.json`, version `1.2`.
+- Input SHA-256 (BOM-free UTF-8 text, LF-normalized): `3ef515a36f1f424920e5fbc24be9c5b01906e2726cbca718aa302a02c7f6ed73`.
 - The readable case snapshot and all rendered evidence, response, hint, briefing and solution text match the authored data.
 - Run: `python verify_case_spec.py` from this directory, or invoke it by path.
 - Structural checks: three characters, six evidence items, two initial supporting items, four discovered items, 18 questions, 18 confrontation pairs and unique action/response IDs.

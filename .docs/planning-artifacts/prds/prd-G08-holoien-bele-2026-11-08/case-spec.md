@@ -1,17 +1,17 @@
 ---
-title: "Case specification: The Last Invoice"
+title: "Case specification: The North Quay File"
 status: final
 created: 2026-11-08
 updated: 2026-11-08
 ---
 
-# The Last Invoice — approved case specification
+# The North Quay File — approved case specification
 
-**Author spoilers throughout. Case version 1.1 approved 2026-12-03.** The user approved the complete case as drafted, explicitly including the admission-based ending. Names, culprit, fixed facts, exact dialogue, clue graph and ordered hint table are now the approved content contract. D-1 and D-2 are resolved. This approval does not claim that application or human playtests have been completed.
+**Author spoilers throughout. Case version 1.2 approved 2026-12-03.** The user approved the complete case as drafted, explicitly including the admission-based ending. Names, culprit, fixed facts, exact dialogue, clue graph and ordered hint table are now the approved content contract. D-1 and D-2 are resolved. This approval does not claim that application or human playtests have been completed.
 
 The [PRD](prd.md) controls general game rules. [case-data.json](case-data.json) contains the exact authored data and ordered response/hint conditions; the dialogue below mirrors it as the readable contract. Keep the two files synchronized for any approved revision. [case-validation.md](case-validation.md) records the model checks, reproducible with `python verify_case_spec.py`. This data is a planning artifact, not an implemented app.
 
-Authored-data snapshot SHA-256 (BOM-free UTF-8 text, LF-normalized): `ea08f1e330fd68630879fbfde13e80f224efdedb7086d28a27a0fb132ac34667`. The verifier checks this snapshot and all rendered response/card/hint text when validating the approved snapshot.
+Authored-data snapshot SHA-256 (BOM-free UTF-8 text, LF-normalized): `3ef515a36f1f424920e5fbc24be9c5b01906e2726cbca718aa302a02c7f6ed73`. The verifier checks this snapshot and all rendered response/card/hint text when validating the approved snapshot.
 
 ## Review summary
 
@@ -618,5 +618,7 @@ The [validation report](case-validation.md) contains counts, methodology, limits
 - The user approved the complete case as drafted, including names, culprit, timeline, exact dialogue, graph, hint table and admission-based ending, on 2026-11-08. Any revision requires a recorded approval and revalidation.
 
 - On 2026-12-03 the user approved the neutral Ordrett evidence-card wording for players. Version 1.1 adopts that copy.
+
+- On 2026-12-03 the user selected Readback as the game title and The North Quay File as the case title. Version 1.2 records the title change.
 
 Case approval is recorded in the PRD decision log. Preserve stable IDs when possible and rerun the model checker after any approved data edit. The implementing agent must not rewrite lines, invent facts or add branches to improve the story without an approved revision.

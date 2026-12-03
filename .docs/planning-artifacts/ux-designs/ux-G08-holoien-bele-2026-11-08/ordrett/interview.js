@@ -55,7 +55,7 @@ function confirmAction(title,detail,label,action) {
 }
 const rules='You have 12 shared turns and no countdown. Each new question or confrontation costs one turn, even if it uncovers nothing. Switching people, reading documents, rereading testimony and requesting hints are free. New documents enter your file automatically. To accuse, choose one person and up to three collected items. Full proof requires the culprit and the three supporting proof items. Confirming ends the attempt.';
 function landing() {
-  heading('The Last Invoice');
+  heading(sample.title);
   node('p','A logistics company owner is found dead on the eve of a payment review. Three people are at the station. Decide whose account holds up.',body);
   button(body,'Create playtest account',()=>go('register'),'primary');
   button(body,'Sign in',()=>go('login'));
@@ -89,7 +89,7 @@ function account(register) {
 }
 function showProfile() {
   heading(profile.name);
-  node('h2','The Last Invoice',body);
+  node('h2',sample.title,body);
   if(profile.active){
     node('p',profile.active.turns+' turns left · '+profile.active.evidence.length+' collected items',body);
     button(body,'Resume investigation',()=>go('game'),'primary');
@@ -275,7 +275,7 @@ function render(message='') {
     case 'landing':landing();break;
     case 'register':case 'login':account(page==='register');break;
     case 'profile':showProfile();break;
-    case 'brief':heading('The Last Invoice');node('p',sample.player_briefing,body);node('h2','Rules',body);node('p',rules,body);evidence(a);button(body,'Enter interview register',()=>go('game'),'primary');break;
+    case 'brief':heading(sample.title);node('p',sample.player_briefing,body);node('h2','Rules',body);node('p',rules,body);evidence(a);button(body,'Enter interview register',()=>go('game'),'primary');break;
     case 'game':investigate(a);break;
     case 'accuse':accusation(a);break;
     case 'review':review(profile.latest);break;

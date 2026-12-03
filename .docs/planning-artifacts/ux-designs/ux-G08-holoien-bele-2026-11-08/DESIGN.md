@@ -1,7 +1,7 @@
 ---
-name: "AI Detective Game (working title)"
-description: "Draft visual contract for the Ordrett interview direction."
-status: draft
+name: "Readback"
+description: "Visual contract for the Ordrett interview direction."
+status: final
 created: 2026-11-08
 updated: 2026-12-03
 sources:
@@ -27,4 +27,4 @@ Use dark filled controls for primary actions and clearly bordered, underlined Op
 
 ## Screen reference and naming
 
-Use the [current prototype](ordrett/index.html) for the introduction, account entry, profile, briefing, interview, document reader, accusation and completed file. Earlier concept galleries document alternatives. The Last Invoice is the approved case title. Ordrett is the selected design direction and the prototype masthead; the public application name awaits confirmation.
+Use the [current prototype](ordrett/index.html) for the introduction, account entry, profile, briefing, interview, document reader, accusation and completed file. Earlier concept galleries document alternatives. The masthead reads Readback. The case title is The North Quay File. Ordrett names the original design study.
