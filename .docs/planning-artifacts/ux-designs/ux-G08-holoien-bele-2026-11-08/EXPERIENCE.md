@@ -25,3 +25,7 @@ Accusation accepts one person and zero to three different collected documents. T
 ## Playtest boundary
 
 Registration and sign-in simulate the account screens using a fictional username and a shared demo password. Progress is stored in this browser. Production authentication, server-side ownership and concurrent-save enforcement, PostgreSQL persistence, clean-checkout Docker Compose evaluation and Vercel/Supabase previews remain application delivery requirements. This local UI exercise provides no deployment or production-security acceptance evidence.
+
+### Evidence discovery feedback
+
+After a successful exchange adds a new item, a filing slip above the transcript names the document and offers direct access. Its file entry carries a New marker in this view until opened. A short two-note chime accompanies the discovery. The player can mute evidence sounds independently; the browser remembers the preference. The existing live status announces the document name. Reading, replay and resume are silent.

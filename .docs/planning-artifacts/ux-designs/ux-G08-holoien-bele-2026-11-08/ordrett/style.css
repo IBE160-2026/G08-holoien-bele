@@ -15,3 +15,7 @@ dialog{max-height:85vh;overflow:auto}h1:focus{outline:none}nav:empty{display:non
 #readingLine{margin:16px 0;border-left:3px solid #171717;padding:0 12px}
 #readingLine strong{font:600 14px "Courier New",monospace}
 #readingLine p{margin:6px 0;font:16px/1.45 Georgia,serif}
+
+.filing-slip{margin:18px 0;padding:14px 16px;border:2px solid #171717;border-left-width:8px;background:#f3f3f3;display:grid;gap:8px}
+.filing-slip strong{font-family:"Courier New",monospace}.filing-slip button{justify-self:start;text-decoration:underline;text-align:left}
+.new-mark{display:inline-block;background:#171717;color:white;font:700 12px/1.5 Arial,sans-serif;margin-left:8px;padding:1px 6px;text-transform:uppercase}

@@ -1,6 +1,8 @@
 const $ = id => document.getElementById(id);
 const body = $('body'), nav = $('nav');
 const prefix = 'ordrett.playtest.v2.';
+const discoveryChime = new Audio('evidence.wav');
+let soundEnabled = localStorage.getItem(prefix+'sound') !== 'off';
 const demoPassword = 'north quay playtest';
 const personName = id => sample.characters.find(c => c.id === id).name;
 const doc = id => sample.evidence.find(e => e.id === id);
@@ -41,7 +43,7 @@ function save(change,destination=page,message='') {
   const next=structuredClone(profile); change(next); next.version++;
   try {localStorage.setItem(key,JSON.stringify(next))}
   catch { $('status').textContent='Could not save. No action was applied. Please retry.'; return; }
-  profile=next; go(destination,message);
+  profile=next; go(destination,message); return true;
 }
 function modal(title,fill) {
   $('dialogTitle').textContent=title; $('dialogBody').replaceChildren();
@@ -120,12 +122,14 @@ function evidence(attempt) {
   for(const id of attempt.evidence){
     const item=doc(id);
     const b=button($('docs'),'Open '+item.title,()=>{
+      b.querySelector('.new-mark')?.remove();
       if(!returnAnchor){returnAnchor=b;returnY=window.scrollY;$('close').textContent='Close document'}
       $('docs').querySelectorAll('button').forEach(other=>other.setAttribute('aria-pressed',String(other===b)));
       $('docName').textContent=item.title;$('docBody').textContent=item.text;$('document').hidden=false;
       $('close').hidden=false;document.body.classList.add('document-open');
       $('docName').tabIndex=-1;$('docName').focus();
     });
+    b.dataset.documentId=id;
   }
 }
 function transcript(entries,allowCompare,parent=body) {
@@ -148,13 +152,16 @@ function exchange(a,action) {
 function choice(a,action,parent) {
   const {response,past,prompt}=exchange(a,action);
   function apply(){
-    save(p=>{
+    const added=response.grant_evidence.filter(id=>!a.evidence.includes(id));
+    const message=added.length?'New evidence filed: '+added.map(id=>doc(id).title).join(', ')+'.':'Exchange saved.';
+    const saved=save(p=>{
       const state=p.active;
       state.turns--;
       state.log.push({person:a.person,action:action.id,response:response.id,prompt,answer:response.text});
       for(const id of response.grant_evidence)if(!state.evidence.includes(id))state.evidence.push(id);
       for(const flag of response.set_flags)if(!state.flags.includes(flag))state.flags.push(flag);
-    },'game',response.grant_evidence.length?'Saved. Added to your file: '+response.grant_evidence.map(id=>doc(id).title).join(', ')+'.':'Exchange saved.');
+    },'game',message);
+    if(saved && added.length) showDiscovery(added);
   }
   const b=button(parent,prompt+(past?' · Read again free':' · 1 turn'),()=>{
     if(past){modal('Previous testimony',p=>{node('h3',past.prompt,p);node('p',past.answer,p);button(p,'Close',()=>$('dialog').close())});return}
@@ -163,6 +170,21 @@ function choice(a,action,parent) {
     else apply();
   });
   b.disabled=!past&&a.turns===0;
+}
+function showDiscovery(ids) {
+  const receipt=node('div');
+  receipt.className='filing-slip';
+  node('strong','New evidence filed',receipt);
+  for(const id of ids){
+    const fileButton=$('docs').querySelector('[data-document-id="'+id+'"]');
+    node('span','New',fileButton).className='new-mark';
+    button(receipt,'Open '+doc(id).title,()=>fileButton.click());
+  }
+  body.prepend(receipt);
+  if(soundEnabled){
+    discoveryChime.currentTime=0;
+    discoveryChime.play().catch(()=>{}); // Browsers may suppress audio; the filing slip stays visible.
+  }
 }
 function investigate(a) {
   heading(a.person?'Statement of '+personName(a.person):'Interview register');
@@ -178,6 +200,15 @@ function investigate(a) {
     for(const c of sample.confrontations.filter(c=>c.character_id===a.person&&a.evidence.includes(c.evidence_id)))choice(a,c,items);
   }else node('p','Choose someone to interview, or read the documents in your file.',body);
   if(!a.turns)node('p','No turns remain. Review your file or make an accusation.',body);
+  const sound=button(nav,'Evidence sound',()=>{
+    soundEnabled=!soundEnabled;
+    localStorage.setItem(prefix+'sound',soundEnabled?'on':'off');
+    sound.textContent='Evidence sound '+(soundEnabled?'on':'off');
+    sound.setAttribute('aria-pressed',String(soundEnabled));
+    if(!soundEnabled)discoveryChime.pause();
+  });
+  sound.textContent='Evidence sound '+(soundEnabled?'on':'off');
+  sound.setAttribute('aria-pressed',String(soundEnabled));
   button(nav,'Rules',()=>modal('Rules',p=>{node('p',rules,p);button(p,'Close',()=>$('dialog').close())}));
   button(nav,'Hint · Free',()=>{const h=sample.hint_rules.find(r=>(r.turns_eq===null||r.turns_eq===a.turns)&&r.requires_all.every(k=>has(a,k))&&r.requires_none.every(k=>!has(a,k)));modal('Requested hint',p=>{node('p',h.text,p);button(p,'Close',()=>$('dialog').close())})});
   button(nav,'Make accusation',()=>go('accuse'));
