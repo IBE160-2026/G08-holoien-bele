@@ -51,3 +51,17 @@ Brukeren opplevde første runde som presentasjonsbilder og ønsket en ny retning
 Brukeren valgte å gå videre med Ordrett og avgrenset arbeidet til UI/UX. Vi laget en lokal [avhørsprototype](../../.docs/planning-artifacts/ux-designs/ux-G08-holoien-bele-2026-11-08/ordrett/index.html) med eksempeldata, lesing av bevis og separat bekreftelse før konfrontasjon. Visuell retning og interaksjon er ført i utkastene til DESIGN og EXPERIENCE. Commit a961dcc.
 
 I Chrome ved 1280×800 og 360×800 ble gratis personbytte, dokumentinnsamling, fokusretur, mobil rulleposisjon, avbrutt og bekreftet konfrontasjon og begge bevarte svar kontrollert. Ingen horisontal sideoverflyt i de kontrollerte tilstandene. Gjenstår å observere om en førstegangsspiller selv oppdager motsetningen.
+
+## 2026-12-03 at 14:53 — NorskNoobing
+
+### Task
+Address playtest feedback that the prototype prescribed every action and explained the contradiction. Keep the work within U01 UI/UX planning.
+
+### Plan
+Use the fixed case and its authored exchanges. Offer independent lead selection and document comparison, then exercise the returning-player and resolution flows with browser-local demo accounts.
+
+### Result
+[Ordrett playtest](../../.docs/planning-artifacts/ux-designs/ux-G08-holoien-bele-2026-11-08/ordrett/index.html), commit 99de174. Chrome at 1280×800 and 360×800 exercised four opening questions for each interviewee, six collected items, explicit document choice, unchanged-response replay, requested hints, zero turns, all three verdicts, confirmation cancellation, solution reveal, sign-out/sign-in, latest completed review, reload and restart. The two desktop/phone runs used scripted browser interaction. The proposed neutral evidence wording lives in the prototype. Compose/PostgreSQL delivery, hosted previews and production authentication remain application requirements.
+
+### Open items
+Observe an unguided first-time player and decide whether the neutral evidence edits should enter the approved case contract.
