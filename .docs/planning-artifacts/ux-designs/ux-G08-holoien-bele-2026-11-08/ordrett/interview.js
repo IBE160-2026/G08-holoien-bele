@@ -193,7 +193,9 @@ function investigate(a) {
   for(const c of sample.characters){const b=button(cast,c.name+' · '+c.role,()=>selectPerson(c.id));b.setAttribute('aria-pressed',String(a.person===c.id))}
   if(a.person){
     transcript(a.log.filter(r=>r.person===a.person),true);
-    node('h2','Questions',body);const group=node('div',undefined,body);group.className='actions';
+    const questions=node('h2','Questions',body);
+    node('small',a.turns+' remaining',questions).className='question-budget';
+    const group=node('div',undefined,body);group.className='actions';
     for(const q of sample.questions.filter(q=>q.character_id===a.person&&q.requires_all.every(k=>has(a,k))))choice(a,q,group);
     const details=node('details',undefined,body);node('summary','Present a collected document',details);
     const items=node('div',undefined,details);items.className='actions';
@@ -210,8 +212,8 @@ function investigate(a) {
   sound.textContent='Evidence sound '+(soundEnabled?'on':'off');
   sound.setAttribute('aria-pressed',String(soundEnabled));
   button(nav,'Rules',()=>modal('Rules',p=>{node('p',rules,p);button(p,'Close',()=>$('dialog').close())}));
-  button(nav,'Hint · Free',()=>{const h=sample.hint_rules.find(r=>(r.turns_eq===null||r.turns_eq===a.turns)&&r.requires_all.every(k=>has(a,k))&&r.requires_none.every(k=>!has(a,k)));modal('Requested hint',p=>{node('p',h.text,p);button(p,'Close',()=>$('dialog').close())})});
-  button(nav,'Make accusation',()=>go('accuse'));
+  button($('gameActions'),'Hint · Free',()=>{const h=sample.hint_rules.find(r=>(r.turns_eq===null||r.turns_eq===a.turns)&&r.requires_all.every(k=>has(a,k))&&r.requires_none.every(k=>!has(a,k)));modal('Requested hint',p=>{node('p',h.text,p);button(p,'Close',()=>$('dialog').close())})});
+  button($('gameActions'),'Make accusation',()=>go('accuse'),'primary');
 }
 function accusation(a) {
   heading('Make an accusation');
@@ -244,8 +246,10 @@ function review(a) {
 function render(message='') {
   closeFile(false);body.replaceChildren();nav.replaceChildren();$('file').hidden=true;$('status').textContent=message;
   const a=profile?.active;
-  $('budget').textContent=a&&['game','brief','accuse'].includes(page)?a.turns+' turns left':'';
-  if(user&&page!=='profile')button(nav,'Player file',()=>go('profile'));
+  $('gameActions').replaceChildren();
+  $('gameBar').hidden=!(a&&['game','brief','accuse'].includes(page));
+  $('budget').textContent=a?a.turns+' turns left':'';
+  if(user&&page!=='profile')button(nav,'Profile',()=>go('profile'));
   switch(page){
     case 'landing':landing();break;
     case 'register':case 'login':account(page==='register');break;

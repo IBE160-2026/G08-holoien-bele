@@ -19,3 +19,18 @@ dialog{max-height:85vh;overflow:auto}h1:focus{outline:none}nav:empty{display:non
 .filing-slip{margin:18px 0;padding:14px 16px;border:2px solid #171717;border-left-width:8px;background:#f3f3f3;display:grid;gap:8px}
 .filing-slip strong{font-family:"Courier New",monospace}.filing-slip button{justify-self:start;text-decoration:underline;text-align:left}
 .new-mark{display:inline-block;background:#171717;color:white;font:700 12px/1.5 Arial,sans-serif;margin-left:8px;padding:1px 6px;text-transform:uppercase}
+
+header{flex-wrap:wrap}header nav{margin:0}
+header nav button{background:transparent;color:#fafafa;border-color:#777;font-size:15px}
+header nav button[aria-pressed=true]{background:#383838;color:#fff}
+#gameBar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 14px;margin-bottom:16px;background:#fafafa;border-bottom:3px solid #171717}
+#budget{font:700 clamp(22px,3vw,34px)/1.15 Georgia,serif;font-variant-numeric:tabular-nums}
+#gameActions{display:flex;flex-wrap:wrap;gap:6px}#gameActions button{font-size:16px}
+.question-budget{display:inline-block;margin-left:12px;font:16px "Courier New",monospace}
+html:has(#gameBar:not([hidden])){scroll-padding-top:80px}
+main:has(#gameBar:not([hidden])) aside{top:80px}
+@media(max-width:760px){
+  #gameBar{padding:8px;gap:6px}#gameActions button{padding:8px;font-size:14px}
+  header nav button{padding:6px 10px}
+  html:has(#gameBar:not([hidden])){scroll-padding-top:110px}
+}

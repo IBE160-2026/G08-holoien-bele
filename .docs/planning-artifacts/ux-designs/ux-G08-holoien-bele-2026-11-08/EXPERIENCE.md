@@ -29,3 +29,7 @@ Registration and sign-in simulate the account screens using a fictional username
 ### Evidence discovery feedback
 
 After a successful exchange adds a new item, a filing slip above the transcript names the document and offers direct access. Its file entry carries a New marker in this view until opened. A short two-note chime accompanies the discovery. The player can mute evidence sounds independently; the browser remembers the preference. The existing live status announces the document name. Reading, replay and resume are silent.
+
+### Investigation controls and return flow
+
+Profile, Evidence sound and Rules sit in the utility header during investigation. A sticky game bar groups turns left, Hint and Make accusation. The question list repeats the remaining budget at the point of spending a turn. Players accepted resuming through the existing transcript and documents, the accusation review and cancellation sequence, and the verdict and completed-attempt review.
