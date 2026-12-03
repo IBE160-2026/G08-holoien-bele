@@ -1,17 +1,17 @@
 ---
-title: "Case specification: The Last Invoice"
+title: "Case specification: The North Quay File"
 status: final
 created: 2026-11-08
 updated: 2026-11-08
 ---
 
-# The Last Invoice — approved case specification
+# The North Quay File — approved case specification
 
-**Author spoilers throughout. Approved 2026-11-08, case version 1.0.** The user approved the complete case as drafted, explicitly including the admission-based ending. Names, culprit, fixed facts, exact dialogue, clue graph and ordered hint table are now the approved content contract. D-1 and D-2 are resolved. This approval does not claim that application or human playtests have been completed.
+**Author spoilers throughout. Case version 1.2 approved 2026-12-03.** The user approved the complete case as drafted, explicitly including the admission-based ending. Names, culprit, fixed facts, exact dialogue, clue graph and ordered hint table are now the approved content contract. D-1 and D-2 are resolved. This approval does not claim that application or human playtests have been completed.
 
 The [PRD](prd.md) controls general game rules. [case-data.json](case-data.json) contains the exact authored data and ordered response/hint conditions; the dialogue below mirrors it as the readable contract. Keep the two files synchronized for any approved revision. [case-validation.md](case-validation.md) records the model checks, reproducible with `python verify_case_spec.py`. This data is a planning artifact, not an implemented app.
 
-Authored-data snapshot SHA-256 (BOM-free UTF-8 text, LF-normalized): `8701a8649e3efc9365ec5623b83e5e3a8553dbbe213cd00a4ccfd414113915b9`. The verifier checks this snapshot and all rendered response/card/hint text when validating the approved snapshot.
+Authored-data snapshot SHA-256 (BOM-free UTF-8 text, LF-normalized): `eb8d6eafd96bdf798f49a0ab2cebb266b6c446c364c2b707f265f50b074eebe7`. The verifier checks this snapshot and all rendered response/card/hint text when validating the approved snapshot.
 
 ## Review summary
 
@@ -19,7 +19,7 @@ Authored-data snapshot SHA-256 (BOM-free UTF-8 text, LF-normalized): `8701a8649e
 - Cast: Nora Reed (business partner), Elias Ward (accountant), June Park (building caretaker). Nora is the culprit.
 - Initial evidence: E1 incident summary and E2 appointment note. Discover E3 landing/intercom record, E4 supplier report, E5 recorded admission and E6 archive record.
 - Required proof: E3 + E4 + E5 with Nora selected. No other three-item set gives full proof.
-- No exploration, audio playback, uploads, signature capture, runtime AI, timer, trust/stress system or procedural variation is added.
+- No exploration, narrative audio playback, uploads, signature capture, runtime AI, timer, trust/stress system or procedural variation is added.
 - Nine-turn example route leaves three turns; the shortest expert route uses four. Actual pacing and appeal remain to be tested.
 
 ## Player briefing
@@ -28,7 +28,7 @@ Martin Hale, owner of North Quay Logistics, was found dead in his office at 19:1
 
 ## Fixed author facts
 
-- All people and events are fictional adults. The entire playable investigation takes place through station interviews and text evidence cards; no scene exploration, audio, document upload or signature-capture feature is required.
+- All people and events are fictional adults. The entire playable investigation takes place through station interviews and text evidence cards; no scene exploration, recorded testimony, document upload or signature-capture feature is required. A sound setting lets players mute the evidence-discovery chime that accompanies the visible filing slip.
 - Nora Reed murdered Martin Hale at 19:05 by striking him once with a desk paperweight during an argument over money she had diverted. Do not add injury details or graphic imagery.
 - Nora left at 18:50, returned at 19:02 and left again at 19:08. Her original claim that she never returned is false.
 - The office has one entrance from the third-floor landing. There is no usable second door or window entrance. The landing recording is complete, time-checked and unaltered. Do not invent a hidden route or camera failure.
@@ -95,19 +95,19 @@ Only these six designated items become evidence cards. Other interview context r
 
 Availability: initial. Author classification: supporting. Source: Initial police case file.
 
-Martin Hale was found dead in his office at 19:10. June Park called the police at 19:11. The death is being investigated as a murder. Initial accounts: Nora Reed says she left at 18:50 and did not return. Elias Ward says he was in the records archive. June says she was at the lobby desk until checking the office. These are accounts to investigate, not verified conclusions.
+Martin Hale was found dead in his office at 19:10. June Park called the police at 19:11. The death is being investigated as a murder. Initial accounts: Nora Reed says she left at 18:50 and did not return. Elias Ward says he was in the records archive. June says she was at the lobby desk until checking the office.
 
 ### E2 — Appointment note
 
 Availability: initial. Author classification: supporting. Source: Note supplied by June before the attempt.
 
-A note in Martin's handwriting reads: '19:00 - Nora. Discuss the supplier transfers. Full payment review tomorrow, 08:00.' The note establishes an appointment and an issue to investigate; it does not establish who committed the murder.
+A note in Martin's handwriting reads: '19:00 - Nora. Discuss the supplier transfers. Full payment review tomorrow, 08:00.'
 
 ### E3 — Landing and intercom record
 
 Availability: discovered. Author classification: key. Source: June, J-Q2.
 
-Time-checked building records show Nora entering Martin's office at 19:02 and leaving alone at 19:08. At 19:04 Martin tells June on the intercom: 'Nora is here. Give us a few minutes.' June is next seen entering at 19:10. No other person enters or leaves the office between 19:02 and 19:10. The office has one entrance, covered continuously by this recording; there is no alternate entrance. This contradicts Nora's claim that she never returned.
+Time-checked building records show Nora entering Martin's office at 19:02 and leaving alone at 19:08. At 19:04 Martin tells June on the intercom: 'Nora is here. Give us a few minutes.' June is next seen entering at 19:10. No other person enters or leaves the office between 19:02 and 19:10. The office has one entrance, covered continuously by this recording; there is no alternate entrance.
 
 ### E4 — Supplier payment report
 
@@ -119,13 +119,13 @@ The report links GBP 18,000 in unauthorized supplier payments to a company contr
 
 Availability: discovered. Author classification: key. Source: Nora, C-nora-E4-admission.
 
-Nora's recorded statement: "You have the record of my return and the payments. Martin had found the money I diverted and said he would expose me at the review. During our argument I struck him with the desk paperweight. I acted alone and left at 19:08. That is my statement." The statement is corroborated by the landing/intercom record and the supplier payment report.
+Nora's recorded statement: "You have the record of my return and the payments. Martin had found the money I diverted and said he would expose me at the review. During our argument I struck him with the desk paperweight. I acted alone and left at 19:08. That is my statement."
 
 ### E6 — Archive attendance record
 
 Availability: discovered. Author classification: supporting. Source: June, J-Q3.
 
-The archive entrance recording shows Elias entering at 18:55 and not leaving until 19:12. It is time-checked against the building system and shows no intermediate exit. This corroborates his archive account during the office incident. It does not establish the murderer's identity or motive on its own.
+The archive entrance recording shows Elias entering at 18:55 and not leaving until 19:12. It is time-checked against the building system and shows no intermediate exit.
 
 ## State and action contract
 
@@ -137,7 +137,7 @@ The archive entrance recording shows Elias entering at 18:55 and not leaving unt
 6. At zero turns, block every new exchange. Previously saved answers/confrontations remain accessible from history for free, even if a different new branch has become eligible. Reviewing a previous response must not trigger that new branch.
 7. Automatic collection and flag effects occur only on successful completion of a new action. Reviewing, switching, hints and repeated branches do not apply effects again. Invalid IDs, unavailable evidence, locked actions and stale/conflicting requests do not charge turns; use the PRD reliability policy.
 8. NPC text, initial evidence and the case truth are fixed. New facts must not be generated. Evidence order within the final three-item selection does not matter, and duplicate selections are not permitted.
-9. The admission does not automatically end the attempt. The player may still review, use remaining turns or accuse. Only confirmed accusation ends it; restart is separately confirmed. Verdict/reveal/retained-result behaviour follows the PRD.
+9. The admission does not automatically end the attempt. The player may still review, use remaining turns or accuse. Only confirmed accusation ends it; restart is separately confirmed. Verdict, immediate review and replay behaviour follows the PRD.
 10. Player-facing text is the briefing, introductions, prompts, chosen response text, collected card text, hint text and deliberate solution reveal. Do not display author truth notes, key-item markers, hidden prerequisites or the locked dialogue catalogue during active play. Repository source visibility is not an anti-cheat guarantee.
 
 ## All selectable questions and exact responses
@@ -613,8 +613,12 @@ The [validation report](case-validation.md) contains counts, methodology, limits
 ## Approved design choices and revision control
 
 - Approved finale: the advanced confrontation yields an explicit corroborated admission. The introductory challenge is exposing the false account and assembling proof, rather than concealing the culprit until the verdict.
-- Approved routes: an expert can prove the case in four charged actions; the example investigation takes nine. Twelve is a ceiling, not a minimum. The approximately 15-minute pacing target still requires real playtesting.
+- Approved routes: an expert can prove the case in four charged actions; the example investigation takes nine. Twelve is a ceiling, not a minimum.
 - Approved evidence split: two initial supporting cards and four discoveries, including all three required proof items. Other dialogue remains in the transcript rather than creating additional evidence cards.
 - The user approved the complete case as drafted, including names, culprit, timeline, exact dialogue, graph, hint table and admission-based ending, on 2026-11-08. Any revision requires a recorded approval and revalidation.
+
+- On 2026-12-03 the user approved the neutral Ordrett evidence-card wording for players. Version 1.1 adopts that copy.
+
+- On 2026-12-03 the user selected Readback as the game title and The North Quay File as the case title. Version 1.2 records the title change.
 
 Case approval is recorded in the PRD decision log. Preserve stable IDs when possible and rerun the model checker after any approved data edit. The implementing agent must not rewrite lines, invent facts or add branches to improve the story without an approved revision.

@@ -1,6 +1,6 @@
-# AI Detective Game: supporting context
+# Readback supporting context
 
-Updated: 2026-11-08. This addendum supports the current [product brief](brief.md). Current scope decisions below supersede earlier proposals for mandatory AI dialogue and a new case variation per attempt. The working title is retained from the earlier concept. The append-only `.memlog.md` retains decision history.
+Updated 2026-12-03. This addendum supports the current [product brief](brief.md). Earlier proposals are preserved in the decision history.
 
 ## Sources and course requirements
 
@@ -32,7 +32,7 @@ Supabase and Neon are examples for configuring database environment variables, n
 |---|---|
 | Audience and device | English-language introduction to detective games for crime-fiction fans, including genre newcomers; desktop/laptop primary, basic phone responsiveness where it adds little development work. |
 | Case and cast | One fixed authored police-station murder mystery with exactly three interviewable characters, including the culprit. Serious, easy-to-understand writing without graphic descriptions or imagery. Replay uses the same mystery. |
-| Pacing | Approximately 15 minutes; no countdown. |
+| Pacing | Players investigate at their own pace within the shared turn budget. |
 | Dialogue | Selectable questions and prewritten responses; evidence and attempt state unlock authored follow-ups. |
 | Initial budget | 12 turns shared across characters, adjustable after playtesting. |
 | Charged actions | Each new question, follow-up or confrontation exchange costs one turn. An irrelevant or unsuccessful new confrontation still costs a turn. |
@@ -45,10 +45,10 @@ Supabase and Neon are examples for configuring database environment variables, n
 | Solution | A post-verdict "Reveal solution" button explains the culprit, key evidence and contradictions. |
 | Zero turns | Block new questions and confrontation exchanges; keep evidence, transcript, previous responses, hints and accusation available. |
 | Hints | Free prewritten non-spoiler guidance based on progress; repeat the same hint until progress changes. Zero-turn hints support reviewing collected material. Exact state conditions/selection remain in the PRD readiness register. |
-| Progress | Autosave completed actions; retain one active attempt plus the latest completed attempt. Confirm restart before clearing active progress and restoring the budget. Restart preserves the completed result; a newly completed attempt replaces it. |
+| Progress | Each account has one save per case. Resume returns to the briefing until the player enters the interview register, then restores the investigation. Any confirmed accusation marks the case Complete. Profile offers Replay. Confirming replaces only that case’s save and opens a fresh briefing. Cancelling preserves the save. |
 | Technical failures | Do not consume turns. Save the answer, clues, state changes and turn deduction together; retries must not charge twice. |
 
-The full [case version 1.0](../../prds/prd-G08-holoien-bele-2026-11-08/case-spec.md), including its hint table and admission-based ending, was approved on 2026-11-08. Its authoring model verifies routes within the 12-turn budget, but actual pacing and usability still require playtesting. Additional proof combinations remain outside required scope. The [PRD readiness register](../../prds/prd-G08-holoien-bele-2026-11-08/prd.md#implementation-readiness) records resolved product decisions; UX, architecture and stories remain separate implementation prerequisites. Do not let an implementing agent invent replacements for the approved content.
+The approved [case version 1.2](../../prds/prd-G08-holoien-bele-2026-11-08/case-spec.md) includes the hint table, neutral evidence text and admission-based ending. The [readiness register](../../prds/prd-G08-holoien-bele-2026-11-08/prd.md#implementation-readiness) links the architecture inputs.
 
 ## Case content and state integrity
 
@@ -86,7 +86,7 @@ Use the brief's eight numbered functional criteria as traceable requirements for
 
 Before human testing, start with 12 AI-agent sessions: six blind investigations with player-visible information only and six directed sessions covering wrong accusations, insufficient proof, exhausted turns, hints, restart and resume. Record instructions, paths, findings and student verification; fix blockers and rerun affected scenarios before human sessions. Further sessions may be needed. Tooling and individual scenario assignments remain open. This is a testing activity; runtime AI remains optional.
 
-After agent testing and corrections, have three people outside the team play without coaching. Record completion time against the approximately 15-minute target, confusing interactions, and whether they understand their verdict and supporting evidence. Do not require all three to win. Use human observations to assess clarity and pacing alongside agent and automated checks.
+Three people outside the team play without coaching. Observe which controls they use, whether they notice and open new evidence, and how they explain their verdict before revealing the solution. When at least two encounter the same confusion, revise the affected control, cue, interaction or wording and retest it. Record observations, changes and retest outcomes. Completion time and prior genre experience are outside the evaluation.
 
 ## Schedule and reflection
 

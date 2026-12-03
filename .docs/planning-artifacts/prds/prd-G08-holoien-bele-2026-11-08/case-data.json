@@ -1,8 +1,8 @@
 {
   "case_id": "the-last-invoice",
-  "version": "1.0",
+  "version": "1.2",
   "status": "approved",
-  "title": "The Last Invoice",
+  "title": "The North Quay File",
   "language": "English",
   "starting_turns": 12,
   "approved_foundation": [
@@ -117,7 +117,7 @@
       "initial": true,
       "author_kind": "supporting",
       "source": "Initial police case file",
-      "text": "Martin Hale was found dead in his office at 19:10. June Park called the police at 19:11. The death is being investigated as a murder. Initial accounts: Nora Reed says she left at 18:50 and did not return. Elias Ward says he was in the records archive. June says she was at the lobby desk until checking the office. These are accounts to investigate, not verified conclusions."
+      "text": "Martin Hale was found dead in his office at 19:10. June Park called the police at 19:11. The death is being investigated as a murder. Initial accounts: Nora Reed says she left at 18:50 and did not return. Elias Ward says he was in the records archive. June says she was at the lobby desk until checking the office."
     },
     {
       "id": "E2",
@@ -125,7 +125,7 @@
       "initial": true,
       "author_kind": "supporting",
       "source": "Note supplied by June before the attempt",
-      "text": "A note in Martin's handwriting reads: '19:00 - Nora. Discuss the supplier transfers. Full payment review tomorrow, 08:00.' The note establishes an appointment and an issue to investigate; it does not establish who committed the murder."
+      "text": "A note in Martin's handwriting reads: '19:00 - Nora. Discuss the supplier transfers. Full payment review tomorrow, 08:00.'"
     },
     {
       "id": "E3",
@@ -133,7 +133,7 @@
       "initial": false,
       "author_kind": "key",
       "source": "June, J-Q2",
-      "text": "Time-checked building records show Nora entering Martin's office at 19:02 and leaving alone at 19:08. At 19:04 Martin tells June on the intercom: 'Nora is here. Give us a few minutes.' June is next seen entering at 19:10. No other person enters or leaves the office between 19:02 and 19:10. The office has one entrance, covered continuously by this recording; there is no alternate entrance. This contradicts Nora's claim that she never returned."
+      "text": "Time-checked building records show Nora entering Martin's office at 19:02 and leaving alone at 19:08. At 19:04 Martin tells June on the intercom: 'Nora is here. Give us a few minutes.' June is next seen entering at 19:10. No other person enters or leaves the office between 19:02 and 19:10. The office has one entrance, covered continuously by this recording; there is no alternate entrance."
     },
     {
       "id": "E4",
@@ -149,7 +149,7 @@
       "initial": false,
       "author_kind": "key",
       "source": "Nora, C-nora-E4-admission",
-      "text": "Nora's recorded statement: \"You have the record of my return and the payments. Martin had found the money I diverted and said he would expose me at the review. During our argument I struck him with the desk paperweight. I acted alone and left at 19:08. That is my statement.\" The statement is corroborated by the landing/intercom record and the supplier payment report."
+      "text": "Nora's recorded statement: \"You have the record of my return and the payments. Martin had found the money I diverted and said he would expose me at the review. During our argument I struck him with the desk paperweight. I acted alone and left at 19:08. That is my statement.\""
     },
     {
       "id": "E6",
@@ -157,7 +157,7 @@
       "initial": false,
       "author_kind": "supporting",
       "source": "June, J-Q3",
-      "text": "The archive entrance recording shows Elias entering at 18:55 and not leaving until 19:12. It is time-checked against the building system and shows no intermediate exit. This corroborates his archive account during the office incident. It does not establish the murderer's identity or motive on its own."
+      "text": "The archive entrance recording shows Elias entering at 18:55 and not leaving until 19:12. It is time-checked against the building system and shows no intermediate exit."
     }
   ],
   "questions": [
@@ -936,11 +936,13 @@
     }
   ],
   "solution_text": "Nora Reed killed Martin Hale. She claimed she never returned after 18:50, but the landing and intercom record places her alone with him while he was alive at 19:04, before she left at 19:08 and June found him at 19:10. The supplier payment report explains why she wanted the review stopped: Martin had found GBP 18,000 diverted through her authorizations. Confronted with her return and the payment report, Nora admitted striking Martin with the desk paperweight and leaving at 19:08. The required proof set is the landing/intercom record, supplier payment report and corroborated recorded admission. The appointment note and incident summary establish context; the archive record supports Elias's account. Elias's separate GBP 300 expense mistake and June's emergency key do not make either the murderer.",
-  "approved_on": "2026-11-08",
+  "approved_on": "2026-12-03",
   "approved_design_choices": [
     "Approved finale: the advanced confrontation yields an explicit corroborated admission. The introductory challenge is exposing the false account and assembling proof, rather than concealing the culprit until the verdict.",
-    "Approved routes: an expert can prove the case in four charged actions; the example investigation takes nine. Twelve is a ceiling, not a minimum. The approximately 15-minute pacing target still requires real playtesting.",
+    "Approved routes: an expert can prove the case in four charged actions; the example investigation takes nine. Twelve is a ceiling, not a minimum.",
     "Approved evidence split: two initial supporting cards and four discoveries, including all three required proof items. Other dialogue remains in the transcript rather than creating additional evidence cards.",
-    "The user approved the complete case as drafted, including names, culprit, timeline, exact dialogue, graph, hint table and admission-based ending, on 2026-11-08. Any revision requires a recorded approval and revalidation."
+    "The user approved the complete case as drafted, including names, culprit, timeline, exact dialogue, graph, hint table and admission-based ending, on 2026-11-08. Any revision requires a recorded approval and revalidation.",
+    "On 2026-12-03 the user approved the neutral Ordrett evidence-card wording for players. Version 1.1 adopts that copy.",
+    "On 2026-12-03 the user selected Readback as the game title and The North Quay File as the case title. Version 1.2 records the title change."
   ]
 }

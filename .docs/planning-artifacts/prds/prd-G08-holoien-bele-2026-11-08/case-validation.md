@@ -1,9 +1,9 @@
-# Case-model validation: The Last Invoice
+# Case-model validation: The North Quay File
 
-Status: PASS for the approved authoring model. Human case approval recorded on 2026-11-08.
+Status: PASS for the approved authoring model. Human case approval recorded on 2026-12-03.
 
-- Input: `case-data.json`, version `1.0`.
-- Input SHA-256 (BOM-free UTF-8 text, LF-normalized): `8701a8649e3efc9365ec5623b83e5e3a8553dbbe213cd00a4ccfd414113915b9`.
+- Input: `case-data.json`, version `1.2`.
+- Input SHA-256 (BOM-free UTF-8 text, LF-normalized): `eb8d6eafd96bdf798f49a0ab2cebb266b6c446c364c2b707f265f50b074eebe7`.
 - The readable case snapshot and all rendered evidence, response, hint, briefing and solution text match the authored data.
 - Run: `python verify_case_spec.py` from this directory, or invoke it by path.
 - Structural checks: three characters, six evidence items, two initial supporting items, four discovered items, 18 questions, 18 confrontation pairs and unique action/response IDs.
@@ -32,4 +32,4 @@ E-Q2 -> J-Q2 -> C-nora-E3 -> C-nora-E4 (4 turns; 8 remaining).
 
 ## Limits
 
-This is a deterministic authoring-model check, not a browser, database, concurrency, ownership, performance or real application test. It does not prove that humans find the mystery compelling or finish in 15 minutes. The 12 agent sessions and three human sessions remain future work. D-1/D-2 approval is recorded for version 1.0; any revised draft needs renewed approval before replacing that contract.
+This is a deterministic authoring-model check, not a browser, database, concurrency, ownership, performance or real application test. It does not prove that humans find the mystery compelling or understand their verdict. The 12 agent sessions and three human sessions remain future work. D-1/D-2 approval is recorded for the case, currently version 1.2; any revised draft needs renewed approval before replacing that contract.
