@@ -65,3 +65,9 @@ Use the fixed case and its authored exchanges. Offer independent lead selection 
 
 ### Open items
 Observe an unguided first-time player and decide whether the neutral evidence edits should enter the approved case contract.
+
+### Evidence-file playtest feedback
+
+Players started with June to reconstruct events, identified a discrepancy in Nora’s whereabouts from the access record, considered the emergency key as another possibility and noticed Elias’s transfer lead. They read the documents directly and reported unclear clickability and an unclear Compare action. Hint use and first-time status are unknown.
+
+Made each document an explicit Open button. The optional line-level action quotes the answer and identifies its speaker and line alongside the chosen document. Chrome smoke checks covered both entry points, no preselected document, return focus and unchanged turns. Next observation: can a player find and open a document without prompting?
