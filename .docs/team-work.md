@@ -34,6 +34,7 @@ Statuses: `ready`, `needs-input`, `blocked`, `in-progress`, `review`, `done`. `d
 | T01 | Six blind + six directed starting agent sessions and verified fixes/reruns, then three uncoached human sessions. Collect pre-reveal verdict explanations, revise the affected control, cue, interaction or wording when confusion recurs, and retest | Jakob (joint execution) | Daniel | blocked — I01; use the PRD's SM-3 criteria and test the other person's area too |
 | D01 | Group reflection and evidence trail, citing shared decisions and each person's implementation/review work | Daniel (joint writing) | Jakob | ready — collect evidence continuously; final conclusions depend on T01 |
 | C04 | Update the submission deadline in the active planning docs, clarify PRD requirements and document human playtest follow-up | Daniel | Jakob | done on landing — [PR #9](https://github.com/IBE160-2026/G08-holoien-bele/pull/9); deadline, requirement IDs and links checked |
+| C06 | Audit branch and PR status, prune stale tracking refs and remove merged local branches | Daniel | Jakob | review — standalone maintenance on `codex/c06-branch-cleanup`. Verify live remote heads, PR status, commit ancestry and worktree usage. [Compare branch](https://github.com/IBE160-2026/G08-holoien-bele/compare/main...codex/c06-branch-cleanup) |
 
 ## Ready-task record
 
