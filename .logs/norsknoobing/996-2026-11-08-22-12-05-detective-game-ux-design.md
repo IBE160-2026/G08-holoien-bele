@@ -95,3 +95,7 @@ The user approved adopting the Ordrett evidence cards in the official case. Upda
 ### UX handoff draft
 
 Consolidated screen references, styling, four player journeys and production state requirements in DESIGN and EXPERIENCE. Both documents’ relative links passed. Open decision for U01: confirm the public application name. The Last Invoice is the case title; Ordrett is the prototype masthead. Architecture and implementation remain separate tasks.
+
+### Final naming and UX handoff
+
+User chose Readback for the game and The North Quay File for its fixed case. Updated player-facing titles and canonical case version 1.2, kept stable identifiers and storage keys, and marked DESIGN and EXPERIENCE final. Title consistency checks passed and the case verifier passed all 126 verdict combinations. Draft PR remains open for owner review.
