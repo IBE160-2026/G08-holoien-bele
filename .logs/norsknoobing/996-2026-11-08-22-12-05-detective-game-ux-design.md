@@ -99,3 +99,19 @@ Consolidated screen references, styling, four player journeys and production sta
 ### Final naming and UX handoff
 
 User chose Readback for the game and The North Quay File for its fixed case. Updated player-facing titles and canonical case version 1.2, kept stable identifiers and storage keys, and marked DESIGN and EXPERIENCE final. Title consistency checks passed and the case verifier passed all 126 verdict combinations. Draft PR remains open for owner review.
+
+## 2026-12-03 kl. 18:06 — NorskNoobing
+
+### Oppgave
+Resolve the handoff review and prepare Readback for architecture planning.
+
+### Plan
+Align the brief, PRD, case metadata, design contracts and prototype. Exercise the save lifecycle, evidence reading and immediate verdict flow.
+
+### Resultat
+The North Quay File is the sole shipped case. Profile reflects a single save per account and case. Every verdict marks it Complete. Replay confirmation replaces its save. The briefing and interviews resume at their saved phases. Human evaluation now covers interaction and comprehension without timing or genre-history collection. Recorded the architecture inputs on the U01 task branch in 0b9316e.
+
+Temporary Chrome checks at desktop and narrow window sizes exercised all verdicts, submission review, testimony numbering, unread evidence, focus restoration, replay cancellation and save isolation with a second test fixture. Additional Chrome runs reloaded the page at briefing, investigation and completed review. Case validation passed 14 reachable plot states and 149 hint checks. These prototype checks cover browser-local state. Production persistence, Compose and hosted verification belong to implementation.
+
+### Åpne punkter
+R01 architecture planning is ready. Carry evidence-control discovery and audible cue comfort into the uncoached human sessions. See the shared register and issues.md.
