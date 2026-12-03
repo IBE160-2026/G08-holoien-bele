@@ -16,7 +16,7 @@ The [Ordrett prototype](ordrett/index.html) opens with the case introduction and
 
 Each collected document has a visible Open button. In the side-by-side layout, readers open a document directly from the evidence panel. In the stacked layout, Choose a document beside an answer opens the same list with the witness, line number and quotation above it. No document is preselected. Readers may change documents and return to the invoking line. Desktop uses a side panel. Narrow screens switch to the file and restore focus and scroll position on return. Presenting a document is a separate, priced action with confirmation. Hints are requested explicitly. The four discoverable documents are added as their authored exchanges occur.
 
-For this playtest, the evidence cards omit editorial conclusions about what a record establishes, contradicts or corroborates. The case facts, quoted statements, discovery conditions, verdict rules and approved source data remain intact. Decide whether to adopt the prototype wording in the case contract after observing players.
+The approved player-facing evidence cards use the neutral wording in case version 1.1. They present observations, records and attributed statements so players can judge what they establish.
 
 ## Resolution and returning players
 

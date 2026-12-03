@@ -6,7 +6,7 @@ Extracted 2026-11-08 for UX discovery. This is a source digest, not an approved 
 
 - [Final PRD](../../prds/prd-G08-holoien-bele-2026-11-08/prd.md): product behaviour, FR-1–FR-15, NFR-1–NFR-7 and UJ-1–UJ-4.
 - [PRD addendum](../../prds/prd-G08-holoien-bele-2026-11-08/addendum.md): approved account/session policies P-1/P-2 and acceptance setup P-3.
-- [Approved case version 1.0](../../prds/prd-G08-holoien-bele-2026-11-08/case-spec.md): exact text, evidence, conditions and hint selection. Case approval includes the admission-based finale; UX must not rewrite its facts or add dialogue.
+- [Approved case version 1.1](../../prds/prd-G08-holoien-bele-2026-11-08/case-spec.md): exact text, evidence, conditions and hint selection. Case approval includes the admission-based finale; UX must not rewrite its facts or add dialogue.
 
 All D-1–D-6 product/content decisions are resolved. Public product naming remains a UX/brand decision: “AI Detective Game” is a working project title; “The Last Invoice” is the approved case title. Do not treat either as the confirmed website brand yet.
 

@@ -17,7 +17,7 @@ Provide crime-fiction fans, including newcomers to detective games, with an appr
 
 The required game is one English-language, fixed authored police-station murder mystery with three interviewable characters, including the culprit. Keep the tone serious and the writing/rules easy to understand; avoid graphic descriptions and imagery. Desktop/laptop browsers are primary, with a basic phone layout. Fifteen minutes is a pacing target, not a countdown. Runtime AI is not required.
 
-The approved case is [The Last Invoice, version 1.0](case-spec.md): a small-company owner murdered shortly before a financial review, with the business partner, accountant and building caretaker as the three interviewable roles. The user approved the complete authored case on 2026-11-08, including names, culprit, exact dialogue, graph, hint table and admission-based ending. [case-data.json](case-data.json) is the matching exact data contract.
+The approved case is [The Last Invoice, version 1.1](case-spec.md): a small-company owner murdered shortly before a financial review, with the business partner, accountant and building caretaker as the three interviewable roles. The user approved the complete authored case on 2026-11-08, including names, culprit, exact dialogue, graph, hint table and admission-based ending. [case-data.json](case-data.json) is the matching exact data contract.
 
 ## Required scope and non-goals
 
@@ -193,6 +193,7 @@ All six product/content readiness items below are resolved. The user approved th
 | ID | Readiness item and current state | Destination / decision owner |
 |---|---|---|
 | D-1 | Resolved: full case version 1.0 approved, including fixed facts, six cards, exact dialogue/conditions, culprit and admission-based ending. | [case-spec.md](case-spec.md) and [case-data.json](case-data.json); [case-validation.md](case-validation.md) records authoring-model checks, not application playtests. |
+| Evidence copy | On 2026-12-03 the user approved the neutral Ordrett evidence-card wording for players. Version 1.1 adopts that copy. | [Approved card text](case-spec.md#evidence-cards) |
 | D-2 | Resolved: explicit discovery milestones, zero-turn mode and the exact ordered hint text/conditions/fallback table approved with case version 1.0. | FR-15 and the approved case hint contract. |
 | D-3 | Resolved: full read-only transcript, collected evidence, submitted accusation, verdict and deliberate solution reveal. Reviewing the completed attempt cannot alter the active attempt. | Approved in FR-4 and UJ-2. |
 | D-4 | Resolved: first valid action from a saved state is applied; different stale actions are rejected free of charge with a refresh message. Retrying the same saved action recovers its outcome. | Approved in NFR-1; architecture must specify enforcement before state-changing stories. |
@@ -207,7 +208,7 @@ Before dependent implementation, produce and approve the UX contracts, architect
 
 - **UX visual and interaction contracts:** team/UX; complete and approve [DESIGN.md](../../ux-designs/ux-G08-holoien-bele-2026-11-08/DESIGN.md) and [EXPERIENCE.md](../../ux-designs/ux-G08-holoien-bele-2026-11-08/EXPERIENCE.md) before dependent UI stories. They are currently draft frontmatter scaffolds, not a completed layout or visual contract.
 - **Framework, authentication library, schema and hosted compatibility:** architecture owner/team; resolve during architecture before implementation stories depend on them.
-- **Approved case maintenance:** team; implement version 1.0 verbatim. Record and approve any future content/rule revision, update both case representations and rerun model validation before implementation changes. Do not silently invent facts through technical requirements.
+- **Approved case maintenance:** team; implement version 1.1 verbatim. Record and approve any future content/rule revision, update both case representations and rerun model validation before implementation changes. Do not silently invent facts through technical requirements.
 - **Agent tools and individual scenario assignments:** team/test planning; resolve before the first agent sessions. Use the agreed six-blind/six-directed starting plan.
 - **Concrete test environments for usability and response time:** team/UX/QA; use the approved viewport/zoom settings and sample criteria in NFR-5/NFR-6. Record browser versions, machine/Docker configuration, fixtures and observations when executing; do not substitute looser bounds without a recorded scope decision.
 - **Weekly capacity:** team; revisit if capacity threatens the submission deadline.

@@ -7,11 +7,11 @@ updated: 2026-11-08
 
 # The Last Invoice — approved case specification
 
-**Author spoilers throughout. Approved 2026-11-08, case version 1.0.** The user approved the complete case as drafted, explicitly including the admission-based ending. Names, culprit, fixed facts, exact dialogue, clue graph and ordered hint table are now the approved content contract. D-1 and D-2 are resolved. This approval does not claim that application or human playtests have been completed.
+**Author spoilers throughout. Case version 1.1 approved 2026-12-03.** The user approved the complete case as drafted, explicitly including the admission-based ending. Names, culprit, fixed facts, exact dialogue, clue graph and ordered hint table are now the approved content contract. D-1 and D-2 are resolved. This approval does not claim that application or human playtests have been completed.
 
 The [PRD](prd.md) controls general game rules. [case-data.json](case-data.json) contains the exact authored data and ordered response/hint conditions; the dialogue below mirrors it as the readable contract. Keep the two files synchronized for any approved revision. [case-validation.md](case-validation.md) records the model checks, reproducible with `python verify_case_spec.py`. This data is a planning artifact, not an implemented app.
 
-Authored-data snapshot SHA-256 (BOM-free UTF-8 text, LF-normalized): `8701a8649e3efc9365ec5623b83e5e3a8553dbbe213cd00a4ccfd414113915b9`. The verifier checks this snapshot and all rendered response/card/hint text when validating the approved snapshot.
+Authored-data snapshot SHA-256 (BOM-free UTF-8 text, LF-normalized): `ea08f1e330fd68630879fbfde13e80f224efdedb7086d28a27a0fb132ac34667`. The verifier checks this snapshot and all rendered response/card/hint text when validating the approved snapshot.
 
 ## Review summary
 
@@ -95,19 +95,19 @@ Only these six designated items become evidence cards. Other interview context r
 
 Availability: initial. Author classification: supporting. Source: Initial police case file.
 
-Martin Hale was found dead in his office at 19:10. June Park called the police at 19:11. The death is being investigated as a murder. Initial accounts: Nora Reed says she left at 18:50 and did not return. Elias Ward says he was in the records archive. June says she was at the lobby desk until checking the office. These are accounts to investigate, not verified conclusions.
+Martin Hale was found dead in his office at 19:10. June Park called the police at 19:11. The death is being investigated as a murder. Initial accounts: Nora Reed says she left at 18:50 and did not return. Elias Ward says he was in the records archive. June says she was at the lobby desk until checking the office.
 
 ### E2 — Appointment note
 
 Availability: initial. Author classification: supporting. Source: Note supplied by June before the attempt.
 
-A note in Martin's handwriting reads: '19:00 - Nora. Discuss the supplier transfers. Full payment review tomorrow, 08:00.' The note establishes an appointment and an issue to investigate; it does not establish who committed the murder.
+A note in Martin's handwriting reads: '19:00 - Nora. Discuss the supplier transfers. Full payment review tomorrow, 08:00.'
 
 ### E3 — Landing and intercom record
 
 Availability: discovered. Author classification: key. Source: June, J-Q2.
 
-Time-checked building records show Nora entering Martin's office at 19:02 and leaving alone at 19:08. At 19:04 Martin tells June on the intercom: 'Nora is here. Give us a few minutes.' June is next seen entering at 19:10. No other person enters or leaves the office between 19:02 and 19:10. The office has one entrance, covered continuously by this recording; there is no alternate entrance. This contradicts Nora's claim that she never returned.
+Time-checked building records show Nora entering Martin's office at 19:02 and leaving alone at 19:08. At 19:04 Martin tells June on the intercom: 'Nora is here. Give us a few minutes.' June is next seen entering at 19:10. No other person enters or leaves the office between 19:02 and 19:10. The office has one entrance, covered continuously by this recording; there is no alternate entrance.
 
 ### E4 — Supplier payment report
 
@@ -119,13 +119,13 @@ The report links GBP 18,000 in unauthorized supplier payments to a company contr
 
 Availability: discovered. Author classification: key. Source: Nora, C-nora-E4-admission.
 
-Nora's recorded statement: "You have the record of my return and the payments. Martin had found the money I diverted and said he would expose me at the review. During our argument I struck him with the desk paperweight. I acted alone and left at 19:08. That is my statement." The statement is corroborated by the landing/intercom record and the supplier payment report.
+Nora's recorded statement: "You have the record of my return and the payments. Martin had found the money I diverted and said he would expose me at the review. During our argument I struck him with the desk paperweight. I acted alone and left at 19:08. That is my statement."
 
 ### E6 — Archive attendance record
 
 Availability: discovered. Author classification: supporting. Source: June, J-Q3.
 
-The archive entrance recording shows Elias entering at 18:55 and not leaving until 19:12. It is time-checked against the building system and shows no intermediate exit. This corroborates his archive account during the office incident. It does not establish the murderer's identity or motive on its own.
+The archive entrance recording shows Elias entering at 18:55 and not leaving until 19:12. It is time-checked against the building system and shows no intermediate exit.
 
 ## State and action contract
 
@@ -616,5 +616,7 @@ The [validation report](case-validation.md) contains counts, methodology, limits
 - Approved routes: an expert can prove the case in four charged actions; the example investigation takes nine. Twelve is a ceiling, not a minimum. The approximately 15-minute pacing target still requires real playtesting.
 - Approved evidence split: two initial supporting cards and four discoveries, including all three required proof items. Other dialogue remains in the transcript rather than creating additional evidence cards.
 - The user approved the complete case as drafted, including names, culprit, timeline, exact dialogue, graph, hint table and admission-based ending, on 2026-11-08. Any revision requires a recorded approval and revalidation.
+
+- On 2026-12-03 the user approved the neutral Ordrett evidence-card wording for players. Version 1.1 adopts that copy.
 
 Case approval is recorded in the PRD decision log. Preserve stable IDs when possible and rerun the model checker after any approved data edit. The implementing agent must not rewrite lines, invent facts or add branches to improve the story without an approved revision.
