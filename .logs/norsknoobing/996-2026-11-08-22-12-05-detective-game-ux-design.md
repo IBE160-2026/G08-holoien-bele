@@ -75,3 +75,7 @@ Made each document an explicit Open button. The optional line-level action quote
 ### Evidence discovery cues
 
 Added a locally bundled two-note chime, remembered mute preference, a filing slip linking to each new document, a New marker and accessible status text. Successful new collection triggers the cues. Headless Chrome at requested widths 1280 and 360 verified the playback event, visual alert, opening the document, muted discovery, replay and resume. Physical speaker output and perceived loudness await human playtesting.
+
+### Responsive document access
+
+Removed the redundant per-answer document control in the side-by-side layout. Narrow screens retain Choose a document and return focus to the invoking answer on close. Chrome verified opening files and responsive control visibility at exact viewport widths of 360, 760, 761 and 1280 CSS pixels. No new open items.
