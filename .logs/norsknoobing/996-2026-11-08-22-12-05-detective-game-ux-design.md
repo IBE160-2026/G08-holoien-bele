@@ -23,7 +23,7 @@ After approving the complete case including its admission-based ending, the user
 
 ### Open items
 
-- Ask the user for visual feeling/references or dislikes, the interview screen's information priorities and displayed game name; then capture further layout/navigation/component/state/responsive/accessibility choices. Tracked in [issues.md](issues.md).
+- Ask the user for visual feeling/references or dislikes, the interview screen's information priorities and displayed game name; then capture further layout/navigation/component/state/responsive/accessibility choices. Tracked in [historical checklist](https://github.com/IBE160-2026/G08-holoien-bele/blob/8e003ee027c73c2576f50f3f0d6c23b608ab8d68/.logs/norsknoobing/issues.md).
 - Complete the two UX spines, visual references/mocks as useful, and the workflow's review/coverage decisions before finalizing UX. Architecture and implementation stories follow; no UI-system choice is implied by the current sources.
 
 ## 2026-11-30 kl. 14:51 — NorskNoobing
@@ -114,7 +114,7 @@ The North Quay File is the sole shipped case. Profile reflects a single save per
 Temporary Chrome checks at desktop and narrow window sizes exercised all verdicts, submission review, testimony numbering, unread evidence, focus restoration, replay cancellation and save isolation with a second test fixture. Additional Chrome runs reloaded the page at briefing, investigation and completed review. Case validation passed 14 reachable plot states and 149 hint checks. These prototype checks cover browser-local state. Production persistence, Compose and hosted verification belong to implementation.
 
 ### Åpne punkter
-R01 architecture planning is ready. Carry evidence-control discovery and audible cue comfort into the uncoached human sessions. See the shared register and issues.md.
+[R01 architecture planning](https://github.com/IBE160-2026/G08-holoien-bele/issues/15) is ready. Carry evidence-control discovery and audible cue comfort into [the uncoached human sessions](https://github.com/IBE160-2026/G08-holoien-bele/issues/20).
 
 ## 2026-12-03 kl. 18:15 — NorskNoobing
 
@@ -128,4 +128,4 @@ Review the final scope and evidence against current main, update the PR and use 
 Fetched main. The branch included its tip. GitHub reported no conflicts or unresolved review threads. U01 documents and logs passed the whitespace check. The shared C05 vendor copy retains upstream whitespace. Both prototype scripts passed Node syntax checks. The case verifier passed 14 plot states, 149 hint checks and all 126 verdict combinations. The preceding entry records the desktop and narrow Chrome playthroughs. Vercel reported a blocked deployment on the paused project. Compose and hosted application evaluation belong to the production implementation. PR #10 records the final merge outcome.
 
 ### Åpne punkter
-R01 architecture planning and the later uncoached discovery-cue check remain in the shared register and issues.md.
+Follow [R01 architecture planning](https://github.com/IBE160-2026/G08-holoien-bele/issues/15) and [the uncoached discovery-cue check in T01](https://github.com/IBE160-2026/G08-holoien-bele/issues/20).

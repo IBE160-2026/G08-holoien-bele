@@ -4,7 +4,7 @@ Updated 2026-12-03. This addendum supports the current [product brief](brief.md)
 
 ## Sources and course requirements
 
-The product decisions come from team discussions on 2026-09-16, 2026-09-19, 2026-09-25 and 2026-11-08. The repository README identifies Daniel Holøien and Jakob Saleh Bele as the two-person team in IBE160 Programmering med KI at Høgskolen i Molde, autumn 2026.
+Product decisions draw on team discussions on 2026-09-16, 2026-09-19, 2026-09-25 and 2026-11-08. Daniel Holøien and Jakob Saleh Bele share equal responsibility for the entire project. They make all project decisions and write all AI prompts together on Discord over screen share. Most of their work uses Daniel’s more expensive subscription because it has higher usage limits, which is why Jakob has fewer individual session logs. See the [team working agreement](../../../../README.md#samarbeid).
 
 The four-page assignment proposal, *Prosjektforslag: Programmering med KI*, permits self-defined projects and invites instructor feedback (p. 1). Difficulty influences assessment, but it supplies no detailed rubric or grade guarantee. Medium examples include a course FAQ chatbot (p. 4); hard examples include project-management simulation (p. 2) and calibrated exam assessment (p. 3). This game is the team's own project. The personal-machine source path has been removed for repository portability.
 

@@ -30,4 +30,4 @@ Daniel requested that the skills and docs reflect Docker's role in both local de
 ### Merge readiness at 14:08 Oslo time
 
 - The user authorized merging PR #8. Reviewed the documentation and workflow overrides against current `main` and confirmed a clean whitespace check and GitHub mergeability. Application runtime and preview checks are inapplicable to this guidance update.
-- [PR #8](https://github.com/IBE160-2026/G08-holoien-bele/pull/8) records the merge outcome. F01 and I01 remain open in `issues.md`.
+- [PR #8](https://github.com/IBE160-2026/G08-holoien-bele/pull/8) records the merge outcome. Follow-up is in [F01](https://github.com/IBE160-2026/G08-holoien-bele/issues/17) and [I01](https://github.com/IBE160-2026/G08-holoien-bele/issues/19).
