@@ -83,3 +83,7 @@ Removed the redundant per-answer document control in the side-by-side layout. Na
 ### Playtest acceptance and investigation controls
 
 Players accepted returning via the transcript and evidence, accusation review and cancellation, and the verdict/review flow. Renamed Player file to Profile, grouped utility controls in the header and grouped turns, Hint and Make accusation in a sticky investigation bar. The question list also shows the remaining budget. Chrome at 360×800 and 1280×800 verified both counts after spending a turn, sticky positioning, no horizontal page overflow, hint access, accusation navigation and Profile. No additional resume features requested.
+
+### Post-accusation outcome
+
+Added a persistent result popup after a confirmed, saved accusation, with a success/failure heading, a short reason and Review submission. Chrome verified cancellation, each of the three verdicts, transition to the completed file and deliberate solution reveal remaining separate. No new open items.
