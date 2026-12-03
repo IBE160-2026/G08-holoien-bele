@@ -71,3 +71,7 @@ Observe an unguided first-time player and decide whether the neutral evidence ed
 Players started with June to reconstruct events, identified a discrepancy in Nora’s whereabouts from the access record, considered the emergency key as another possibility and noticed Elias’s transfer lead. They read the documents directly and reported unclear clickability and an unclear Compare action. Hint use and first-time status are unknown.
 
 Made each document an explicit Open button. The optional line-level action quotes the answer and identifies its speaker and line alongside the chosen document. Chrome smoke checks covered both entry points, no preselected document, return focus and unchanged turns. Next observation: can a player find and open a document without prompting?
+
+### Evidence discovery cues
+
+Added a locally bundled two-note chime, remembered mute preference, a filing slip linking to each new document, a New marker and accessible status text. Successful new collection triggers the cues. Headless Chrome at requested widths 1280 and 360 verified the playback event, visual alert, opening the document, muted discovery, replay and resume. Physical speaker output and perceived loudness await human playtesting.
