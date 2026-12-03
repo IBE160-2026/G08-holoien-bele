@@ -79,3 +79,7 @@ Added a locally bundled two-note chime, remembered mute preference, a filing sli
 ### Responsive document access
 
 Removed the redundant per-answer document control in the side-by-side layout. Narrow screens retain Choose a document and return focus to the invoking answer on close. Chrome verified opening files and responsive control visibility at exact viewport widths of 360, 760, 761 and 1280 CSS pixels. No new open items.
+
+### Playtest acceptance and investigation controls
+
+Players accepted returning via the transcript and evidence, accusation review and cancellation, and the verdict/review flow. Renamed Player file to Profile, grouped utility controls in the header and grouped turns, Hint and Make accusation in a sticky investigation bar. The question list also shows the remaining budget. Chrome at 360×800 and 1280×800 verified both counts after spending a turn, sticky positioning, no horizontal page overflow, hint access, accusation navigation and Profile. No additional resume features requested.
