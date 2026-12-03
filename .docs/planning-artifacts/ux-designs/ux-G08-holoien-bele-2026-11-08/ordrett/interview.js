@@ -138,7 +138,7 @@ function transcript(entries,allowCompare,parent=body) {
     const li=node('li',undefined,list), number=String(list.children.length).padStart(2,'0');li.dataset.line=number;
     node('span',number,li).className='line-no';node('span',speaker,li).className='speaker';
     const words=node('span',value,li);
-    if(allowCompare&&speaker==='A.'){const b=button(words,'Read a document alongside this answer · Free',()=>picker(b,entry),'reference')}
+    if(allowCompare&&speaker==='A.'){const b=button(words,'Choose a document',()=>picker(b,entry),'reference')}
   }
 }
 function has(a,key){return a.evidence.includes(key)||a.flags.includes(key)}
