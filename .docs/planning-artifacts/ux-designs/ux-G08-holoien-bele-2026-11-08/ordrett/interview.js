@@ -101,9 +101,13 @@ function closeFile(restore=true) {
   document.body.classList.remove('document-open');$('close').hidden=true;$('document').hidden=true;
   $('docs').querySelectorAll('button').forEach(b=>b.removeAttribute('aria-pressed'));
   if(restore && returnAnchor?.isConnected){returnAnchor.focus({preventScroll:true});if(mobile.matches)window.scrollTo(0,returnY)}
+  $('readingLine').hidden=true;
   returnAnchor=null;
 }
-function picker(anchor) {
+function picker(anchor,entry) {
+  $('lineLabel').textContent=personName(entry.person)+' · Line '+anchor.closest('li').dataset.line;
+  $('lineText').textContent=entry.answer;
+  $('readingLine').hidden=false;
   returnAnchor=anchor;returnY=window.scrollY;
   $('document').hidden=true;
   $('docs').querySelectorAll('button').forEach(b=>b.removeAttribute('aria-pressed'));
@@ -115,7 +119,7 @@ function evidence(attempt) {
   $('file').hidden=false;$('docs').replaceChildren();
   for(const id of attempt.evidence){
     const item=doc(id);
-    const b=button($('docs'),item.title,()=>{
+    const b=button($('docs'),'Open '+item.title,()=>{
       if(!returnAnchor){returnAnchor=b;returnY=window.scrollY;$('close').textContent='Close document'}
       $('docs').querySelectorAll('button').forEach(other=>other.setAttribute('aria-pressed',String(other===b)));
       $('docName').textContent=item.title;$('docBody').textContent=item.text;$('document').hidden=false;
@@ -130,7 +134,7 @@ function transcript(entries,allowCompare,parent=body) {
     const li=node('li',undefined,list), number=String(list.children.length).padStart(2,'0');li.dataset.line=number;
     node('span',number,li).className='line-no';node('span',speaker,li).className='speaker';
     const words=node('span',value,li);
-    if(allowCompare&&speaker==='A.'){const b=button(words,'Compare with evidence · Free',()=>picker(b),'reference')}
+    if(allowCompare&&speaker==='A.'){const b=button(words,'Read a document alongside this answer · Free',()=>picker(b,entry),'reference')}
   }
 }
 function has(a,key){return a.evidence.includes(key)||a.flags.includes(key)}

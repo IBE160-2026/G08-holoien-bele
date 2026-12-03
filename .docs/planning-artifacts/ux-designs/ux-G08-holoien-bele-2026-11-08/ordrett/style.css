@@ -8,3 +8,10 @@
 label,small{display:block}form label{margin-top:15px}form input{display:block;width:min(100%,420px);padding:10px;font:inherit}
 form small{max-width:55ch}form button{margin:16px 0}fieldset{margin:18px 0;min-width:0}fieldset label{padding:5px 0}
 dialog{max-height:85vh;overflow:auto}h1:focus{outline:none}nav:empty{display:none}
+
+#docs{display:grid;gap:8px;margin-top:12px}
+#docs button{border:1px solid #666;background:#fff;padding:11px 12px;text-decoration:underline;text-underline-offset:3px}
+#docs button[aria-pressed=true]{border-left:5px solid #171717;background:#e1e1e1}
+#readingLine{margin:16px 0;border-left:3px solid #171717;padding:0 12px}
+#readingLine strong{font:600 14px "Courier New",monospace}
+#readingLine p{margin:6px 0;font:16px/1.45 Georgia,serif}
