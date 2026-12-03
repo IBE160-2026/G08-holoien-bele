@@ -115,3 +115,17 @@ Temporary Chrome checks at desktop and narrow window sizes exercised all verdict
 
 ### Åpne punkter
 R01 architecture planning is ready. Carry evidence-control discovery and audible cue comfort into the uncoached human sessions. See the shared register and issues.md.
+
+## 2026-12-03 kl. 18:15 — NorskNoobing
+
+### Oppgave
+Merge U01 PR #10 at the user's request once the UI/UX handoff is ready.
+
+### Plan
+Review the final scope and evidence against current main, update the PR and use a GitHub merge commit.
+
+### Resultat
+Fetched main. The branch included its tip. GitHub reported no conflicts or unresolved review threads. U01 documents and logs passed the whitespace check. The shared C05 vendor copy retains upstream whitespace. Both prototype scripts passed Node syntax checks. The case verifier passed 14 plot states, 149 hint checks and all 126 verdict combinations. The preceding entry records the desktop and narrow Chrome playthroughs. Vercel reported a blocked deployment on the paused project. Compose and hosted application evaluation belong to the production implementation. PR #10 records the final merge outcome.
+
+### Åpne punkter
+R01 architecture planning and the later uncoached discovery-cue check remain in the shared register and issues.md.
