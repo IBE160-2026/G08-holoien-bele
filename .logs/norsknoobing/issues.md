@@ -4,6 +4,7 @@ Retrospectively reconstructed from this Codex chat on 2026-11-08. Completed entr
 
 ## Open items
 
+- [ ] 2026-12-03 [Unpublished synchronization logs](991-2026-12-03-18-19-20-branch-cleanup.md) — Decide with Jakob whether to preserve his three dated session records. See [C06](../../.docs/team-work.md#task-register) for shared status.
 - [x] 2026-11-09 [Hosting / H01](993-2026-11-09-08-32-00-hosting-setup.md) — Daniel created a new Hobby account; g08-skarmory/g08-holoien-bele project, GitHub/main link and Production DATABASE_URL Secret configured without deployment. Shared ownership/status: [H01](../../.docs/team-work.md#task-register). (resolved 2026-11-29)
 - [x] 2026-11-29 [Supabase inactivity / H01](993-2026-11-09-08-32-00-hosting-setup.md) — Restored the existing project to ACTIVE_HEALTHY. Daniel's saved local DATABASE_URL passed read-only SELECT 1 over TLS. (resolved 2026-11-30)
 - [ ] 2026-11-29 [Vercel deployment hold / H01](993-2026-11-09-08-32-00-hosting-setup.md) — Once app foundation is ready, configure framework/build/runtime pooler and Preview data separation, clear the Ignored Build Step, restore automatic Git deployments, deploy and verify. The Production secret is already configured. Daniel paused Production traffic. All three old Production URLs returned HTTP 503 DEPLOYMENT_PAUSED for the tested paths. Coordinate resuming traffic with the first application deployment.
