@@ -1,4 +1,8 @@
-const sample = {
+const caseCatalog = [{
+  "case_id": "the-last-invoice",
+  "version": "1.2",
+  "setting": "North Quay",
+  "introduction": "A logistics company owner is found dead on the eve of a payment review. Three people are at the station. Decide whose account holds up.",
   "title": "The North Quay File",
   "characters": [
     {
@@ -777,4 +781,4 @@ const sample = {
     "E1",
     "E2"
   ]
-};
+}];

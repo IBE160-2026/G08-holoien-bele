@@ -1,29 +1,29 @@
 ---
-title: "PRD: AI Detective Game"
+title: "PRD: Readback"
 status: final
 created: 2026-11-08
-updated: 2026-11-30
+updated: 2026-12-03
 ---
 
-# PRD: AI Detective Game
+# PRD: Readback
 
 ## Purpose and source precedence
 
-This PRD defines the required player experience, observable behaviour and acceptance conditions for UX, architecture and implementation. Sources are the [product brief](../../briefs/brief-G08-holoien-bele-2026-09-16/brief.md) and [brief addendum](../../briefs/brief-G08-holoien-bele-2026-09-16/addendum.md), refined by the user's PRD decisions on 2026-11-08. Later confirmed refinements in this PRD govern hints, repeated confrontations, confirmation steps, completed-attempt retention and validation targets. They do not restore optional AI or case-variation scope. The [PRD addendum](addendum.md) records these refinements and architecture handoffs.
+This PRD defines the required player experience, observable behaviour and acceptance conditions for UX, architecture and implementation. Sources are the [product brief](../../briefs/brief-G08-holoien-bele-2026-09-16/brief.md) and [brief addendum](../../briefs/brief-G08-holoien-bele-2026-09-16/addendum.md), refined by the user's PRD decisions on 2026-11-08. Later confirmed refinements in this PRD govern hints, repeated confrontations, confirmation steps, per-case saves and validation targets. They do not restore optional AI or case-variation scope. The [PRD addendum](addendum.md) records these refinements and architecture handoffs.
 
 ## Vision, player and tone
 
-Provide crime-fiction fans, including newcomers to detective games, with an approachable investigation they can finish in approximately 15 minutes. Players choose questions, expose contradictions and build an evidence-backed accusation. This may encourage exploration of longer detective games; it is a player-need hypothesis, not a validated market gap, uniqueness claim or conversion target.
+Offer a self-contained investigation that players can approach at their own pace. Players choose questions, assess contradictions and build an evidence-backed accusation.
 
-The required game is one English-language, fixed authored police-station murder mystery with three interviewable characters, including the culprit. Keep the tone serious and the writing/rules easy to understand; avoid graphic descriptions and imagery. Desktop/laptop browsers are primary, with a basic phone layout. Fifteen minutes is a pacing target, not a countdown. Runtime AI is not required.
+The required game is one English-language, fixed authored police-station murder mystery with three interviewable characters, including the culprit. Keep the tone serious and the writing/rules easy to understand; avoid graphic descriptions and imagery. Desktop/laptop browsers are primary, with a basic phone layout. Runtime AI is not required.
 
 The game is Readback. Its approved case is [The North Quay File, version 1.2](case-spec.md): a small-company owner murdered shortly before a financial review, with the business partner, accountant and building caretaker as the three interviewable roles. The user approved the complete authored case on 2026-11-08, including names, culprit, exact dialogue, graph, hint table and admission-based ending. [case-data.json](case-data.json) is the matching exact data contract.
 
 ## Required scope and non-goals
 
-Required: one fixed murder case, three characters, six evidence items in total (two available at the start and four discovered during play), selectable authored dialogue, confrontations, turns, verdicts, accounts, saved progress, latest completed-attempt review, rules, hints and the delivery requirements below. A serious tone does not require graphic content.
+Required: one fixed murder case, three characters, six evidence items in total (two available at the start and four discovered during play), selectable authored dialogue, confrontations, turns, verdicts, accounts, saved progress, per-case completion and confirmed replay, rules, hints and the delivery requirements below. A serious tone does not require graphic content.
 
-Outside required scope: runtime AI, free-text questioning, case variations, generated plots, alternative valid proof sets, full attempt history, email verification, social login, email-based recovery, cross-installation save synchronization and phone-specific features. Optional extensions receive no planned development time. Use the same case on replay.
+Outside required scope: runtime AI, free-text questioning, case variations, generated plots, alternative valid proof sets, full attempt history, email verification, social login, email-based recovery, cross-installation save synchronization and phone-specific features. Optional extensions receive no planned development time. Ship The North Quay File as the sole authored case. Identify each case by a stable ID and version. Load its cast, evidence, exchanges, budget, hints and proof rules from its definition so another authored case can use the same screens and engine.
 
 ## Player journeys
 
@@ -35,12 +35,12 @@ Alex is an illustrative crime-fiction fan new to detective games, used to descri
 
 - **UJ-3 — Accuse and resolve:** Alex selects a culprit and up to three collected evidence items, reviews them with a warning that submission ends the attempt, and confirms or cancels. Confirmation produces a terminal verdict. Alex may reveal the full solution or replay the same case.
 
-- **UJ-2 — Return or replay:** Alex returns after an interruption, logs in if necessary and resumes the same saved investigation. The most recently completed attempt is also available for read-only review of its full transcript, collected evidence, submitted accusation and verdict, with the solution-reveal button. Reviewing it does not alter the active attempt. Restarting requires confirmation before active progress and the turn budget reset; the completed attempt remains available.
+- **UJ-2 — Return or replay:** Each account has one save per case. Resume returns to the briefing until the player enters the interview register, then restores the investigation. Any confirmed accusation marks the case Complete. Profile offers Replay. Confirming replaces only that case’s save and opens a fresh briefing. Cancelling preserves the save.
 
 ## Glossary
 
 - **Case:** the fixed authored mystery with three characters, its facts and solution, and an initial target of six evidence items.
-- **Attempt:** one account's investigation of the case. One active attempt and the most recently completed attempt are retained. An accusation completes an attempt; an explicit restart resets active progress.
+- **Attempt:** one player's investigation of one versioned case. Its save is in briefing, interview or complete state.
 - **Turn:** one of the initial 12 shared opportunities for a new question, follow-up or confrontation exchange.
 - **Evidence item:** an automatically collected clue available for review and selection; initial briefing evidence counts toward the six-item target.
 - **Key evidence:** the single authored set of three evidence items that, with the correct culprit, proves the case.
@@ -67,7 +67,7 @@ The approved account/session contract is:
 - **Registration/login:** successful registration signs the player in. Explain an unavailable username during registration; use `Invalid username or password.` for invalid login without revealing which credential failed.
 - **Failed-login limits:** at most 5 failures per normalized username/IP pair and 20 per IP in a rolling 15-minute window. Block subsequent attempts until the applicable count falls below the threshold; blocked attempts do not extend it. Successful login clears only the pair counter, not the IP aggregate. See the addendum for shared enforcement requirements.
 - **Sessions:** expire server-side after 30 minutes without a user-initiated authenticated request or 8 hours after sign-in, whichever comes first. Background polling does not reset inactivity. No remember-me option; browser closure alone need not end a persistent cookie within these limits. Multiple device sessions are allowed. Logout invalidates only the current browser session on the server and clears its cookie.
-- **Expiry and recovery:** reject new unauthenticated game actions without changing progress or spending turns. Show `Your session has expired. Sign in to continue. Your saved progress is safe.` After login, restore saved state without automatically resubmitting a pending accusation, restart or question; reconcile uncertain completed actions through NFR-1. Expiry/logout do not delete saved progress or retained results.
+- **Expiry and recovery:** reject new unauthenticated game actions without changing progress or spending turns. Show `Your session has expired. Sign in to continue. Your saved progress is safe.` After login, restore saved state without automatically resubmitting a pending accusation, restart or question; reconcile uncertain completed actions through NFR-1. Expiry/logout do not delete case saves or completion status.
 
 Boundary acceptance: usernames of length 2/25 and passwords of length 14/129 are rejected with an inline explanation of the actual limit; otherwise valid inputs at 3/24 and 15/128 are accepted subject to username uniqueness and common-password rejection. Test the shared normalization/counting rule and verify that overlong input is not silently truncated. The visible field help must state both bounds before any error occurs.
 
@@ -79,15 +79,15 @@ Acceptance: user B cannot read or change user A's active or completed attempt, i
 
 #### FR-3 — Autosave and resume
 
-Completed actions autosave the transcript, collected evidence, remaining turns and character state. Realizes UJ-2 and UJ-4.
+Autosave the phase, selected interviewee, transcript, collected and unread evidence, remaining turns and character state. Realizes UJ-2 and UJ-4.
 
-Acceptance: reload or later login restores the same attempt and all four state categories; the case is not regenerated and the budget is not reset.
+Acceptance: opening the case creates a briefing save. Only entering interviews advances its phase. Reload or sign-in offers Resume at the saved phase with the same documents, turns and testimony.
 
-#### FR-4 — Restart, replay and retained results
+#### FR-4 — Case completion, restart and replay
 
-Allow explicit restart/replay of the same case with reset progress and a fresh budget. Retain one active attempt and the most recently completed attempt, with no full results history. Realizes UJ-2.
+Each account has one save per case. Resume returns to the briefing until the player enters the interview register, then restores the investigation. Any confirmed accusation marks the case Complete. Profile offers Replay. Confirming replaces only that case’s save and opens a fresh briefing. Cancelling preserves the save. Realizes UJ-2.
 
-Acceptance: restart requires a warning that active progress will be cleared; cancel preserves it. Confirm resets the active investigation to its initial state and 12 turns while retaining the latest completed attempt. Completed-attempt review includes its full transcript, collected evidence, submitted accusation and verdict plus the existing solution-reveal button. This review cannot add exchanges, change its accusation or alter the active attempt. Completing a new attempt replaces the previous completed attempt available for review. Replay provides the same mystery, not new content.
+Acceptance: after any verdict, show the outcome and reason with Review submission. This immediate read-only view includes the accusation, collected documents, chronological transcript and deliberate solution reveal. Leaving it or reloading returns the player to Profile with Complete and Replay. There is no previous-run viewer. Both restart during play and replay after completion warn before overwriting. Confirmation opens the same case at its briefing with two starting documents, 12 turns and empty history. Other case saves remain intact.
 
 ### Investigation
 
@@ -181,32 +181,32 @@ Acceptance: requesting a hint consumes no turn and does not require runtime AI. 
 
 - **SM-1 — Functional completion:** Verify FR-1 through FR-15 and NFR-1 through NFR-7, including all three verdict outcomes, owner isolation and a complete key-free Compose playthrough. This expands the brief's eight functional criteria into implementable checks.
 - **SM-2 — Agent testing:** Start with 12 sessions: six blind investigations using only player-visible information and six directed sessions covering wrong accusations, insufficient proof, exhausted turns, hints, restart and resume. Students verify findings, fix blockers and rerun affected scenarios before human testing. Twelve is a starting plan, not a cap; record instructions, paths, findings and corrections.
-- **SM-3 — Human evaluation:** After agent testing and corrections, three people outside the team play without coaching. Before revealing the solution, ask each tester to explain in their own words why they received their verdict. Record duration against the approximately 15-minute pacing target, confusing interactions and the tester's explanation. If two or more testers encounter the same confusion, revise the relevant instructions or verdict wording and retest that part of the flow. Record the change and the retest outcome.
+- **SM-3 — Human evaluation:** After agent verification and corrections, Three people outside the team play without coaching. Observe which controls they use, whether they notice and open new evidence, and how they explain their verdict before revealing the solution. When at least two encounter the same confusion, revise the affected control, cue, interaction or wording and retest it. Record observations, changes and retest outcomes. Completion time and prior genre experience are outside the evaluation.
 - **SM-C1 — Counter-metrics:** Do not optimize for every player winning, rapid completion through guessing, hint avoidance or progression to other games. Assess understandable, evidence-based play rather than perfect scores.
 
 Retain AI suggestions, student assessments, test evidence and corrections for the course reflection. The portfolio comprises code/functionality (70%) and group reflection (30%); there is no oral examination. Both are due **15 December 2026 at 15:00 (Oslo time)**. See the [team register](../../../team-work.md#review-milestones-and-dates) for scheduling.
 
 ## Implementation readiness
 
-All six product/content readiness items below are resolved. The user approved the full case on 2026-11-08, closing the final PRD-level content decisions. The PRD and case are final inputs to UX and architecture; implementation still requires the visual/interaction contract, recorded architecture decisions and ready stories. An implementing agent may not silently choose those missing contracts.
+All six product/content decisions below are resolved. The PRD, case and final visual and interaction contracts are inputs to architecture planning. Implementation stories follow the architecture decisions.
 
 | ID | Readiness item and current state | Destination / decision owner |
 |---|---|---|
-| D-1 | Resolved: full case version 1.0 approved, including fixed facts, six cards, exact dialogue/conditions, culprit and admission-based ending. | [case-spec.md](case-spec.md) and [case-data.json](case-data.json); [case-validation.md](case-validation.md) records authoring-model checks, not application playtests. |
+| D-1 | Resolved: full case approved (current version 1.2), including fixed facts, six cards, exact dialogue/conditions, culprit and admission-based ending. | [case-spec.md](case-spec.md) and [case-data.json](case-data.json); [case-validation.md](case-validation.md) records authoring-model checks, not application playtests. |
 | Evidence copy | On 2026-12-03 the user approved the neutral Ordrett evidence-card wording for players. Version 1.1 adopts that copy. | [Approved card text](case-spec.md#evidence-cards) |
 | D-2 | Resolved: explicit discovery milestones, zero-turn mode and the exact ordered hint text/conditions/fallback table approved with case version 1.0. | FR-15 and the approved case hint contract. |
-| D-3 | Resolved: full read-only transcript, collected evidence, submitted accusation, verdict and deliberate solution reveal. Reviewing the completed attempt cannot alter the active attempt. | Approved in FR-4 and UJ-2. |
+| D-3 | Resolved. Review submission and optional reveal are available in the immediate result flow. Profile shows case completion and confirmed replay. | FR-4 and UJ-2. |
 | D-4 | Resolved: first valid action from a saved state is applied; different stale actions are rejected free of charge with a refresh message. Retrying the same saved action recovers its outcome. | Approved in NFR-1; architecture must specify enforcement before state-changing stories. |
 | D-5 | Resolved: approved P-1 account/credential rules, visible pre-submit sign-up requirements and P-2 expiry/logout/recovery policy. | FR-1 and approved addendum policies; architecture still selects and documents the enforcing library, offline list and shared mechanisms before account stories. |
 | D-6 | Resolved: desktop 1280 x 800, 100%/200% browser zoom, mobile emulation 360 x 800, and 19-of-20 samples per action group within two seconds in the documented warm local setup. | NFR-5/NFR-6 and approved P-3; QA records the concrete reference environment and observations when executing. |
 
-Agents must not invent case facts, hint mechanics, player-visible rules or optional additions to fill these gaps. Proposed choices remain proposals until approved and recorded. Playtest findings may propose changes but do not authorize an agent to change the 12-turn starting budget, six-item evidence target or proof rules on its own. Internal implementation choices are allowed when they preserve the approved behaviour and architecture contracts. Optional extensions require an explicit scope decision; available time alone is not authorization.
+Agents must not invent case facts, hint mechanics, player-visible rules or optional additions during implementation. Proposed choices remain proposals until approved and recorded. Playtest findings may propose changes but do not authorize an agent to change the 12-turn starting budget, six-item evidence target or proof rules on its own. Internal implementation choices are allowed when they preserve the approved behaviour and architecture contracts. Optional extensions require an explicit scope decision; available time alone is not authorization.
 
 ## Deferred work and assumptions
 
-Before dependent implementation, produce and approve the UX contracts, architecture decisions and implementation stories. Remaining downstream work has an explicit destination:
+Architecture decisions and implementation stories remain. Use the following inputs and ownership boundaries.
 
-- **UX visual and interaction contracts:** team/UX; complete and approve [DESIGN.md](../../ux-designs/ux-G08-holoien-bele-2026-11-08/DESIGN.md) and [EXPERIENCE.md](../../ux-designs/ux-G08-holoien-bele-2026-11-08/EXPERIENCE.md) before dependent UI stories. They are currently draft frontmatter scaffolds, not a completed layout or visual contract.
+- **UX handoff:** [DESIGN.md](../../ux-designs/ux-G08-holoien-bele-2026-11-08/DESIGN.md) and [EXPERIENCE.md](../../ux-designs/ux-G08-holoien-bele-2026-11-08/EXPERIENCE.md) specify the finalized visual and interaction contracts and link the playable reference.
 - **Framework, authentication library, schema and hosted compatibility:** architecture owner/team; resolve during architecture before implementation stories depend on them.
 - **Approved case maintenance:** team; implement version 1.2 verbatim. Record and approve any future content/rule revision, update both case representations and rerun model validation before implementation changes. Do not silently invent facts through technical requirements.
 - **Agent tools and individual scenario assignments:** team/test planning; resolve before the first agent sessions. Use the agreed six-blind/six-directed starting plan.

@@ -12,7 +12,7 @@ sources:
 
 ## Brand & Style
 
-Ordrett is the working visual direction for interviews. A white statement sheet on a gray desk carries a serif witness heading and monospaced, numbered question-and-answer lines. The black action button includes the cost of a new exchange. See the [interview prototype](ordrett/index.html).
+Ordrett is the working visual direction for interviews. A white statement sheet on a gray desk carries a serif witness heading and monospaced, numbered question-and-answer lines. Each available question or confrontation row shows its turn cost beside the action. Dark fill identifies primary navigation and confirmation actions. See the [interview prototype](ordrett/index.html).
 
 
 ## Colors and type
@@ -27,4 +27,4 @@ Use dark filled controls for primary actions and clearly bordered, underlined Op
 
 ## Screen reference and naming
 
-Use the [current prototype](ordrett/index.html) for the introduction, account entry, profile, briefing, interview, document reader, accusation and completed file. Earlier concept galleries document alternatives. The masthead reads Readback. The case title is The North Quay File. Ordrett names the original design study.
+Use the [current prototype](ordrett/index.html) for the introduction, account entry, profile, briefing, interview, document reader, accusation and immediate submission review. Earlier concept galleries document alternatives. The masthead reads Readback. The case title is The North Quay File. Ordrett names the original design study.

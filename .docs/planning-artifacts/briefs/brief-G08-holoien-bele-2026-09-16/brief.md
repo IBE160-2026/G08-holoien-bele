@@ -1,19 +1,19 @@
 ---
-title: "Product Brief: AI Detective Game"
+title: "Product Brief: Readback"
 status: final
 created: 2026-09-16
-updated: 2026-11-30
+updated: 2026-12-03
 ---
 
-# AI Detective Game
+# Readback
 
 ## Product and audience
 
 A short, English-language detective game for crime-fiction fans, including players new to detective games, who want to try questioning suspects and connecting evidence. Set in a police station, the game presents one fixed authored murder mystery with three interviewable characters, including the culprit. The tone is serious, the writing is easy to understand, and graphic descriptions/imagery are excluded. Players choose questions, expose contradictions and build an evidence-backed accusation.
 
-The target player wants to try a detective experience without committing to a lengthy game. We aim to offer an approachable, self-contained introduction to the genre in approximately 15 minutes, which may encourage players to explore longer, more developed detective games. This is a player-need hypothesis to test; we have not established that existing games fail to meet it, and do not claim uniqueness or superiority.
+Players can try a self-contained investigation at their own pace. The central question for playtesting is whether they can build and explain their own accusation.
 
-Desktop and laptop browsers are primary; basic responsive layouts should also make the game usable on phones without substantial additional development work. Fifteen minutes is a pacing target, not a countdown.
+Desktop and laptop browsers are primary, with a basic responsive layout for phones.
 
 ## Core experience
 
@@ -34,11 +34,11 @@ The initial content target is six collectible evidence items: three key items re
 
 **Outside required scope:** AI dialogue, free-text questioning, case variations, entirely AI-generated plots, alternative valid evidence sets, email verification, social login and email-based password recovery. Optional additions are unlikely to be implemented and receive no planned development time. If variations are later pursued, start with two or three authored patterns; generated plots remain a further extension.
 
-AI-assisted development and testing remain part of the project; runtime AI is optional. Case facts and the solution remain fixed throughout each attempt.
+AI-assisted development and testing remain part of the project; runtime AI is optional. Ship The North Quay File as the sole authored case. Identify each case by a stable ID and version. Load its cast, evidence, exchanges, budget, hints and proof rules from its definition so another authored case can use the same screens and engine.
 
 ## Accounts and delivery
 
-Players register with a username and password and retain one active attempt plus the most recently completed attempt. Completed actions autosave; logging back in or reloading restores progress. Accusations and restarts require confirmation; cancelling preserves progress. Players can explicitly restart or replay the same case with reset progress and a fresh budget. Starting/restarting preserves the latest completed attempt; completing a new attempt replaces it. A replay does not provide a new mystery. Users cannot access one another's attempts.
+Players register with a username and password. Each account has one save per case. Resume returns to the briefing until the player enters the interview register, then restores the investigation. Any confirmed accusation marks the case Complete. Profile offers Replay. Confirming replaces only that case’s save and opens a fresh briefing. Cancelling preserves the save. Submission review and voluntary solution reveal are available immediately after the verdict. Players can access only their own saves.
 
 PostgreSQL stores accounts, login sessions and the state needed to resume and assess attempts. Use an established authentication framework or library. The fullstack website and local PostgreSQL must start through one `docker-compose.yml`, including required initialization and case data, without separately installed application runtimes or database software. Document any configuration; the local game must run without external service credentials.
 
@@ -57,7 +57,7 @@ The functional acceptance criteria are:
 7. Accusations accept at most three evidence items, end the attempt and produce the correct one of the three verdict outcomes under the authored proof rule.
 8. The full solution is revealed only when requested after the verdict.
 
-Start with 12 AI-agent sessions: six blind investigations and six directed sessions, with findings verified by students and blockers fixed/retested before three external human playtests without coaching. Further sessions may be needed. Record human completion times, confusing interactions and understanding of the verdict; not every player must win. Use results to assess the 15-minute pacing and initial turn budget.
+Start with six blind and six directed AI-agent sessions. Students verify findings, fix blockers and rerun affected scenarios before human testing. Three people outside the team play without coaching. Observe which controls they use, whether they notice and open new evidence, and how they explain their verdict before revealing the solution. When at least two encounter the same confusion, revise the affected control, cue, interaction or wording and retest it. Record observations, changes and retest outcomes. Completion time and prior genre experience are outside the evaluation.
 
 ## Schedule and assessment
 
@@ -67,4 +67,4 @@ The portfolio comprises code/functionality (70%) and group reflection (30%); the
 
 ## Remaining planning decisions
 
-The product direction and case version 1.0 are approved. The [PRD readiness register](../../prds/prd-G08-holoien-bele-2026-11-08/prd.md#implementation-readiness) records the resolved product/content decisions and approved case contract. UX design, architecture and implementation stories are still required before coding. Framework/authentication, hosted configuration and test tooling remain downstream work. Weekly capacity remains open. Optional AI decisions are deferred unless that extension is pursued.
+The approved case is version 1.2. The [PRD readiness register](../../prds/prd-G08-holoien-bele-2026-11-08/prd.md#implementation-readiness) links the case and finalized UX contracts. Architecture planning comes next, followed by implementation stories.

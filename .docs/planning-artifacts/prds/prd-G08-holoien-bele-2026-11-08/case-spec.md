@@ -11,7 +11,7 @@ updated: 2026-11-08
 
 The [PRD](prd.md) controls general game rules. [case-data.json](case-data.json) contains the exact authored data and ordered response/hint conditions; the dialogue below mirrors it as the readable contract. Keep the two files synchronized for any approved revision. [case-validation.md](case-validation.md) records the model checks, reproducible with `python verify_case_spec.py`. This data is a planning artifact, not an implemented app.
 
-Authored-data snapshot SHA-256 (BOM-free UTF-8 text, LF-normalized): `3ef515a36f1f424920e5fbc24be9c5b01906e2726cbca718aa302a02c7f6ed73`. The verifier checks this snapshot and all rendered response/card/hint text when validating the approved snapshot.
+Authored-data snapshot SHA-256 (BOM-free UTF-8 text, LF-normalized): `eb8d6eafd96bdf798f49a0ab2cebb266b6c446c364c2b707f265f50b074eebe7`. The verifier checks this snapshot and all rendered response/card/hint text when validating the approved snapshot.
 
 ## Review summary
 
@@ -19,7 +19,7 @@ Authored-data snapshot SHA-256 (BOM-free UTF-8 text, LF-normalized): `3ef515a36f
 - Cast: Nora Reed (business partner), Elias Ward (accountant), June Park (building caretaker). Nora is the culprit.
 - Initial evidence: E1 incident summary and E2 appointment note. Discover E3 landing/intercom record, E4 supplier report, E5 recorded admission and E6 archive record.
 - Required proof: E3 + E4 + E5 with Nora selected. No other three-item set gives full proof.
-- No exploration, audio playback, uploads, signature capture, runtime AI, timer, trust/stress system or procedural variation is added.
+- No exploration, narrative audio playback, uploads, signature capture, runtime AI, timer, trust/stress system or procedural variation is added.
 - Nine-turn example route leaves three turns; the shortest expert route uses four. Actual pacing and appeal remain to be tested.
 
 ## Player briefing
@@ -28,7 +28,7 @@ Martin Hale, owner of North Quay Logistics, was found dead in his office at 19:1
 
 ## Fixed author facts
 
-- All people and events are fictional adults. The entire playable investigation takes place through station interviews and text evidence cards; no scene exploration, audio, document upload or signature-capture feature is required.
+- All people and events are fictional adults. The entire playable investigation takes place through station interviews and text evidence cards; no scene exploration, recorded testimony, document upload or signature-capture feature is required. A sound setting lets players mute the evidence-discovery chime that accompanies the visible filing slip.
 - Nora Reed murdered Martin Hale at 19:05 by striking him once with a desk paperweight during an argument over money she had diverted. Do not add injury details or graphic imagery.
 - Nora left at 18:50, returned at 19:02 and left again at 19:08. Her original claim that she never returned is false.
 - The office has one entrance from the third-floor landing. There is no usable second door or window entrance. The landing recording is complete, time-checked and unaltered. Do not invent a hidden route or camera failure.
@@ -137,7 +137,7 @@ The archive entrance recording shows Elias entering at 18:55 and not leaving unt
 6. At zero turns, block every new exchange. Previously saved answers/confrontations remain accessible from history for free, even if a different new branch has become eligible. Reviewing a previous response must not trigger that new branch.
 7. Automatic collection and flag effects occur only on successful completion of a new action. Reviewing, switching, hints and repeated branches do not apply effects again. Invalid IDs, unavailable evidence, locked actions and stale/conflicting requests do not charge turns; use the PRD reliability policy.
 8. NPC text, initial evidence and the case truth are fixed. New facts must not be generated. Evidence order within the final three-item selection does not matter, and duplicate selections are not permitted.
-9. The admission does not automatically end the attempt. The player may still review, use remaining turns or accuse. Only confirmed accusation ends it; restart is separately confirmed. Verdict/reveal/retained-result behaviour follows the PRD.
+9. The admission does not automatically end the attempt. The player may still review, use remaining turns or accuse. Only confirmed accusation ends it; restart is separately confirmed. Verdict, immediate review and replay behaviour follows the PRD.
 10. Player-facing text is the briefing, introductions, prompts, chosen response text, collected card text, hint text and deliberate solution reveal. Do not display author truth notes, key-item markers, hidden prerequisites or the locked dialogue catalogue during active play. Repository source visibility is not an anti-cheat guarantee.
 
 ## All selectable questions and exact responses
@@ -613,7 +613,7 @@ The [validation report](case-validation.md) contains counts, methodology, limits
 ## Approved design choices and revision control
 
 - Approved finale: the advanced confrontation yields an explicit corroborated admission. The introductory challenge is exposing the false account and assembling proof, rather than concealing the culprit until the verdict.
-- Approved routes: an expert can prove the case in four charged actions; the example investigation takes nine. Twelve is a ceiling, not a minimum. The approximately 15-minute pacing target still requires real playtesting.
+- Approved routes: an expert can prove the case in four charged actions; the example investigation takes nine. Twelve is a ceiling, not a minimum.
 - Approved evidence split: two initial supporting cards and four discoveries, including all three required proof items. Other dialogue remains in the transcript rather than creating additional evidence cards.
 - The user approved the complete case as drafted, including names, culprit, timeline, exact dialogue, graph, hint table and admission-based ending, on 2026-11-08. Any revision requires a recorded approval and revalidation.
 

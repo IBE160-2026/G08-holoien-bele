@@ -225,7 +225,7 @@ def main():
     ]
     report += [f'| {a} | {r} | {cost} | {left} |' for a,r,cost,left in result['usual']]
     report += ['', '## Limits', '',
-        'This is a deterministic authoring-model check, not a browser, database, concurrency, ownership, performance or real application test. It does not prove that humans find the mystery compelling or finish in 15 minutes. The 12 agent sessions and three human sessions remain future work. D-1/D-2 approval is recorded for version 1.0; any revised draft needs renewed approval before replacing that contract.', '']
+        'This is a deterministic authoring-model check, not a browser, database, concurrency, ownership, performance or real application test. It does not prove that humans find the mystery compelling or understand their verdict. The 12 agent sessions and three human sessions remain future work. D-1/D-2 approval is recorded for the case, currently version 1.2; any revised draft needs renewed approval before replacing that contract.', '']
     (ROOT/'case-validation.md').write_text('\n'.join(report),encoding='utf-8')
     print(json.dumps(result,ensure_ascii=False))
 
