@@ -230,9 +230,30 @@ function accusation(a) {
     const person=suspects.find(c=>c.checked)?.value, ids=checks.filter(c=>c.checked).map(c=>c.value);
     if(!person){$('status').textContent='Choose one person to accuse.';suspects[0].focus();return}
     const verdict=person!==sample.culprit_id?'Wrong culprit':sample.required_proof.every(id=>ids.includes(id))?'Fully proved':'Correct culprit with insufficient proof';
-    confirmAction('Confirm your accusation?',personName(person)+' · '+(ids.map(id=>doc(id).title).join(', ')||'No documents')+'. Confirming ends this attempt.','Confirm accusation',()=>save(p=>{p.latest={...p.active,accused:person,submitted:ids,verdict};p.active=null},'review'));
+    confirmAction('Confirm your accusation?',personName(person)+' · '+(ids.map(id=>doc(id).title).join(', ')||'No documents')+'. Confirming ends this attempt.','Confirm accusation',()=>{
+      const saved=save(p=>{
+        p.latest={...p.active,accused:person,submitted:ids,verdict};
+        p.active=null;
+      },'profile');
+      if(saved) showOutcome(verdict);
+    });
   },'primary');
   button(body,'Back to investigation',()=>go('game'));
+}
+function showOutcome(verdict) {
+  const reasons={
+    'Fully proved':'Correct culprit. Your evidence was sufficient to prove the case.',
+    'Correct culprit with insufficient proof':'Correct culprit. You had insufficient evidence to prove your accusation.',
+    'Wrong culprit':'Wrong culprit.'
+  };
+  modal(verdict==='Fully proved'?'Investigation successful':'Investigation failed',panel=>{
+    const reason=node('p',reasons[verdict],panel);
+    reason.className='outcome-reason';
+    button(panel,'Review submission',()=>{
+      $('dialog').close();
+      go('review');
+    },'primary');
+  });
 }
 function review(a) {
   heading(a.verdict);

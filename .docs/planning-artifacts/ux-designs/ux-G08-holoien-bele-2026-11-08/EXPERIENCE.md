@@ -33,3 +33,5 @@ After a successful exchange adds a new item, a filing slip above the transcript 
 ### Investigation controls and return flow
 
 Profile, Evidence sound and Rules sit in the utility header during investigation. A sticky game bar groups turns left, Hint and Make accusation. The question list repeats the remaining budget at the point of spending a turn. Players accepted resuming through the existing transcript and documents, the accusation review and cancellation sequence, and the verdict and completed-attempt review.
+
+After a confirmed accusation is saved, a persistent result dialog reports Investigation successful for a fully proved case or Investigation failed for either other verdict. A short reason distinguishes insufficient evidence from accusing the wrong person. Review submission opens the completed file. Escape returns to Profile, where the latest completed file remains accessible.
