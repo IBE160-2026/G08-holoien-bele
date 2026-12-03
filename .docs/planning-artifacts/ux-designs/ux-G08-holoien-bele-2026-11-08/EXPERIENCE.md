@@ -2,7 +2,7 @@
 title: "UX experience contract: AI Detective Game"
 status: draft
 created: 2026-11-08
-updated: 2026-11-30
+updated: 2026-12-03
 visual_contract: DESIGN.md
 sources:
   - ../../prds/prd-G08-holoien-bele-2026-11-08/prd.md
@@ -10,6 +10,18 @@ sources:
   - ../../prds/prd-G08-holoien-bele-2026-11-08/case-spec.md
 ---
 
-## Interview and evidence review
+## Investigation playtest
 
-The [Ordrett prototype](ordrett/index.html) opens after Nora’s first saved exchange with 11 turns remaining. Switching to June is free. Asking for the record costs one turn and adds the document. An answer opens the evidence file beside the transcript on desktop. On narrow screens the file takes the reading area, and closing it returns focus and scroll position to the invoking line. Presenting the record to Nora requires a separate one-turn confirmation. Cancellation preserves both the counter and the testimony. Confirmation appends the new exchange below her original words. These interactions are proposed for playtesting.
+The [Ordrett prototype](ordrett/index.html) opens with the case introduction and a local demo account. The briefing offers the two initial documents. The first interview starts with 12 shared turns, three equally available interviewees, four opening questions each and no preselected speaker. Additional dialogue opens through discoveries. Saved testimony remains free to read, including earlier versions of an answer.
+
+From any answer, Compare with evidence opens the collected-document list with no default selection. Readers may change documents and return to the invoking line. Desktop uses a side panel. Narrow screens switch to the file and restore focus and scroll position on return. Presenting a document is a separate, priced action with confirmation. Hints are requested explicitly. The four discoverable documents are added as their authored exchanges occur.
+
+For this playtest, the evidence cards omit editorial conclusions about what a record establishes, contradicts or corroborates. The case facts, quoted statements, discovery conditions, verdict rules and approved source data remain intact. Decide whether to adopt the prototype wording in the case contract after observing players.
+
+## Resolution and returning players
+
+Accusation accepts one person and zero to three different collected documents. The player reviews the submission before ending the attempt. The verdict precedes a deliberate reveal. The profile holds one active case and the latest completed file with read-only exchanges, evidence, accusation, verdict and reveal.
+
+## Playtest boundary
+
+Registration and sign-in simulate the account screens using a fictional username and a shared demo password. Progress is stored in this browser. Production authentication, server-side ownership and concurrent-save enforcement, PostgreSQL persistence, clean-checkout Docker Compose evaluation and Vercel/Supabase previews remain application delivery requirements. This local UI exercise provides no deployment or production-security acceptance evidence.

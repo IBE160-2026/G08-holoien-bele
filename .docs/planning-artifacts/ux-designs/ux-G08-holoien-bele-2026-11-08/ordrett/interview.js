@@ -1,118 +1,226 @@
-const byId = id => document.getElementById(id);
-const people = {nora:['Nora Reed','Business partner'], june:['June Park','Building caretaker']};
-let person = 'nora';
-let collected = false;
-let confronted = false;
-let returnButton;
-let returnScroll;
+const $ = id => document.getElementById(id);
+const body = $('body'), nav = $('nav');
+const prefix = 'ordrett.playtest.v2.';
+const demoPassword = 'north quay playtest';
+const personName = id => sample.characters.find(c => c.id === id).name;
+const doc = id => sample.evidence.find(e => e.id === id);
+const profileKey = id => prefix + 'player.' + id;
+let user = sessionStorage.getItem(prefix+'session');
+let profile = user && JSON.parse(localStorage.getItem(profileKey(user)));
+if (!profile) user = null;
+let page = user ? 'profile' : 'landing';
+let returnAnchor = null, returnY = 0;
 const mobile = matchMedia('(max-width:760px)');
-function button(label, run, className='') {
-  const node = document.createElement('button');
-  node.textContent = label;
-  node.className = className;
-  node.addEventListener('click', run);
-  return node;
+function node(tag, content, parent) {
+  const el = document.createElement(tag);
+  if (content !== undefined) el.textContent = content;
+  if (parent) parent.append(el);
+  return el;
 }
-function dismissFile(restore=true) {
-  document.body.classList.remove('document-open');
-  byId('close').hidden = true;
-  byId('document').hidden = true;
-  byId('docs').querySelectorAll('button').forEach(b=>b.removeAttribute('aria-pressed'));
-  if (restore && returnButton?.isConnected) {
-    returnButton.focus({preventScroll:true});
-    if (mobile.matches) window.scrollTo(0,returnScroll);
-  }
-  returnButton = null;
+function button(parent,label,action,kind) {
+  const b = node('button',label,parent);
+  b.type='button'; b.onclick=action;
+  if (kind) b.className=kind;
+  return b;
 }
-function openFile(index, anchor) {
-  if (!returnButton) {
-    returnButton = anchor;
-    returnScroll = window.scrollY;
+function heading(label) { $('title').textContent=label; }
+function go(destination,message='') {
+  page=destination; render(message); $('title').focus();
+}
+function fresh() {
+  return {turns:sample.starting_turns,person:null,evidence:[...sample.initial_evidence],flags:[],log:[]};
+}
+function save(change,destination=page,message='') {
+  const key=profileKey(user);
+  const latest=JSON.parse(localStorage.getItem(key));
+  if (!latest || latest.version!==profile.version) {
+    profile=latest;
+    if (!profile) {user=null; sessionStorage.removeItem(prefix+'session')}
+    go(user?'profile':'landing','Saved progress changed. Reopen your case to continue.'); return;
   }
-  byId('docName').textContent = sample.docs[index].title;
-  byId('docBody').textContent = sample.docs[index].text;
-  byId('document').hidden = false;
-  byId('close').hidden = false;
-  byId('close').textContent = returnButton.closest('li') ? 'Back to line ' + returnButton.closest('li').dataset.number : 'Close file';
+  const next=structuredClone(profile); change(next); next.version++;
+  try {localStorage.setItem(key,JSON.stringify(next))}
+  catch { $('status').textContent='Could not save. No action was applied. Please retry.'; return; }
+  profile=next; go(destination,message);
+}
+function modal(title,fill) {
+  $('dialogTitle').textContent=title; $('dialogBody').replaceChildren();
+  fill($('dialogBody')); $('dialog').showModal();
+}
+function confirmAction(title,detail,label,action) {
+  modal(title,p=>{node('p',detail,p);button(p,'Cancel',()=>$('dialog').close());
+    button(p,label,()=>{$('dialog').close();action()},'primary')});
+}
+const rules='You have 12 shared turns and no countdown. Each new question or confrontation costs one turn, even if it uncovers nothing. Switching people, reading documents, rereading testimony and requesting hints are free. New documents enter your file automatically. To accuse, choose one person and up to three collected items. Full proof requires the culprit and the three supporting proof items. Confirming ends the attempt.';
+function landing() {
+  heading('The Last Invoice');
+  node('p','A logistics company owner is found dead on the eve of a payment review. Three people are at the station. Decide whose account holds up.',body);
+  button(body,'Create playtest account',()=>go('register'),'primary');
+  button(body,'Sign in',()=>go('login'));
+}
+function account(register) {
+  heading(register?'Create playtest account':'Sign in');
+  node('p','Use a fictional username and the shared demo password “'+demoPassword+'”.',body);
+  const form=node('form',undefined,body);
+  function field(name,type,help) {
+    const label=node('label',name,form), input=node('input',undefined,label);
+    input.type=type; input.required=true; input.autocomplete='off';
+    if (help) { const helper=node('small',help,form); helper.id='help-'+type;input.setAttribute('aria-describedby',helper.id) }
+    return input;
+  }
+  const username=field('Username','text',register?'3-24 characters. Use letters (A-Z or a-z), numbers (0-9) or underscores (_). Usernames are not case-sensitive.':'');
+  const password=field('Demo password','password',register?'15-128 characters. Spaces are allowed. No required mix of capitals, numbers or symbols. Common passwords are not accepted.':'');
+  const submit=node('button',register?'Create account':'Sign in',form);submit.className='primary';
+  form.onsubmit=e=>{
+    e.preventDefault(); const name=username.value.trim(), id=name.toLowerCase();
+    const saved=localStorage.getItem(profileKey(id));
+    const error=msg=>{$('status').textContent=msg};
+    if(register && !/^[a-z0-9_]{3,24}$/i.test(name)) return error('Username must be 3-24 characters using letters, numbers or underscores.');
+    if(register && saved) return error('That username is already taken.');
+    if(password.value!==demoPassword || (!register&&!saved)) return error(register?'Use the shared demo password shown above.':'Invalid username or password.');
+    const next=register?{name,version:0,active:null,latest:null}:JSON.parse(saved);
+    try {if(register)localStorage.setItem(profileKey(id),JSON.stringify(next));sessionStorage.setItem(prefix+'session',id)}
+    catch{return error('Browser storage is unavailable. Allow local storage to use a demo account.')}
+    user=id;profile=next;go('profile');
+  };
+  button(body,register?'Already registered? Sign in':'Create playtest account',()=>go(register?'login':'register'));
+}
+function showProfile() {
+  heading(profile.name);
+  node('h2','The Last Invoice',body);
+  if(profile.active){
+    node('p',profile.active.turns+' turns left · '+profile.active.evidence.length+' collected items',body);
+    button(body,'Resume investigation',()=>go('game'),'primary');
+    button(body,'Restart attempt…',()=>confirmAction('Restart this attempt?','Your active statements and discoveries will be replaced. The latest completed attempt stays available.','Restart',()=>save(p=>p.active=fresh(),'brief')));
+  }else button(body,profile.latest?'Replay case':'Open case',()=>save(p=>p.active=fresh(),'brief'),'primary');
+  if(profile.latest){node('h2','Latest completed attempt',body);button(body,'Review completed file',()=>go('review'))}
+  button(nav,'Sign out',()=>{sessionStorage.removeItem(prefix+'session');user=null;profile=null;go('landing')});
+}
+function selectPerson(id) {save(p=>p.active.person=id,'game')}
+function closeFile(restore=true) {
+  document.body.classList.remove('document-open');$('close').hidden=true;$('document').hidden=true;
+  $('docs').querySelectorAll('button').forEach(b=>b.removeAttribute('aria-pressed'));
+  if(restore && returnAnchor?.isConnected){returnAnchor.focus({preventScroll:true});if(mobile.matches)window.scrollTo(0,returnY)}
+  returnAnchor=null;
+}
+function picker(anchor) {
+  returnAnchor=anchor;returnY=window.scrollY;
+  $('document').hidden=true;
+  $('docs').querySelectorAll('button').forEach(b=>b.removeAttribute('aria-pressed'));
+  $('close').hidden=false;$('close').textContent='Back to line '+anchor.closest('li').dataset.line;
   document.body.classList.add('document-open');
-  [...byId('docs').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
-  if (mobile.matches) window.scrollTo(0,0);
-  byId('close').focus({preventScroll:true});
+  $('docs').querySelector('button').focus();
 }
-function addLine(speaker, words) {
-  const list = byId('lines');
-  const row = document.createElement('li');
-  const number = String(list.children.length+1).padStart(2,'0');
-  row.dataset.number = number;
-  for (const [type,value] of [['line-no',number],['speaker',speaker],['words',words]]) {
-    const span = document.createElement('span');
-    span.className = type;
-    span.textContent = value;
-    row.append(span);
+function evidence(attempt) {
+  $('file').hidden=false;$('docs').replaceChildren();
+  for(const id of attempt.evidence){
+    const item=doc(id);
+    const b=button($('docs'),item.title,()=>{
+      if(!returnAnchor){returnAnchor=b;returnY=window.scrollY;$('close').textContent='Close document'}
+      $('docs').querySelectorAll('button').forEach(other=>other.setAttribute('aria-pressed',String(other===b)));
+      $('docName').textContent=item.title;$('docBody').textContent=item.text;$('document').hidden=false;
+      $('close').hidden=false;document.body.classList.add('document-open');
+      $('docName').tabIndex=-1;$('docName').focus();
+    });
   }
-  if (speaker==='A.') {
-    const ref = button('Compare with evidence · Free',()=>openFile(collected?2:0,ref),'reference');
-    row.lastChild.append(ref);
+}
+function transcript(entries,allowCompare,parent=body) {
+  const list=node('ol',undefined,parent);
+  for(const entry of entries) for(const [speaker,value] of [['Q.',entry.prompt],['A.',entry.answer]]){
+    const li=node('li',undefined,list), number=String(list.children.length).padStart(2,'0');li.dataset.line=number;
+    node('span',number,li).className='line-no';node('span',speaker,li).className='speaker';
+    const words=node('span',value,li);
+    if(allowCompare&&speaker==='A.'){const b=button(words,'Compare with evidence · Free',()=>picker(b),'reference')}
   }
-  list.append(row);
+}
+function has(a,key){return a.evidence.includes(key)||a.flags.includes(key)}
+function exchange(a,action) {
+  const question='prompt' in action;
+  const response=action.responses.find(r=>r.requires_all.every(k=>has(a,k)));
+  const past=a.log.find(row=>question?row.action===action.id:row.response===response.id);
+  const prompt=question?action.prompt:'Present '+doc(action.evidence_id).title;
+  return {response,past,prompt};
+}
+function choice(a,action,parent) {
+  const {response,past,prompt}=exchange(a,action);
+  function apply(){
+    save(p=>{
+      const state=p.active;
+      state.turns--;
+      state.log.push({person:a.person,action:action.id,response:response.id,prompt,answer:response.text});
+      for(const id of response.grant_evidence)if(!state.evidence.includes(id))state.evidence.push(id);
+      for(const flag of response.set_flags)if(!state.flags.includes(flag))state.flags.push(flag);
+    },'game',response.grant_evidence.length?'Saved. Added to your file: '+response.grant_evidence.map(id=>doc(id).title).join(', ')+'.':'Exchange saved.');
+  }
+  const b=button(parent,prompt+(past?' · Read again free':' · 1 turn'),()=>{
+    if(past){modal('Previous testimony',p=>{node('h3',past.prompt,p);node('p',past.answer,p);button(p,'Close',()=>$('dialog').close())});return}
+    if(!a.turns)return;
+    if(action.evidence_id)confirmAction('Present this document?',doc(action.evidence_id).title+' to '+personName(a.person)+'. A new exchange costs one turn.','Present · 1 turn',apply);
+    else apply();
+  });
+  b.disabled=!past&&a.turns===0;
+}
+function investigate(a) {
+  heading(a.person?'Statement of '+personName(a.person):'Interview register');
+  evidence(a);
+  const cast=node('div',undefined,body);cast.className='cast';
+  for(const c of sample.characters){const b=button(cast,c.name+' · '+c.role,()=>selectPerson(c.id));b.setAttribute('aria-pressed',String(a.person===c.id))}
+  if(a.person){
+    transcript(a.log.filter(r=>r.person===a.person),true);
+    node('h2','Questions',body);const group=node('div',undefined,body);group.className='actions';
+    for(const q of sample.questions.filter(q=>q.character_id===a.person&&q.requires_all.every(k=>has(a,k))))choice(a,q,group);
+    const details=node('details',undefined,body);node('summary','Present a collected document',details);
+    const items=node('div',undefined,details);items.className='actions';
+    for(const c of sample.confrontations.filter(c=>c.character_id===a.person&&a.evidence.includes(c.evidence_id)))choice(a,c,items);
+  }else node('p','Choose someone to interview, or read the documents in your file.',body);
+  if(!a.turns)node('p','No turns remain. Review your file or make an accusation.',body);
+  button(nav,'Rules',()=>modal('Rules',p=>{node('p',rules,p);button(p,'Close',()=>$('dialog').close())}));
+  button(nav,'Hint · Free',()=>{const h=sample.hint_rules.find(r=>(r.turns_eq===null||r.turns_eq===a.turns)&&r.requires_all.every(k=>has(a,k))&&r.requires_none.every(k=>!has(a,k)));modal('Requested hint',p=>{node('p',h.text,p);button(p,'Close',()=>$('dialog').close())})});
+  button(nav,'Make accusation',()=>go('accuse'));
+}
+function accusation(a) {
+  heading('Make an accusation');
+  const who=node('fieldset',undefined,body);node('legend','Choose one person',who);
+  const items=node('fieldset',undefined,body);node('legend','Supporting documents · choose up to three',items);
+  function option(parent,type,id,label){
+    const row=node('label',undefined,parent),input=node('input',undefined,row);
+    input.type=type;input.name=type;input.value=id;row.append(' '+label);return input;
+  }
+  const suspects=sample.characters.map(c=>option(who,'radio',c.id,c.name));
+  const checks=a.evidence.map(id=>option(items,'checkbox',id,doc(id).title));
+  items.onchange=()=>{const full=checks.filter(c=>c.checked).length===3;checks.forEach(c=>c.disabled=full&&!c.checked)};
+  button(body,'Review accusation',()=>{
+    const person=suspects.find(c=>c.checked)?.value, ids=checks.filter(c=>c.checked).map(c=>c.value);
+    if(!person){$('status').textContent='Choose one person to accuse.';suspects[0].focus();return}
+    const verdict=person!==sample.culprit_id?'Wrong culprit':sample.required_proof.every(id=>ids.includes(id))?'Fully proved':'Correct culprit with insufficient proof';
+    confirmAction('Confirm your accusation?',personName(person)+' · '+(ids.map(id=>doc(id).title).join(', ')||'No documents')+'. Confirming ends this attempt.','Confirm accusation',()=>save(p=>{p.latest={...p.active,accused:person,submitted:ids,verdict};p.active=null},'review'));
+  },'primary');
+  button(body,'Back to investigation',()=>go('game'));
+}
+function review(a) {
+  heading(a.verdict);
+  node('p','Accused: '+personName(a.accused)+'. Submitted documents: '+(a.submitted.map(id=>doc(id).title).join(', ')||'None')+'.',body);
+  button(body,'Reveal solution',()=>modal('Case explanation',p=>{node('p',sample.solution_text,p);button(p,'Close',()=>$('dialog').close())}));
+  node('h2','Completed transcript',body);
+  if(!a.log.length)node('p','No exchanges recorded.',body);
+  for(const entry of a.log){node('h3',personName(entry.person),body);transcript([entry],false)}
+  evidence(a);
 }
 function render(message='') {
-  dismissFile(false);
-  const turns = 11 - Number(collected) - Number(confronted);
-  byId('budget').textContent = turns+' turns left';
-  byId('person').textContent = 'Statement of '+people[person][0];
-  byId('role').textContent = people[person][1];
-  document.querySelectorAll('[data-person]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.person===person)));
-  byId('docs').replaceChildren();
-  sample.docs.slice(0,collected?3:2).forEach((doc,i)=>{
-    const ref = button(doc.title,()=>openFile(i,ref));
-    byId('docs').append(ref);
-  });
-  byId('lines').replaceChildren();
-  const actions = byId('actions');
-  actions.className='actions';
-  actions.replaceChildren();
-  if (person==='nora') {
-    addLine('Q.',sample.departure.prompt);
-    addLine('A.',sample.departure.answer);
-    if (confronted) {
-      addLine('Q.','Presented: Landing and intercom record');
-      addLine('A.',sample.response);
-    } else if (collected) {
-      const present = button('Present landing and intercom record · 1 turn',()=>byId('confirm').showModal(),'primary');
-      actions.append(present);
-    }
-    actions.append(button('Interview June Park · Free',()=>switchPerson('june')));
-  } else if (collected) {
-    addLine('Q.',sample.records.prompt);
-    addLine('A.',sample.records.answer);
-    actions.append(button('Return to Nora Reed · Free',()=>switchPerson('nora'),'primary'));
-  } else {
-    const label = document.createElement('p');
-    label.textContent='No statement recorded yet.';
-    actions.append(label,button(sample.records.prompt+' · 1 turn',()=>{
-      if (collected) return;
-      collected=true;
-      render('One turn spent. Landing and intercom record added to the evidence file.');
-      byId('actions').querySelector('button').focus();
-    },'primary'));
+  closeFile(false);body.replaceChildren();nav.replaceChildren();$('file').hidden=true;$('status').textContent=message;
+  const a=profile?.active;
+  $('budget').textContent=a&&['game','brief','accuse'].includes(page)?a.turns+' turns left':'';
+  if(user&&page!=='profile')button(nav,'Player file',()=>go('profile'));
+  switch(page){
+    case 'landing':landing();break;
+    case 'register':case 'login':account(page==='register');break;
+    case 'profile':showProfile();break;
+    case 'brief':heading('The Last Invoice');node('p',sample.player_briefing,body);node('h2','Rules',body);node('p',rules,body);evidence(a);button(body,'Enter interview register',()=>go('game'),'primary');break;
+    case 'game':investigate(a);break;
+    case 'accuse':accusation(a);break;
+    case 'review':review(profile.latest);break;
   }
-  byId('status').textContent=message;
 }
-function switchPerson(next) {
-  person=next;
-  render();
-  document.querySelector('[data-person="'+person+'"]').focus();
-}
-document.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>switchPerson(b.dataset.person));
-byId('close').onclick=()=>dismissFile();
-document.addEventListener('keydown',e=>{if(e.key==='Escape' && !byId('close').hidden && !byId('confirm').open)dismissFile()});
-byId('confirm').addEventListener('close',()=>{
-  if (byId('confirm').returnValue==='present' && !confronted) {
-    confronted=true;
-    render('One turn spent. Nora’s new response is on line 04.');
-    byId('lines').lastChild.querySelector('button').focus();
-  }
-  byId('confirm').returnValue='';
-});
+$('close').onclick=()=>closeFile();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('close').hidden&&!$('dialog').open)closeFile()});
 render();
