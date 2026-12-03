@@ -91,3 +91,7 @@ Added a persistent result popup after a confirmed, saved accusation, with a succ
 ### Approved neutral evidence wording
 
 The user approved adopting the Ordrett evidence cards in the official case. Updated five card texts in both case representations; E4 already matched. Recorded version 1.1 in the PRD and UX handoff. The case verifier passed 14 reachable plot states, 149 hint checks and all 126 verdict combinations. The shortest proof route remains four turns.
+
+### UX handoff draft
+
+Consolidated screen references, styling, four player journeys and production state requirements in DESIGN and EXPERIENCE. Both documents’ relative links passed. Open decision for U01: confirm the public application name. The Last Invoice is the case title; Ordrett is the prototype masthead. Architecture and implementation remain separate tasks.
