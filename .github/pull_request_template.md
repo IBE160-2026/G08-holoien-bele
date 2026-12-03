@@ -1,6 +1,6 @@
 ## Task and result
 
-Shared task/story ID, owner, optional review buddy and relevant FR/NFR IDs:
+GitHub issue or shared task ID, PR driver and relevant FR/NFR IDs
 
 What problem does this solve, and what is now observable?
 
@@ -26,8 +26,8 @@ Joint work: participants and contributions, if applicable:
 
 - [ ] Acceptance criteria met; meaningful tests/checks pass with evidence above.
 - [ ] Updated from main; conflicts resolved and affected checks rerun.
-- [ ] Relevant docs, shared task status and session logs updated.
+- [ ] Relevant docs, GitHub issue and session log updated.
 - [ ] No unapproved product/case changes or unrelated edits.
-- [ ] Owner has self-reviewed the final diff and evidence; any actual review feedback is resolved. Second-person approval is optional.
+- [ ] PR driver has self-reviewed the final diff and evidence and resolved any review feedback. Second-person approval is optional.
 
 Keep this PR draft while work or required validation is incomplete.

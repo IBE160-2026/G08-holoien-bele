@@ -3,8 +3,10 @@
 ## Collaboration, commits and pushes
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [shared work register](.docs/team-work.md)
-before changing the repository. Claim an owned task and work on its `codex/` branch,
-not `main`. Respect the other person's scope, existing changes and shared-file owners.
+before changing the repository. Coordinate the task in GitHub Issues and work on
+its `codex/` branch. Preserve existing changes and coordinate edits to shared files.
+Daniel and Jakob share equal responsibility for the whole project. A task driver
+coordinates the branch and PR on behalf of both.
 
 The user explicitly authorized automatic focused commits and pushes to the current
 task branch at stable checkpoints and before breaks, handoffs or session end.
@@ -16,7 +18,7 @@ for a separate push request. Never treat it as permission to push directly to
 
 Open a draft PR after the first branch push. If unavailable tools prevent it,
 provide the comparison link and record the pending step. A second-person review
-is optional. The owner checks the final diff and relevant tests; an agent may
+is optional. The PR driver checks the final diff and relevant tests. An agent may
 merge only on an explicit user merge request and after the PR readiness checks.
 Never invent another person's approval. Record tests honestly; a pushed WIP is a
 backup, not evidence that a version works.
@@ -34,16 +36,20 @@ Record Compose and hosted checks independently when they apply, following
 
 Before the final summary of a task or session that changes state, use the
 [`sesjonslogg` skill](.agents/skills/sesjonslogg/SKILL.md). It follows the shared
-logging instructions in `.claude/skills/sesjonslogg/SKILL.md`: record the task,
-plan, results and open items in `.logs/<git-user-slug>/`, maintain that user's
-`issues.md`, and commit only the log files in a separate log-only commit on the
-task branch. Push that commit under the standing authorization above. Keep
-feature/policy commits separate; the logging commit must not capture other edits.
+logging instructions in `.claude/skills/sesjonslogg/SKILL.md`. Record the task,
+plan, results and links to open GitHub Issues in `.logs/<git-user-slug>/`. Commit
+only the session log in a separate log-only commit on the task branch and push
+under the standing authorization above. Keep feature and policy changes in
+separate commits.
 
 BMAD `.memlog.md` files are workflow decision records; they do not replace the
 project session log. When continuing earlier work, read the relevant session
-log and the user's `issues.md` before proceeding.
+log and linked GitHub Issues before proceeding.
 
-The shared register owns team assignments/status; personal `issues.md` files
-link to it. Record both participants in shared Discord decision sessions without
-inventing authorship, contribution times or a teammate's approval.
+[GitHub Issues](https://github.com/IBE160-2026/G08-holoien-bele/issues) is the
+tracker for actionable project work. The shared register links issues and records
+the plan and dependencies. Daniel and Jakob make all project decisions and write
+all AI prompts together on Discord over screen share. Most work runs through
+Daniel's higher-usage subscription, which produces more logs under his account.
+Record both participants in joint work and keep actual Git authorship and known
+contribution times accurate.

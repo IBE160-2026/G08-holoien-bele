@@ -28,5 +28,5 @@ Review the teacher's feedback, create an actionable checklist, ask the team abou
 
 ### Open items
 
-- Weekly team capacity remains open; revisit if the 2026-11-21 target is threatened. Tracked in [issues.md](issues.md#open-items).
-- Downstream UX, architecture, case authoring, implementation, testing and reflection tasks are consolidated under the [PRD log](998-2026-11-08-13-34-44-detective-game-prd.md) and [issues.md](issues.md#open-items), rather than duplicated here.
+- Weekly team capacity remains open; revisit if the 2026-11-21 target is threatened. Tracked in [historical checklist](https://github.com/IBE160-2026/G08-holoien-bele/blob/8e003ee027c73c2576f50f3f0d6c23b608ab8d68/.logs/norsknoobing/issues.md#open-items).
+- Downstream UX, architecture, case authoring, implementation, testing and reflection tasks are consolidated under the [PRD log](998-2026-11-08-13-34-44-detective-game-prd.md) and [historical checklist](https://github.com/IBE160-2026/G08-holoien-bele/blob/8e003ee027c73c2576f50f3f0d6c23b608ab8d68/.logs/norsknoobing/issues.md#open-items), rather than duplicated here.
