@@ -87,3 +87,7 @@ Players accepted returning via the transcript and evidence, accusation review an
 ### Post-accusation outcome
 
 Added a persistent result popup after a confirmed, saved accusation, with a success/failure heading, a short reason and Review submission. Chrome verified cancellation, each of the three verdicts, transition to the completed file and deliberate solution reveal remaining separate. No new open items.
+
+### Approved neutral evidence wording
+
+The user approved adopting the Ordrett evidence cards in the official case. Updated five card texts in both case representations; E4 already matched. Recorded version 1.1 in the PRD and UX handoff. The case verifier passed 14 reachable plot states, 149 hint checks and all 126 verdict combinations. The shortest proof route remains four turns.
