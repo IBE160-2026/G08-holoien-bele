@@ -23,11 +23,17 @@ database. Se [kravene til lokal og driftet kjøring](.docs/planning-artifacts/pr
 ## Samarbeid
 
 - [Arbeidsflyt for branches, commits, push og PR-er](CONTRIBUTING.md)
-- [Felles oppgaver, eierskap og avhengigheter](.docs/team-work.md)
+- [Felles arbeidsplan og avhengigheter](.docs/team-work.md)
+- [Åpne oppgaver og oppfølgingspunkter i GitHub Issues](https://github.com/IBE160-2026/G08-holoien-bele/issues)
 - [Oppsett av GitHub-beskyttelse for main](.docs/github-protection.md)
 - [Vercel/Supabase: oppsett og gjenstående publiseringssteg](.docs/hosting-setup.md)
 
-Alt arbeid gjøres på korte oppgavebranches. Daniel og Jakob eier hele features
-med UI, backend og tester. PR-er og relevante sjekker brukes før merge; review
-fra den andre er nyttig, men ikke et krav. Felles
-planlegging og avgjørelser fra Discord dokumenteres som felles arbeid.
+Daniel og Jakob har likt ansvar for hele prosjektet, inkludert planlegging,
+implementering, testing og innlevering. Vi tar alle prosjektbeslutninger og
+utformer alle KI-prompter sammen på Discord med skjermdeling. Vi gjorde mesteparten
+av arbeidet med Daniels abonnement fordi det er dyrere og har høyere bruksgrenser.
+Derfor har Jakob færre individuelle øktlogger. Øktloggene viser hvor arbeidet ble
+registrert, mens beslutningene og promptene ble utarbeidet i fellesskap.
+
+Vi bruker korte oppgavebranches og sjekker hver endring i en PR før merge. Den
+som følger opp en PR, koordinerer arbeidet på vegne av begge.

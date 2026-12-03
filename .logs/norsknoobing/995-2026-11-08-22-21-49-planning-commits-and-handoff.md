@@ -28,7 +28,7 @@ Commit the changes from this chat into relevant commits and push them. The user 
 
 ### Open items
 
-All outstanding product work remains in [issues.md](issues.md); Git commit/push reminders are not separate project issues.
+All outstanding product work remains in [historical checklist](https://github.com/IBE160-2026/G08-holoien-bele/blob/8e003ee027c73c2576f50f3f0d6c23b608ab8d68/.logs/norsknoobing/issues.md); Git commit/push reminders are not separate project issues.
 
 - Resume **UX discovery** from [its session log](996-2026-11-08-22-12-05-detective-game-ux-design.md), [UX source context](../../.docs/planning-artifacts/ux-designs/ux-G08-holoien-bele-2026-11-08/source-context.md) and the UX `.memlog.md`. The two contract files are frontmatter-only drafts, not approved designs.
 - The first unanswered UX questions are: desired visual feeling/references/dislikes; what should stay visible during Alex's interviews versus be opened as needed (the turn counter must remain visible); and the public game name. “AI Detective Game” is a working project title; “The Last Invoice” is the approved case title. No palette, typography, layout, UI kit or screen mock has been chosen.
