@@ -18,6 +18,7 @@ Start architecture planning for Readback with the teacher's technology reference
 - The staged and committed whitespace checks passed. This checkpoint contains planning notes. Application, Compose and hosted verification are pending implementation.
 - The team agreed that the deterministic engine computes gameplay outcomes and the progress service alone saves them. The draft contract covers retries, stale actions and atomic turn accounting. Pushed checkpoint `4b1436d` after the staged whitespace check passed.
 - Verified that automatic Supabase branching per PR requires Pro. Pushed working plan `248fdfd` for separate production and shared preview projects on the free tier, with disposable databases for PR tests. The staged whitespace check passed. Free-project quota on the account and live preview connectivity remain unverified.
+- Follow-up verification showed one active project on the connected Free account, leaving one of its two free slots available. A read-only `SELECT 1` against `g08-skarmory` passed. Provisioning the preview project and verifying its app connection remain open under [issue #14](https://github.com/IBE160-2026/G08-holoien-bele/issues/14).
 
 ### Open items
 
