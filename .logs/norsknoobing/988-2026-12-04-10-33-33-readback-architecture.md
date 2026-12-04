@@ -21,6 +21,7 @@ Start architecture planning for Readback with the teacher's technology reference
 - Follow-up verification showed one active project on the connected Free account, leaving one of its two free slots available. A read-only `SELECT 1` against `g08-skarmory` passed. Provisioning the preview project and verifying its app connection remain open under [issue #14](https://github.com/IBE160-2026/G08-holoien-bele/issues/14).
 - The team accepted a shared hosted preview database and explicit production migrations, and requested the architecture document as the sole deliverable. The architecture selects app-owned PostgreSQL sessions, one checked-in migration history and a single revision per account/case save.
 - Finalized the architecture document in `a13ec1e` and pushed it to draft PR #25. Independent source and architecture reviews ran. Architecture lint reported zero findings, all eight local source links resolved, and the approved case authoring verifier passed 14 reachable states and 149 hint checks. No application exists to run the Compose browser checks or hosted flow yet.
+- Daniel and Jakob confirmed they had made the architecture decisions together and directed the merge. The driver fetched `main`, checked the final documentation-only diff and reran the architecture lint and whitespace checks. GitHub reported no required checks. Vercel reported `Deployment was blocked` for the draft head. The project has a documented deployment hold, and app preview verification is tracked under issue #14.
 
 ### Open items
 
