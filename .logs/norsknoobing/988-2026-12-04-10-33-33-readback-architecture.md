@@ -16,7 +16,8 @@ Start architecture planning for Readback with the teacher's technology reference
 - The team chose one Next.js application with TypeScript and thin HTTP route handlers. The architecture decision record captures the choice and the required browser, HTTP and real PostgreSQL coverage.
 - Pushed architecture checkpoint `f4be81c` to `codex/r01-mvp-architecture` and opened [draft PR #25](https://github.com/IBE160-2026/G08-holoien-bele/pull/25).
 - The staged and committed whitespace checks passed. This checkpoint contains planning notes. Application, Compose and hosted verification are pending implementation.
+- The team agreed that the deterministic engine computes gameplay outcomes and the progress service alone saves them. The draft contract covers retries, stale actions and atomic turn accounting. Pushed checkpoint `4b1436d` after the staged whitespace check passed.
 
 ### Open items
 
-- Continue [issue #15](https://github.com/IBE160-2026/G08-holoien-bele/issues/15) with the engine and progress transaction boundary, accounts and sessions, migrations and hosted preview isolation.
+- Continue [issue #15](https://github.com/IBE160-2026/G08-holoien-bele/issues/15) with accounts and sessions, migrations and hosted preview isolation.
