@@ -1,0 +1,22 @@
+# Readback MVP architecture
+
+## 2026-12-04 10:33 (Oslo) — NorskNoobing
+
+### Task
+
+Start architecture planning for Readback with the teacher's technology reference as a preference. Daniel Holøien and Jakob Saleh Bele share the project decisions. This checkpoint uses the configured Git author, NorskNoobing.
+
+### Plan
+
+- Use the final PRD, UX handoff and approved case to guide the architecture coaching session.
+- Compare the runtime options against the key-free Compose demo and end-to-end testing requirements.
+
+### Result
+
+- The team chose one Next.js application with TypeScript and thin HTTP route handlers. The architecture decision record captures the choice and the required browser, HTTP and real PostgreSQL coverage.
+- Pushed architecture checkpoint `f4be81c` to `codex/r01-mvp-architecture` and opened [draft PR #25](https://github.com/IBE160-2026/G08-holoien-bele/pull/25).
+- The staged and committed whitespace checks passed. This checkpoint contains planning notes. Application, Compose and hosted verification are pending implementation.
+
+### Open items
+
+- Continue [issue #15](https://github.com/IBE160-2026/G08-holoien-bele/issues/15) with the engine and progress transaction boundary, accounts and sessions, migrations and hosted preview isolation.
