@@ -17,6 +17,7 @@ Start architecture planning for Readback with the teacher's technology reference
 - Pushed architecture checkpoint `f4be81c` to `codex/r01-mvp-architecture` and opened [draft PR #25](https://github.com/IBE160-2026/G08-holoien-bele/pull/25).
 - The staged and committed whitespace checks passed. This checkpoint contains planning notes. Application, Compose and hosted verification are pending implementation.
 - The team agreed that the deterministic engine computes gameplay outcomes and the progress service alone saves them. The draft contract covers retries, stale actions and atomic turn accounting. Pushed checkpoint `4b1436d` after the staged whitespace check passed.
+- Verified that automatic Supabase branching per PR requires Pro. Pushed working plan `248fdfd` for separate production and shared preview projects on the free tier, with disposable databases for PR tests. The staged whitespace check passed. Free-project quota on the account and live preview connectivity remain unverified.
 
 ### Open items
 
