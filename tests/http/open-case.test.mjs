@@ -189,6 +189,13 @@ test("enter and switch witnesses on the pinned owned attempt; duplicates return 
   assert.deepEqual(await (await send(choose)).json(), { outcome: selected.outcome, current: switched.current });
   const resume = viewPath + "/attempts/" + id + "/resume";
   assert.deepEqual(await (await post(resume, {}, owner.cookie)).json(), { current: switched.current });
+  const formResume = await fetch(origin + resume, { method: "POST", headers: {
+    Origin: origin, Cookie: owner.cookie, "Content-Type": "application/x-www-form-urlencoded",
+  }, body: "", redirect: "manual" });
+  assert.equal(formResume.status, 303);
+  const landing = await read(formResume.headers.get("location"), owner.cookie);
+  assert.equal(landing.status, 200);
+  assert.equal(new URL(landing.url).pathname, "/interview");
   await expectError(await post(resume, {}, other.cookie), 404, "RECORD_NOT_FOUND");
   await expectError(await read(viewPath + "/receipts/" + choose.actionId, other.cookie), 404, "RECEIPT_NOT_FOUND");
   assert.deepEqual((await (await read(viewPath, other.cookie)).json()).state, { phase: "unopened" });

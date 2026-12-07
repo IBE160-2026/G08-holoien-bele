@@ -16,7 +16,7 @@ export default async function Profile() {
       <h1>Profile</h1>
       <p>Signed in as <strong>{account.displayName}</strong>.</p>
       <OpenCase owner={account.id} revision={slot.revision}
-        attemptId={slot.state.phase === "briefing" ? slot.state.attemptId : null} />
+        attemptId={"attemptId" in slot.state ? slot.state.attemptId : null} />
       <form method="post" action="/api/account/sign-out">
         <button className="document-control" type="submit">Sign out</button>
       </form>
