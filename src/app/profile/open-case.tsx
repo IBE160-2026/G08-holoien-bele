@@ -34,7 +34,7 @@ export function OpenCase({ owner, revision, attemptId, complete }: {
     {complete && <>
       <p>Complete</p>
       {command.ready && <ConfirmCaseAction label="Replay" title="Replay this case?" confirmLabel="Confirm replay"
-        warning="Replaying replaces your completed save for The North Quay File. You'll return to the briefing with the two starting documents, 12 turns and an empty transcript."
+        warning="Replaying replaces this case’s completed save. You’ll return to its briefing with the starting documents, a full turn budget and an empty transcript."
         onConfirm={() => void command.send({ type: "replay" })} />}
     </>}
     {revision === 0 && command.status !== "unavailable" && command.status !== "missing" &&

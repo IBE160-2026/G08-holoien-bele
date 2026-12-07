@@ -92,6 +92,8 @@ test("pre-question cancellation, pending submission, explicit identical retry an
   await expect(page.getByRole("button", { name: "Make accusation" })).toBeFocused();
   expect(await read(page)).toEqual(before);
   await review(page, "Elias Ward");
+  // The first dialog's queued native close event can arrive after it has reopened.
+  await page.getByRole("dialog").dispatchEvent("close");
   const posted: string[] = [];
   let unlock!: () => void;
   const gate = new Promise<void>(resolve => { unlock = resolve; });
@@ -124,6 +126,7 @@ test("pre-question cancellation, pending submission, explicit identical retry an
   await page.getByRole("link", { name: "Return to Profile" }).press("Enter");
   await expect(page.getByText("Complete", { exact: true })).toBeVisible();
   expect((await read(page)).revision).toEqual(before.revision + 1);
+  await expect(page.getByRole("button", { name: "Replay", exact: true })).toBeEnabled();
 });
 
 for (const proved of [false, true]) {
@@ -159,6 +162,7 @@ for (const proved of [false, true]) {
       if (proved) await page.getByRole("link", { name: "Return to Profile" }).click();
       else await page.reload();
       await expect(page.getByText("Complete", { exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Replay", exact: true })).toBeEnabled();
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await expect.poll(async () => (await page.request.post(flow.path, { headers: { Origin: baseURL! },
         data: { operation: "reveal", key: flow.key } })).status()).toBe(404);
@@ -182,10 +186,8 @@ test("Escape from the result returns to Profile and revokes the immediate review
 });
 
 test("review detects replacement in another tab and returns to the current Profile", async ({ page, player, context }) => {
+  expect(player.username).toBeTruthy();
   await enter(page);
-  const before = await read(page);
-  const scope = `attempt_id = '${before.state.attemptId}' AND account_id = (SELECT id FROM readback.accounts WHERE username_key = '${player.username}')`;
-  const register = query(`SELECT state FROM readback.save_slots WHERE ${scope}`).replaceAll("'", "''");
   await review(page, "Nora Reed");
   await page.getByRole("button", { name: "Confirm accusation" }).press("Enter");
   await page.getByRole("button", { name: "Review submission" }).press("Enter");
@@ -193,9 +195,9 @@ test("review detects replacement in another tab and returns to the current Profi
   const second = await context.newPage();
   await second.goto("/profile");
   await expect(second.getByText("Complete", { exact: true })).toBeVisible();
-  // Simulate the replacement transaction until Story 4.3 supplies the Replay control.
-  query(`UPDATE readback.save_slots SET state = '${register}'::jsonb, attempt_id = '${randomUUID()}', completed_attempt_id = NULL,
-    revision = revision + 1 WHERE ${scope}`);
+  await second.getByRole("button", { name: "Replay", exact: true }).click();
+  await second.getByRole("button", { name: "Confirm replay" }).click();
+  await expect(second.getByRole("heading", { name: "Case briefing" })).toBeVisible();
   await page.bringToFront();
   await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible({ timeout: 12_000 });
   await expect(page.getByText("In progress", { exact: true })).toBeVisible();
@@ -220,17 +222,19 @@ test("another tab restarts while the accusation is under review", async ({ page,
 });
 
 
-test("a historical verdict receipt reconciles to Profile after the completion has been replaced", async ({ page, player }) => {
+test("a historical verdict receipt reconciles to Profile after the completion has been replaced", async ({ page, player, context }) => {
+  expect(player.username).toBeTruthy();
   await enter(page);
   const before = await read(page);
-  const scope = `attempt_id = '${before.state.attemptId}' AND account_id = (SELECT id FROM readback.accounts WHERE username_key = '${player.username}')`;
-  const register = query(`SELECT state FROM readback.save_slots WHERE ${scope}`).replaceAll("'", "''");
+  const second = await context.newPage();
   await review(page, "Nora Reed");
   await page.route("**/api/progress", async route => {
     const response = await route.fetch();
     expect((await response.json()).outcome.verdict).toBe("insufficient-proof");
-    // Simulate a future replay replacing just this fixture before receipt lookup.
-    query(`UPDATE readback.save_slots SET attempt_id = '${randomUUID()}', state = '${register}'::jsonb, revision = revision + 1 WHERE ${scope}`);
+    await second.goto("/profile");
+    await second.getByRole("button", { name: "Replay", exact: true }).click();
+    await second.getByRole("button", { name: "Confirm replay" }).click();
+    await expect(second.getByRole("heading", { name: "Case briefing" })).toBeVisible();
     await route.abort("failed");
   });
   await page.getByRole("button", { name: "Confirm accusation" }).click();
@@ -240,4 +244,58 @@ test("a historical verdict receipt reconciles to Profile after the completion ha
   const current = await read(page);
   expect(current.revision).toBe(before.revision + 2);
   expect(current.state.attemptId).not.toBe(before.state.attemptId);
+});
+
+test("keyboard Replay preserves a cancelled completion and resumes the fresh briefing after reload", async ({ page, player }) => {
+  expect(player.username).toBeTruthy();
+  const original = await openBriefing(page);
+  await page.getByRole("button", { name: "Enter interview register" }).press("Enter");
+  await page.getByRole("button", { name: "June Park" }).press("Enter");
+  await page.getByRole("button", { name: /Are there records of movement/ }).press("Enter");
+  await expect(page.getByRole("complementary", { name: "Filing slip" })).toBeVisible();
+  await review(page, "June Park");
+  await page.getByRole("button", { name: "Confirm accusation" }).press("Enter");
+  await page.getByRole("link", { name: "Return to Profile" }).press("Enter");
+  const complete = await read(page);
+  const replay = page.getByRole("button", { name: "Replay", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Replay this case?" });
+  const confirm = dialog.getByRole("button", { name: "Confirm replay" });
+  const cancel = dialog.getByRole("button", { name: "Cancel" });
+  const writes: string[] = [];
+  page.on("request", req => {
+    if (new URL(req.url()).pathname === "/api/progress" && req.method() === "POST") writes.push(req.postData()!);
+  });
+  await replay.press("Enter");
+  await expect(cancel).toBeFocused();
+  await expect(dialog).toHaveAccessibleDescription(/replaces this case’s completed save/);
+  await page.keyboard.press("Tab");
+  await expect(confirm).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(replay).toBeFocused();
+  await replay.press("Enter");
+  await cancel.press("Enter");
+  await expect(replay).toBeFocused();
+  await expect(page.getByText("Complete", { exact: true })).toBeVisible();
+  expect(await read(page)).toEqual(complete);
+  expect(writes).toEqual([]);
+
+  await replay.press("Enter");
+  await confirm.press("Enter");
+  const heading = page.getByRole("heading", { name: "Case briefing" });
+  await expect(heading).toBeVisible();
+  expect(writes).toHaveLength(1);
+  const replacement = await read(page);
+  expect(replacement.state.attemptId).not.toBe(original.state.attemptId);
+  expect(replacement).toEqual({ ...original, revision: complete.revision + 1,
+    state: { ...original.state, attemptId: replacement.state.attemptId } });
+  await page.reload();
+  await expect(heading).toBeVisible();
+  await page.getByRole("link", { name: "Profile" }).click();
+  await expect(page.getByText("In progress", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Resume" }).press("Enter");
+  await expect(page.getByText(original.state.briefing)).toBeVisible();
+  const docs = page.getByRole("region", { name: "Case documents" });
+  await expect(docs.getByRole("listitem")).toHaveCount(2);
+  for (const card of original.state.evidence) await expect(docs.getByRole("button", { name: "Open " + card.title })).toBeEnabled();
+  expect(await read(page)).toEqual(replacement);
 });
