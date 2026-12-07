@@ -8,7 +8,7 @@ export async function POST(request: NextRequest, context: RouteContext<"/api/pro
   try {
     return await protectedPost(request, "/briefing", async (tx, owner) => {
       const current = await currentView(tx, owner.id, caseId);
-      if (current.state.phase !== "briefing" || current.state.attemptId !== attemptId) {
+      if (!("attemptId" in current.state) || current.state.attemptId !== attemptId) {
         throw new ProgressFailure("RECORD_NOT_FOUND", "Case file unavailable.");
       }
       return { current };
