@@ -11,11 +11,23 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 ## Lokal utvikling og evaluering
 
-Docker Compose brukes til lokal utvikling, PR-testing og lærerens evaluering.
-Målet er at `docker compose up --build` fra en ren utsjekk starter hele
-applikasjonen med lokal PostgreSQL, oppretter skjemaet og gjør saken spillbar
-uten skykonto, skynøkler eller separat installasjon av appens kjøremiljø. Oppsett
-og trinnvis kjøreveiledning kommer med grunnoppsettet (F01).
+Fra en ren utsjekk, start Docker med Linux-containere og kjør:
+
+```sh
+docker compose up --build
+```
+
+Åpne [Readback på localhost](http://127.0.0.1:3000) når `docker compose ps` viser at
+`app` er `healthy`. [Beredskapssjekken](http://127.0.0.1:3000/api/ready) gir
+HTTP 200 når det migrerte skjemaet og den pakkede, godkjente saksversjonen stemmer
+overens. Ved feil, kjør `docker compose logs db migrate app`. Første bygg laster ned
+Docker-bilder og npm-pakker. Lokal kjøring krever bare Docker med Compose v2,
+ingen miljøfil eller skynøkler.
+
+`docker compose down` stopper tjenestene og beholder det navngitte datavolumet.
+Start igjen med samme kommando fra samme prosjektmappe. For å gjenskape
+containerne med eksisterende data, kjør `docker compose up -d --force-recreate`.
+Volumet slettes hvis du legger til `--volumes` ved nedstenging.
 
 Produksjonsversjonen publiseres fra `main` på Vercel med Supabase som driftet
 database. Se [kravene til lokal kjøring og publisering](.docs/planning-artifacts/prds/prd-G08-holoien-bele-2026-11-08/prd.md#cross-cutting-requirements).
