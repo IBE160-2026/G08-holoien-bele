@@ -1,7 +1,7 @@
 ---
-stepsCompleted: []
+stepsCompleted: ['step-01-validate-prerequisites']
 status: draft
-currentStep: 'step-01-validate-prerequisites'
+currentStep: 'step-02-design-epics'
 inputDocuments:
   - '../../prds/prd-G08-holoien-bele-2026-11-08/prd.md'
   - '../../prds/prd-G08-holoien-bele-2026-11-08/addendum.md'
@@ -18,7 +18,7 @@ visualReferences:
 
 ## Overview
 
-This document records the requirements for the Readback MVP and will break them into implementable epics and stories for [S01](https://github.com/IBE160-2026/G08-holoien-bele/issues/16). The requirements inventory is ready for review.
+This document records the approved requirements for the Readback MVP and proposes the vertical epic breakdown for [S01](https://github.com/IBE160-2026/G08-holoien-bele/issues/16). The epic structure is ready for review.
 
 Plan epics as vertical slices around player outcomes. Keep each slice's UI, route integration, domain behavior and tests together where practical, while preserving the architecture's ownership of identity, gameplay writes and engine rules. Put components and libraries used by multiple slices in shared folders so they have one implementation. Keep feature-specific code with its slice. F01 provides the shared contracts and a runnable foundation before dependent work. Concrete directory names belong to F01.
 
@@ -114,10 +114,62 @@ UX-DR12: Expose pending save, failure and safe retry, stale progress and refresh
 
 ### FR Coverage Map
 
-{{requirements_coverage_map}}
+| Requirement | Epic coverage |
+| --- | --- |
+| FR-1 | Epic 1 owns accounts, sessions and throttling. Epics 2–4 integrate saved-state recovery and session expiry in their flows. |
+| FR-2 | Epic 2 establishes owned case access. Epics 3–4 apply it to investigation and completed results. |
+| FR-3 | Epic 2 delivers briefing autosave and resume. Epic 3 persists and restores the complete investigation state. |
+| FR-4 | Epic 2 establishes the save slot and Profile entry/resume. Epic 3 adds confirmed in-play restart. Epic 4 completes the case lifecycle with Complete, immediate review and confirmed replay. |
+| FR-5 | Epic 2 delivers the authored briefing, initial evidence and budget. |
+| FR-6 | Epic 3 delivers authored interviews, unlocking and free history. |
+| FR-7 | Epic 2 displays initial documents. Epic 3 delivers automatic discovery, persistence and review. |
+| FR-8 | Epic 3 delivers evidence presentation and authored confrontation branches. |
+| FR-9 | Epic 3 delivers visible shared turn accounting for investigation. |
+| FR-10 | Epic 3 keeps investigation review and hints usable at zero turns. Epic 4 keeps accusation available at zero turns. |
+| FR-11 | Epic 4 delivers accusation selection, warning, confirmation and cancellation. |
+| FR-12 | Epic 4 applies the authored proof rule and presents all three outcomes. |
+| FR-13 | Epic 4 adds the explicit solution reveal. |
+| FR-14 | Epic 1 introduces the game before account entry. Epic 2 delivers the rules and briefing. Epic 3 keeps Rules accessible during investigation. |
+| FR-15 | Epic 3 delivers free, requested hints, including review guidance at zero turns. |
 
 ## Epic List
 
-{{epics_list}}
+### Epic 1: Enter Readback with a secure account
 
-<!-- Epic and story sections follow after the requirements review. -->
+Players can start from the Readback introduction, create an account with clear field guidance, sign in to Profile, and sign out. The teacher and contributors can run and verify that journey from a clean checkout in Docker Compose. The signed-in Profile shell is the end of the first increment.
+
+**FRs covered:** FR-1, FR-14 (public introduction).
+
+**Dependencies and boundaries:** F01 is the first enabling work within this epic. Establish the scaffold, key-free Compose startup, migrations and readiness, versioned case validation, documented entry point, PR checks and shared contracts before feature work. Then deliver A01 and the public entry portion of A03 through the existing app. The account module owns credentials, sessions and throttling and exposes the authentication boundary used by all later slices. No case save is required to register, sign in or sign out.
+
+### Epic 2: Open The North Quay File and resume the briefing
+
+Players can open the case from Profile, read the approved briefing and its two initial documents, learn the rules, and return later to the same owned briefing. This increment is usable through Profile, briefing and evidence reading. The interview transition is enabled by Epic 3 when it can open the working register.
+
+**FRs covered:** FR-2, FR-3 (briefing), FR-4 (save slot and Profile entry/resume), FR-5, FR-7 (initial evidence), FR-14 (briefing and rules).
+
+**Dependencies and boundaries:** Uses Epic 1's authenticated Profile and the F01 contracts. Brings the scoped A02 save-slot/open/resume behavior, the G01 initial case projection and A03's briefing/rules presentation together. Progress provides the owned save and player view. Implement the evidence reader here and reuse it in later slices. Verify briefing persistence and owner isolation through the browser and HTTP/PostgreSQL boundary.
+
+### Epic 3: Investigate, collect evidence and resume play
+
+Players can enter the interview register, question witnesses, present documents, follow up on discoveries, request hints and review their investigation even at zero turns. They can leave and resume with the same investigation or confirm a restart from a fresh briefing. Investigation, history, evidence and hints are usable on their own at this checkpoint.
+
+**FRs covered:** FR-2, FR-3 (investigation), FR-4 (restart), FR-6 through FR-10 (investigation), FR-14 (access to Rules), FR-15.
+
+**Dependencies and boundaries:** Builds on Epic 2's briefing, player view, save-slot contract and reader. Bring G01's investigation transitions, A02's persisted investigation and command reliability, and G02's investigation UI together. Keep questions, confrontations, evidence cues, hints and history within this slice so the same components can evolve in sequence. The engine decides transitions. Progress applies them and reconciles receipts through the previously published command contract. Verify real save/resume, duplicate/stale handling, zero-turn actions and the approved route to the proof items.
+
+### Epic 4: Submit an accusation, review the outcome and replay
+
+Players can accuse with the evidence they choose, confirm or cancel the submission, receive the authored verdict, review the immediate result, and deliberately reveal the solution. Profile marks the case Complete after every verdict and offers confirmed replay without affecting other case saves. This increment completes the playable case.
+
+**FRs covered:** FR-2, FR-4 (completion, immediate review and replay), FR-10 (accusation at zero turns), FR-11 through FR-13.
+
+**Dependencies and boundaries:** Uses Epic 3's saved testimony, collected evidence and revisioned actions. Bring G01's proof evaluation, A02's terminal save and replay behavior, and G02's accusation and result UI together. Reuse the evidence reader, read-only transcript presentation and confirmation controls where the behavior matches. Add the Make accusation control when its flow is usable. Test all verdicts, confirmation cancellation, disclosure limits, retry across replacement and return to Profile.
+
+### Shared modules and release verification
+
+- Share UI primitives, the evidence reader and compatible read-only history presentation in shared component folders when a second slice uses them. Share typed contracts, command transport/error handling and test helpers in shared library folders as their reuse is established. Keep slice-specific UI, workflows and tests local. Other slices call the published account, progress and engine interfaces. Each schema or interface change has one owning story and PR driver to coordinate edits.
+- Verify NFR-1 with Epic 2's first owned command and extend it across investigation and resolution in Epics 3–4. Epic 1 establishes NFR-2 and the credential/session portion of NFR-7. The case slices exercise retention and enforce ownership. Epic 3 verifies NFR-4 proof reachability and Epic 4 verifies evaluation of that proof. Apply NFR-5 to core controls as each slice lands. I01 verifies NFR-2 plus the integrated PRD usability and timing checks (NFR-5 and NFR-6) against the complete flow in Compose.
+- I01 rehearses the complete teacher flow after Epic 4. T01 runs the blind and directed sessions, verifies fixes and conducts uncoached playtests. D01 collects evidence throughout. H01 separately owns NFR-3 production publishing from `main` and the production smoke check. The issue boundaries in the shared register still track implementation and release responsibilities.
+
+<!-- Story sections follow after epic structure approval. -->
