@@ -1,5 +1,5 @@
 import "server-only";
-import type { PlayerView } from "@/shared/progress";
+import type { CaseSolution, EvidenceCard, PlayerView, SubmissionReview, Testimony } from "@/shared/progress";
 import { northQuayCase } from "@/server/cases/north-quay";
 
 import { accuse } from "./accusation";
@@ -49,6 +49,33 @@ export function transition(version: string, save: InvestigationSave, action: { t
   return null;
 }
 
+function transcript(save: InvestigationSave): Testimony[] {
+  return save.transcript.map(({ witnessId, questionId, evidenceId, line, prompt, answer }) =>
+    ({ witnessId, questionId, evidenceId, line, prompt, answer }));
+}
+
+function documents(data: ReturnType<typeof pinnedCase>, save: InvestigationSave): EvidenceCard[] {
+  return save.collected.map(id => {
+    const item = data.evidence.find(item => item.id === id);
+    if (!item) throw new Error("Unknown saved document");
+    const presentation = save.phase === "register" ? presentationTerms(data.confrontations, save, id) : undefined;
+    return { id, presentation, title: item.title, text: item.text, unread: save.phase !== "briefing" && save.unread.includes(id) };
+  });
+}
+
+export function submissionReview(version: string, save: Extract<InvestigationSave, { phase: "complete" }>): SubmissionReview {
+  const data = pinnedCase(version);
+  return { submission: save.submission, witnesses: data.characters.map(({ id, name }) => ({ id, name })),
+    transcript: transcript(save), evidence: documents(data, save) };
+}
+
+export function caseSolution(version: string): CaseSolution {
+  const data = pinnedCase(version);
+  return { culprit: data.characters.find(person => person.id === data.culprit_id)!.name,
+    proof: data.required_proof.map(id => data.evidence.find(document => document.id === id)!.title),
+    explanation: data.solution_text };
+}
+
 export function playerState(attemptId: string, version: string, save: InvestigationSave): PlayerView["state"] {
   if (save.phase === "complete") return { phase: "complete" };
   const data = pinnedCase(version);
@@ -57,12 +84,7 @@ export function playerState(attemptId: string, version: string, save: Investigat
     selectedWitnessId: save.phase === "register" ? save.selectedWitnessId : null,
     witnesses: save.phase === "register" ? data.characters.map(({ id, name, role }) => ({ id, name, role })) : [],
     questions: save.phase === "register" ? availableQuestions(data.questions, save) : [],
-    transcript: save.transcript.map(({ witnessId, questionId, evidenceId, line, prompt, answer }) => ({ witnessId, questionId, evidenceId, line, prompt, answer })),
-    evidence: save.collected.map(id => {
-      const item = data.evidence.find(item => item.id === id);
-      if (!item) throw new Error("Unknown saved document");
-      const presentation = save.phase === "register" ? presentationTerms(data.confrontations, save, id) : undefined;
-      return { id, presentation, title: item.title, text: item.text, unread: save.phase === "register" && save.unread.includes(id) };
-    }),
+    transcript: transcript(save),
+    evidence: documents(data, save),
   };
 }

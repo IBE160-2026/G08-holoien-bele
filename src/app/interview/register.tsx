@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { evidenceSoundEnabled, useEvidenceSound } from "@/app/components/evidence-sound";
 import { DocumentFile, type DocumentReader } from "@/app/components/document-file";
 import { useCaseCommand } from "@/app/components/use-case-command";
-import { AccusationForm, VerdictDialog, type Result } from "./accusation";
+import { AccusationForm, type Result } from "./accusation";
+import { CompletedInvestigation } from "./submission-review";
+import { TranscriptLines } from "./transcript-lines";
 import { Hint } from "./hint";
 import type { ActiveView, Testimony } from "@/shared/progress";
 
@@ -54,8 +56,8 @@ export function InterviewRegister({ owner, initialState, initialRevision }: {
       setFiling({ ids: created.discovered, answerId: answerId(latest) });
       playCue();
     } else setFiling(null);
-  }, { attemptId: state.attemptId, show: (submission, verdict) => setResult({ submission, verdict }) });
-  if (result) return <VerdictDialog state={state} result={result} />;
+  }, { attemptId: state.attemptId, show: (submission, verdict, key, revision) => setResult({ submission, verdict, key, revision }) });
+  if (result) return <CompletedInvestigation state={state} result={result} />;
   const selected = state.witnesses.find(person => person.id === state.selectedWitnessId);
   const entries = state.transcript.filter(entry => entry.witnessId === state.selectedWitnessId);
   const filed = state.evidence.filter(card => filing?.ids.includes(card.id));
@@ -89,8 +91,7 @@ export function InterviewRegister({ owner, initialState, initialRevision }: {
           {selected && <p className="witness-role">{selected.role}</p>}
           {entries.length ? <ol className="statement-lines">{entries.map(entry =>
             <li key={entry.line}>
-              <p><span>Line {entry.line} · {entry.evidenceId ? "Document" : "Q."}</span> {entry.prompt}</p>
-              <p id={answerId(entry)} tabIndex={-1}><span>Line {entry.line + 1} · A.</span> {entry.answer}</p>
+              <TranscriptLines entry={entry} answerId={answerId(entry)} />
               <button className="document-control line-picker" type="button" aria-disabled={!command.ready}
                 onClick={event => file.current?.choose(event.currentTarget, entry, document.getElementById(answerId(entry)))}>Choose a document</button>
               {filing?.answerId === answerId(entry) && <aside className="filing-slip" aria-label="Filing slip">

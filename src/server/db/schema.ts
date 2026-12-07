@@ -43,6 +43,15 @@ export const saveSlots = readback.table("save_slots", {
   foreignKey({ columns: [t.caseId, t.caseVersion], foreignColumns: [caseVersions.caseId, caseVersions.version] }),
 ]);
 
+export const submissionReviews = readback.table("submission_reviews", {
+  sessionDigest: text("session_digest").notNull().references(() => sessions.tokenDigest, { onDelete: "cascade" }),
+  caseId: text("case_id").notNull(),
+  attemptId: uuid("attempt_id").notNull(),
+  revision: integer().notNull(),
+  keyDigest: text("key_digest").notNull(),
+  opened: boolean().notNull().default(false),
+}, (t) => [primaryKey({ columns: [t.sessionDigest, t.caseId] })]);
+
 export const actionReceipts = readback.table("action_receipts", {
   accountId: uuid("account_id").notNull(),
   caseId: text("case_id").notNull(),

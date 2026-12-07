@@ -14,7 +14,8 @@ test("20 warm confirmations reach a usable saved verdict within NFR-6", async ({
     if (i) {
       // Restore only this fixture's register between measured confirmations.
       query(`UPDATE readback.save_slots SET state = '${initial}'::jsonb, completed_attempt_id = NULL, revision = revision + 1 WHERE ${where}`);
-      await page.reload();
+      // A completed page reloads to Profile. Re-enter the restored fixture for the next sample.
+      await page.goto("/interview");
     }
     await page.getByRole("button", { name: "Make accusation" }).click();
     await page.getByRole("radio", { name: "Nora Reed" }).check();
@@ -24,7 +25,7 @@ test("20 warm confirmations reach a usable saved verdict within NFR-6", async ({
     await page.keyboard.press("Enter");
     const verdict = page.getByRole("dialog", { name: "Investigation failed" });
     await expect(verdict).toBeVisible();
-    await expect(verdict.getByRole("link", { name: "Return to Profile" })).toBeFocused();
+    await expect(verdict.getByRole("button", { name: "Review submission" })).toBeFocused();
     if (i) samples.push(Math.ceil(performance.now() - start));
     expect((await (await page.request.get(viewPath)).json()).state).toEqual({ phase: "complete" });
   }

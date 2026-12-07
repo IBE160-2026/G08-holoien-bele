@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { ActiveView, ProgressAction, Verdict } from "@/shared/progress";
+import type { ActiveView, ProgressAction, SubmissionReview, Verdict } from "@/shared/progress";
 
 export type Accusation = Extract<ProgressAction, { type: "accuse" }>;
-export type Result = { submission: Accusation; verdict: Verdict };
+export type Result = { submission: Accusation; verdict: Verdict; key: string; revision: number };
 
-function picks(state: ActiveView, submission: Accusation) {
+export function SubmissionPicks({ state, submission }: { state: Pick<SubmissionReview, "witnesses" | "evidence">; submission: SubmissionReview["submission"] }) {
   return <dl className="accusation-picks">
     <dt>Accused</dt><dd>{state.witnesses.find(witness => witness.id === submission.witnessId)?.name}</dd>
     <dt>Submitted documents</dt><dd>{submission.evidenceIds.length
@@ -35,7 +35,7 @@ export function AccusationForm({ state, ready, onConfirm, feedback, onOpenChange
       onClose={() => onOpenChange(false)} onCancel={event => { if (!ready) event.preventDefault(); }}>
       <h2 id="accusation-title" ref={heading} tabIndex={-1}>{review ? "Review accusation" : "Make accusation"}</h2>
       {review ? <>
-        {picks(state, submission)}
+        <SubmissionPicks state={state} submission={submission} />
         <p>Confirming ends this attempt. Your accusation costs no turns.</p>
         <div className="accusation-actions">
           <button type="button" className="primary-action" disabled={!ready} onClick={() => onConfirm(submission)}>Confirm accusation</button>
@@ -68,14 +68,20 @@ const reasons: Record<Verdict, string> = {
   "fully-proved": "You identified the culprit and proved the accusation with the documents you submitted.",
 };
 
-export function VerdictDialog({ result, state }: { result: Result; state: ActiveView }) {
+export function VerdictDialog({ result, state, onReview, onLeave, busy, message }: {
+  result: Result; state: ActiveView; onReview: () => void; onLeave: () => void; busy: boolean; message: string;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { dialog.current?.showModal(); }, []);
   return <dialog ref={dialog} className="rules-reader accusation-sheet" aria-labelledby="verdict-title"
-    onCancel={event => { event.preventDefault(); window.location.replace("/profile"); }}>
+    onCancel={event => { event.preventDefault(); onLeave(); }}>
     <h2 id="verdict-title">{result.verdict === "fully-proved" ? "Investigation successful" : "Investigation failed"}</h2>
     <p>{reasons[result.verdict]}</p>
-    {picks(state, result.submission)}
-    <a className="primary-action" href="/profile">Return to Profile</a>
+    <SubmissionPicks state={state} submission={result.submission} />
+    <div className="accusation-actions">
+      <button className="primary-action" disabled={busy} onClick={onReview}>Review submission</button>
+      <a className="document-control" href="/profile" onClick={event => { event.preventDefault(); onLeave(); }}>Return to Profile</a>
+    </div>
+    <div role="status">{message}</div>
   </dialog>;
 }

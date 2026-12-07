@@ -98,7 +98,7 @@ h1 { margin: 0; font: bold clamp(2.1rem, 6vw, 4rem)/1.1 Georgia, serif; }
 .rules-reader h2 { margin: 0; font-family: Georgia, serif; }
 .rules-reader::backdrop { background: rgb(0 0 0 / .38); }
 
-main:has(.game-bar) { max-width: 75rem; margin-block: 1rem 3rem; }
+main:has(.game-bar, .submission-review) { max-width: 75rem; margin-block: 1rem 3rem; }
 html:has(.game-bar) { scroll-padding-top: 5rem; }
 .game-bar { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; position: sticky; top: 0; z-index: 1; padding: .7rem 1rem; margin-bottom: 1rem; border-bottom: 3px solid; background: #fafafa; }
 .accusation-sheet { width: min(32rem, calc(100% - 2rem)); }
@@ -148,7 +148,7 @@ html:has(.game-bar) { scroll-padding-top: 5rem; }
 .document-reader blockquote { margin: 1rem 0; padding-left: .75rem; border-left: .2rem solid #888; }
 @media (min-width: 761px) {
   .register-layout .document-file:has(.document-reader[open]) { position: sticky; top: 5rem; max-height: calc(100dvh - 6rem); overflow: auto; }
-  .register-layout .document-reader { position: static; width: 100%; max-height: none; margin: 1rem 0 0; padding: 1rem; }
+  .register-layout .document-reader:not(:modal) { position: static; width: 100%; max-height: none; margin: 1rem 0 0; padding: 1rem; }
 }
 @media (max-width: 760px) {
   .line-picker { display: inline-block; margin-bottom: 1rem; }

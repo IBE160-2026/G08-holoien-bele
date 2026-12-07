@@ -17,11 +17,11 @@ export async function requestProgress(path: string, options: RequestInit = {}) {
 }
 
 export function useCaseCommand(owner: string, revision: number, onCurrent?: (current: PlayerView, action: ProgressAction, created?: ActionOutcome) => void,
-  completion?: { attemptId: string; show: (action: Extract<ProgressAction, { type: "accuse" }>, verdict: NonNullable<ActionOutcome["verdict"]>) => void }) {
+  completion?: { attemptId: string; show: (action: Extract<ProgressAction, { type: "accuse" }>, verdict: NonNullable<ActionOutcome["verdict"]>, key: string, revision: number) => void }) {
   const key = `readback.pending.${owner}.${NORTH_QUAY_CASE}`;
   const pending = useRef<ProgressCommand | null>(null);
   const busy = useRef(false);
-  const flowAction = useRef<string | null>(null);
+  const flow = useRef<{ actionId: string; key: string; attemptId: string } | null>(null);
   const [status, setStatus] = useState<Status>("loading");
   const [message, setMessage] = useState("");
   const [retryLabel, setRetryLabel] = useState("Retry original action");
@@ -42,11 +42,10 @@ export function useCaseCommand(owner: string, revision: number, onCurrent?: (cur
     sessionStorage.removeItem(key);
     pending.current = null;
     if (command.action.type === "accuse") {
-      if (completion && command.actionId === flowAction.current && result.current.state.phase === "complete"
+      if (completion && command.actionId === flow.current?.actionId && result.current.state.phase === "complete"
         && result.current.revision === result.outcome.revision && result.outcome.attemptId === completion.attemptId
         && result.outcome.verdict) {
-        flowAction.current = null;
-        completion.show(command.action, result.outcome.verdict);
+        completion.show(command.action, result.outcome.verdict, flow.current.key, result.outcome.revision);
         setStatus("idle");
       } else {
         setStatus("navigating");
@@ -92,8 +91,21 @@ export function useCaseCommand(owner: string, revision: number, onCurrent?: (cur
     const frame = requestAnimationFrame(() => restorePending());
     // A browser history snapshot can predate a committed case change.
     const restored = (event: PageTransitionEvent) => { if (event.persisted) window.location.reload(); };
+    const leave = () => {
+      const current = flow.current;
+      if (!current) return;
+      flow.current = null;
+      const path = `/api/progress/${NORTH_QUAY_CASE}/attempts/${current.attemptId}/review`;
+      navigator.sendBeacon(path, new Blob([JSON.stringify({ operation: "leave", key: current.key })], { type: "application/json" }));
+    };
     window.addEventListener("pageshow", restored);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("pageshow", restored); };
+    window.addEventListener("pagehide", leave);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pageshow", restored);
+      window.removeEventListener("pagehide", leave);
+      leave();
+    };
   }, [key]);
 
   async function send(action?: ProgressAction) {
@@ -103,7 +115,9 @@ export function useCaseCommand(owner: string, revision: number, onCurrent?: (cur
       : pending.current;
     if (!command) return;
     busy.current = true;
-    if (action?.type === "accuse") flowAction.current = command.actionId;
+    if (action?.type === "accuse" && completion) {
+      flow.current = { actionId: command.actionId, key: crypto.randomUUID(), attemptId: completion.attemptId };
+    }
     try {
       sessionStorage.setItem(key, JSON.stringify(command));
     } catch {
@@ -116,8 +130,10 @@ export function useCaseCommand(owner: string, revision: number, onCurrent?: (cur
     setMessage(command.action.type === "open" ? "Opening the case…" : "Saving your progress…");
     setStatus("sending");
     try {
+      const headers = new Headers({ "Content-Type": "application/json" });
+      if (flow.current?.actionId === command.actionId) headers.set("Readback-Review-Key", flow.current.key);
       const { response, result } = await requestProgress("/api/progress", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(command),
+        method: "POST", headers, body: JSON.stringify(command),
       });
       if (response.status === 401) { window.location.assign(expiredSignInPath); return; }
       if (response.ok) { finish(result, response.headers.get("Readback-Receipt") === "created"); return; }
