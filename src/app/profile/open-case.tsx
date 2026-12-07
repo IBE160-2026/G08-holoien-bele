@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { NORTH_QUAY_CASE, casePath } from "@/shared/progress";
 import { expiredSignInPath } from "@/shared/session";
 import { requestProgress, useCaseCommand } from "@/app/components/use-case-command";
+import { ConfirmCaseAction } from "./confirm-case-action";
 
 export function OpenCase({ owner, revision, attemptId }: {
   owner: string; revision: number; attemptId: string | null;
@@ -34,7 +35,13 @@ export function OpenCase({ owner, revision, attemptId }: {
       <button className="primary-action" type="button" disabled={!command.ready} onClick={() => void command.send({ type: "open" })}>Open case</button>}
     {attemptId && command.ready && <>
       <p>In progress</p>
-      <button className="primary-action" type="button" disabled={resumeState === "loading"} onClick={resume}>Resume</button>
+      <button className="primary-action" type="button" disabled={resumeState === "loading"} onClick={resume}>Resume</button>{" "}
+      <ConfirmCaseAction label="Restart" title="Restart this investigation?" confirmLabel="Confirm restart"
+        warning="Restarting replaces this investigation. Your testimony and collected evidence will be cleared. You’ll return to the briefing with the starting documents and full turn budget."
+        disabled={resumeState === "loading"} onConfirm={() => {
+          setResumeState("idle");
+          void command.send({ type: "restart" });
+        }} />
     </>}
     {resumeState === "idle" ? command.feedback : <div role="status">{resumeState === "loading"
       ? "Loading your saved case…" : "Your case could not be loaded. Select Resume to try again."}</div>}
