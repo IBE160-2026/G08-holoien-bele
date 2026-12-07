@@ -31,20 +31,20 @@ function withinDeadlines() {
 }
 
 // Rendering, prefetches and polling only read the session.
-export async function sessionAccount(token: string | undefined) {
+export async function sessionAccount(token: string | undefined, sql: ReturnType<typeof database> | TransactionSql = database()) {
   if (!validToken(token)) return null;
-  const [account] = await database()<Account[]>`
+  const [account] = await sql<Account[]>`
     SELECT a.id, a.display_name AS "displayName"
       FROM readback.sessions s JOIN readback.accounts a ON a.id = s.account_id
      WHERE s.token_digest = ${digest(token)} AND ${withinDeadlines()}`;
   return account ?? null;
 }
 
-export type SessionAction = (
+export type SessionAction<T = Record<string, unknown>> = (
   tx: TransactionSql, account: Account, tokenDigest: string
-) => Promise<Record<string, unknown>>;
+) => Promise<T>;
 
-export async function runSessionAction(token: string | undefined, action: SessionAction) {
+export async function runSessionAction<T>(token: string | undefined, action: SessionAction<T>) {
   if (!validToken(token)) return null;
   const tokenDigest = digest(token);
   return database().begin(async tx => {

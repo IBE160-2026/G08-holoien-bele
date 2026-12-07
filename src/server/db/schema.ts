@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, index, inet, pgSchema, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, foreignKey, index, inet, integer, jsonb, pgSchema, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 export const readback = pgSchema("readback");
 export const caseVersions = readback.table("case_versions", {
@@ -29,3 +29,27 @@ export const loginFailures = readback.table("login_failures", {
   countsForPair: boolean("counts_for_pair").notNull().default(true),
   failedAt: timestamp("failed_at", { withTimezone: true }).notNull().default(sql`clock_timestamp()`),
 }, (columns) => [index("login_failures_ip_time").on(columns.ip, columns.failedAt)]);
+
+export const saveSlots = readback.table("save_slots", {
+  accountId: uuid("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+  caseId: text("case_id").notNull(),
+  revision: integer().notNull(),
+  attemptId: uuid("attempt_id").notNull().unique(),
+  caseVersion: text("case_version").notNull(),
+  state: jsonb().notNull(),
+}, (t) => [
+  primaryKey({ columns: [t.accountId, t.caseId] }),
+  foreignKey({ columns: [t.caseId, t.caseVersion], foreignColumns: [caseVersions.caseId, caseVersions.version] }),
+]);
+
+export const actionReceipts = readback.table("action_receipts", {
+  accountId: uuid("account_id").notNull(),
+  caseId: text("case_id").notNull(),
+  actionId: uuid("action_id").notNull(),
+  expectedRevision: integer("expected_revision").notNull(),
+  action: jsonb().notNull(),
+  outcome: jsonb().notNull(),
+}, (t) => [
+  primaryKey({ columns: [t.accountId, t.caseId, t.actionId] }),
+  foreignKey({ columns: [t.accountId, t.caseId], foreignColumns: [saveSlots.accountId, saveSlots.caseId] }).onDelete("cascade"),
+]);

@@ -1,0 +1,100 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { query } from "../support/compose-db.mjs";
+import { failReceipt } from "../support/receipt-failure.mjs";
+
+const origin = "http://127.0.0.1:3000";
+const data = JSON.parse(readFileSync(new URL("../../.docs/planning-artifacts/prds/prd-G08-holoien-bele-2026-11-08/case-data.json", import.meta.url)));
+const caseId = data.case_id;
+const password = "Study the appointment note";
+const command = () => ({ caseId, actionId: randomUUID(), expectedRevision: 0, action: { type: "open" } });
+const viewPath = "/api/progress/" + caseId;
+
+function post(path, body, cookie = "", requestOrigin = origin) {
+  return fetch(origin + path, { method: "POST", headers: { Origin: requestOrigin, Cookie: cookie, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+}
+const read = (path, cookie) => fetch(origin + path, { headers: { Cookie: cookie } });
+async function account(t) {
+  const username = "case_" + randomUUID().slice(0, 12).replaceAll("-", "");
+  const result = await post("/api/account/register", { username, password });
+  assert.equal(result.status, 201);
+  t.after(() => query(`DELETE FROM readback.accounts WHERE username_key = '${username}'`));
+  return { username, cookie: result.headers.get("set-cookie").split(";")[0] };
+}
+
+async function expectError(response, status, code) {
+  assert.equal(response.status, status);
+  assert.equal((await response.json()).code, code);
+  assert.match(response.headers.get("cache-control"), /no-store/);
+}
+
+test("two sessions race to open one owned slot, reconcile the original receipt and keep newer state", async t => {
+  const owner = await account(t);
+  const other = await account(t);
+  const second = await post("/api/account/sign-in", { username: owner.username, password });
+  const secondCookie = second.headers.get("set-cookie").split(";")[0];
+  const unopened = { caseId, revision: 0, state: { phase: "unopened" } };
+  assert.deepEqual(await (await read(viewPath, owner.cookie)).json(), unopened);
+
+  const commands = [command(), command()];
+  const results = await Promise.all(commands.map((item, i) => post("/api/progress", item, i ? secondCookie : owner.cookie)));
+  assert.deepEqual(results.map(r => r.status).sort(), [200, 409]);
+  const winner = results.findIndex(r => r.ok);
+  await expectError(results[1 - winner], 409, "STALE_PROGRESS");
+  const sent = commands[winner];
+  const result = await results[winner].json();
+  const { attemptId } = result.outcome;
+  const expected = {
+    caseId, revision: 1,
+    state: { phase: "briefing", attemptId, caseVersion: "1.2", turns: 12, briefing: data.player_briefing,
+      selectedWitnessId: null, questions: [], witnesses: [], transcript: [],
+      evidence: data.initial_evidence.map(id => {
+        const { title, text } = data.evidence.find(e => e.id === id);
+        return { id, title, text, unread: false };
+      }) },
+  };
+  assert.deepEqual(result, { outcome: { actionId: sent.actionId, attemptId, revision: 1, turnsCharged: 0, discovered: [] }, current: expected });
+  assert.deepEqual(await (await read(viewPath, owner.cookie)).json(), expected);
+  assert.deepEqual(await (await read(viewPath, other.cookie)).json(), unopened);
+  const receiptPath = viewPath + "/receipts/" + sent.actionId;
+  await expectError(await read(receiptPath, ""), 401, "SESSION_EXPIRED");
+  await expectError(await read(receiptPath, other.cookie), 404, "RECEIPT_NOT_FOUND");
+  await expectError(await post("/api/progress", { ...sent, expectedRevision: 1 }, owner.cookie), 409, "ACTION_ID_REUSE");
+  await expectError(await post("/api/progress", { ...sent, action: { type: "restart" } }, owner.cookie), 409, "ACTION_ID_REUSE");
+  await expectError(await read(viewPath + "/receipts/" + commands[1 - winner].actionId, owner.cookie), 404, "RECEIPT_NOT_FOUND");
+  // Model a later committed revision without exposing a future game action.
+  query(`UPDATE readback.save_slots SET revision = 2 WHERE attempt_id = '${attemptId}'`);
+  const historical = { outcome: result.outcome, current: { ...expected, revision: 2 } };
+  assert.deepEqual(await (await post("/api/progress", sent, owner.cookie)).json(), historical);
+  assert.deepEqual(await (await read(receiptPath, owner.cookie)).json(), historical);
+  const ownResult = await (await post("/api/progress", sent, other.cookie)).json();
+  assert.notEqual(ownResult.outcome.attemptId, attemptId);
+  assert.equal(ownResult.current.revision, 1);
+});
+
+test("a receipt insertion failure rolls back the entire open and permits the original envelope to retry", async t => {
+  const { cookie } = await account(t);
+  const sent = command();
+  const restore = failReceipt(sent.actionId);
+  try {
+    await expectError(await post("/api/progress", sent, cookie), 503, "PROGRESS_UNAVAILABLE");
+    assert.deepEqual(await (await read(viewPath, cookie)).json(), { caseId, revision: 0, state: { phase: "unopened" } });
+    await expectError(await read(viewPath + "/receipts/" + sent.actionId, cookie), 404, "RECEIPT_NOT_FOUND");
+  } finally { restore(); }
+  assert.equal((await post("/api/progress", sent, cookie)).status, 200);
+});
+
+test("open rejects anonymous, cross-origin, invalid and inaccessible commands without creating a slot", async t => {
+  const { cookie } = await account(t);
+  const sent = command();
+  await expectError(await post("/api/progress", sent), 401, "SESSION_EXPIRED");
+  await expectError(await post("/api/progress", sent, cookie, "https://other.invalid"), 403, "INVALID_ORIGIN");
+  await expectError(await post("/api/progress", { ...sent, owner: "somebody else" }, cookie), 400, "INVALID_INPUT");
+  await expectError(await post("/api/progress", { ...sent, actionId: "invalid" }, cookie), 400, "INVALID_INPUT");
+  await expectError(await post("/api/progress", { ...sent, action: { type: "open", extra: true } }, cookie), 400, "INVALID_INPUT");
+  await expectError(await post("/api/progress", { ...sent, caseId: "unknown" }, cookie), 404, "RECORD_NOT_FOUND");
+  await expectError(await post("/api/progress", { ...sent, expectedRevision: 1 }, cookie), 409, "STALE_PROGRESS");
+  assert.equal((await (await read(viewPath, cookie)).json()).revision, 0);
+});

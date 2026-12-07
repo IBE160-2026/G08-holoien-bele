@@ -39,6 +39,7 @@ export type Verdict = "wrong-culprit" | "insufficient-proof" | "fully-proved";
 export interface ActiveView {
   phase: "briefing" | "register";
   attemptId: string;
+  caseVersion: string;
   briefing: string;
   turns: number;
   selectedWitnessId: WitnessId | null;
