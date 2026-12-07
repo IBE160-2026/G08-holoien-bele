@@ -24,7 +24,7 @@ test("20 warm confirmations reach a usable saved verdict within NFR-6", async ({
     await page.keyboard.press("Enter");
     const verdict = page.getByRole("dialog", { name: "Investigation failed" });
     await expect(verdict).toBeVisible();
-    await expect(verdict.getByRole("link", { name: "Return to Profile" })).toBeFocused();
+    await expect(verdict.getByRole("button", { name: "Review submission" })).toBeFocused();
     if (i) samples.push(Math.ceil(performance.now() - start));
     expect((await (await page.request.get(viewPath)).json()).state).toEqual({ phase: "complete" });
   }

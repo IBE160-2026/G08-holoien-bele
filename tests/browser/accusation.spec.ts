@@ -3,7 +3,59 @@ import { expect, type Page } from "@playwright/test";
 import { openBriefing, test, viewPath } from "../support/saved-briefing";
 import { query } from "../support/compose-db.mjs";
 import { exhaustWithDeflection } from "../support/exhausted-register.mjs";
-import type { ProgressAction } from "../../src/shared/progress";
+import { readFileSync } from "node:fs";
+import type { ActiveView, ProgressAction, SubmissionReview } from "../../src/shared/progress";
+
+const approved = JSON.parse(readFileSync(".docs/planning-artifacts/prds/prd-G08-holoien-bele-2026-11-08/case-data.json", "utf8"));
+
+async function inspectSubmission(page: Page, before: ActiveView, submitted: string[]) {
+  const reviewButton = page.getByRole("button", { name: "Review submission" });
+  await expect(reviewButton).toBeFocused();
+  const request = page.waitForResponse(response => response.url().endsWith("/review") && response.request().postDataJSON().operation === "open");
+  await reviewButton.press("Enter");
+  const response = await request;
+  expect(response.status()).toBe(200);
+  const { review }: { review: SubmissionReview } = await response.json();
+  expect(Object.keys(review).sort()).toEqual(["evidence", "submission", "transcript", "witnesses"]);
+  expect(review.transcript).toEqual(before.transcript);
+  expect(review.evidence).toEqual(before.evidence.map(({ id, title, text, unread }) => ({ id, title, text, unread })));
+  await expect(page.getByRole("heading", { name: "Submission review" })).toBeFocused();
+  const picks = page.locator(".accusation-picks");
+  await expect(picks).toContainText(before.witnesses.find(witness => witness.id === review.submission.witnessId)!.name);
+  expect(await picks.getByRole("listitem").allTextContents()).toEqual(submitted);
+  const exchanges = page.getByRole("region", { name: "Chronological transcript" }).getByRole("listitem");
+  await expect(exchanges).toHaveCount(before.transcript.length);
+  for (const [index, entry] of before.transcript.entries()) {
+    const row = exchanges.nth(index);
+    await expect(row.getByRole("heading")).toHaveText(before.witnesses.find(witness => witness.id === entry.witnessId)!.name);
+    await expect(row.locator("p").nth(0)).toHaveText(`Line ${entry.line} · ${entry.evidenceId ? "Document" : "Q."} ${entry.prompt}`);
+    await expect(row.locator("p").nth(1)).toHaveText(`Line ${entry.line + 1} · A. ${entry.answer}`);
+  }
+  const file = page.getByRole("region", { name: "Collected documents" });
+  const card = before.evidence.find(card => card.unread) ?? before.evidence[0];
+  const opener = file.getByRole("button", { name: "Open " + card.title });
+  const snapshot = () => query(`SELECT to_jsonb(s) FROM readback.save_slots s WHERE attempt_id = '${before.attemptId}'`);
+  const saved = snapshot();
+  await page.evaluate(() => { document.addEventListener("play", () => sessionStorage.setItem("review-cue", "played"), true); });
+  await opener.press("Enter");
+  const dialog = page.getByRole("dialog", { name: card.title });
+  await expect(dialog).toContainText(card.text);
+  await expect(dialog.getByRole("button", { name: "Close document" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(opener).toBeFocused();
+  if (card.unread) await expect(file.getByRole("listitem").filter({ hasText: card.title })).toContainText("New");
+  expect(await page.evaluate(() => sessionStorage.getItem("review-cue"))).toBeNull();
+  expect(snapshot()).toBe(saved);
+  expect(await page.content()).not.toContain(approved.solution_text);
+  const reveal = page.waitForResponse(response => response.url().endsWith("/review") && response.request().postDataJSON().operation === "reveal");
+  await page.getByRole("button", { name: "Reveal solution" }).press("Enter");
+  const payload = await (await reveal).json();
+  expect(payload.solution.explanation).toBe(approved.solution_text);
+  await expect(page.getByRole("heading", { name: "Case solution" })).toBeFocused();
+  await expect(page.getByText(approved.solution_text, { exact: true })).toBeVisible();
+  expect(snapshot()).toBe(saved);
+  return { path: new URL(response.url()).pathname, key: response.request().postDataJSON().key as string };
+}
 
 const read = async (page: Page) => (await page.request.get(viewPath)).json();
 async function enter(page: Page) {
@@ -68,7 +120,8 @@ test("pre-question cancellation, pending submission, explicit identical retry an
   await expect(result).toContainText("Elias Ward");
   expect(posted).toHaveLength(2);
   expect(posted[0]).toBe(posted[1]);
-  await page.keyboard.press("Escape");
+  await inspectSubmission(page, before.state, []);
+  await page.getByRole("link", { name: "Return to Profile" }).press("Enter");
   await expect(page.getByText("Complete", { exact: true })).toBeVisible();
   expect((await read(page)).revision).toEqual(before.revision + 1);
 });
@@ -102,12 +155,52 @@ for (const proved of [false, true]) {
       const result = page.getByRole("dialog", { name: proved ? "Investigation successful" : "Investigation failed" });
       await expect(result).toContainText(proved ? "proved the accusation" : "your submitted documents did not prove");
       for (const title of docs) await expect(result).toContainText(title);
-      if (proved) await result.getByRole("link", { name: "Return to Profile" }).click();
+      const flow = await inspectSubmission(page, before.state, docs);
+      if (proved) await page.getByRole("link", { name: "Return to Profile" }).click();
       else await page.reload();
       await expect(page.getByText("Complete", { exact: true })).toBeVisible();
       await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect.poll(async () => (await page.request.post(flow.path, { headers: { Origin: baseURL! },
+        data: { operation: "reveal", key: flow.key } })).status()).toBe(404);
     });
 }
+
+test("Escape from the result returns to Profile and revokes the immediate review", async ({ page, player, baseURL }) => {
+  expect(player.username).toBeTruthy();
+  await enter(page);
+  const before = await read(page);
+  await review(page, "June Park");
+  const sent = page.waitForRequest(request => request.method() === "POST" && new URL(request.url()).pathname === "/api/progress");
+  await page.getByRole("button", { name: "Confirm accusation" }).press("Enter");
+  const key = (await sent).headers()["readback-review-key"];
+  await expect(page.getByRole("button", { name: "Review submission" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("Complete", { exact: true })).toBeVisible();
+  expect((await page.request.post(viewPath + "/attempts/" + before.state.attemptId + "/review", {
+    headers: { Origin: baseURL! }, data: { operation: "open", key },
+  })).status()).toBe(404);
+});
+
+test("review detects replacement in another tab and returns to the current Profile", async ({ page, player, context }) => {
+  await enter(page);
+  const before = await read(page);
+  const scope = `attempt_id = '${before.state.attemptId}' AND account_id = (SELECT id FROM readback.accounts WHERE username_key = '${player.username}')`;
+  const register = query(`SELECT state FROM readback.save_slots WHERE ${scope}`).replaceAll("'", "''");
+  await review(page, "Nora Reed");
+  await page.getByRole("button", { name: "Confirm accusation" }).press("Enter");
+  await page.getByRole("button", { name: "Review submission" }).press("Enter");
+  await expect(page.getByRole("heading", { name: "Submission review" })).toBeFocused();
+  const second = await context.newPage();
+  await second.goto("/profile");
+  await expect(second.getByText("Complete", { exact: true })).toBeVisible();
+  // Simulate the replacement transaction until Story 4.3 supplies the Replay control.
+  query(`UPDATE readback.save_slots SET state = '${register}'::jsonb, attempt_id = '${randomUUID()}', completed_attempt_id = NULL,
+    revision = revision + 1 WHERE ${scope}`);
+  await page.bringToFront();
+  await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible({ timeout: 12_000 });
+  await expect(page.getByText("In progress", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reveal solution" })).toHaveCount(0);
+});
 
 test("another tab restarts while the accusation is under review", async ({ page, player, context }) => {
   expect(player.username).toBeTruthy();

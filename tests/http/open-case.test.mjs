@@ -14,8 +14,8 @@ const password = "Study the appointment note";
 const command = () => ({ caseId, actionId: randomUUID(), expectedRevision: 0, action: { type: "open" } });
 const viewPath = "/api/progress/" + caseId;
 
-function post(path, body, cookie = "", requestOrigin = origin) {
-  return fetch(origin + path, { method: "POST", headers: { Origin: requestOrigin, Cookie: cookie, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+function post(path, body, cookie = "", requestOrigin = origin, headers = {}) {
+  return fetch(origin + path, { method: "POST", headers: { Origin: requestOrigin, Cookie: cookie, "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
 }
 const read = (path, cookie) => fetch(origin + path, { headers: { Cookie: cookie } });
 async function account(t) {
@@ -559,6 +559,11 @@ test("accusation validates the owned register, rolls back on receipt failure and
   assert.deepEqual(await responses[1].json(), result);
   assert.deepEqual(await (await read(receipt, owner.cookie)).json(), result);
   await expectError(await read(receipt, other.cookie), 404, "RECEIPT_NOT_FOUND");
+  const lateKey = randomUUID();
+  const legacyRetry = await post("/api/progress", original, owner.cookie, origin, { "Readback-Review-Key": lateKey });
+  assert.deepEqual(await legacyRetry.json(), result);
+  await expectError(await post(viewPath + "/attempts/" + before.attempt_id + "/review",
+    { operation: "open", key: lateKey }, owner.cookie), 404, "RECORD_NOT_FOUND");
   const closed = row();
   assert.equal(closed.completed_attempt_id, before.attempt_id);
   assert.deepEqual(closed.state, { ...before.state, phase: "complete", verdict: "wrong-culprit", submission: { witnessId: "june", evidenceIds: [] } });
@@ -599,6 +604,60 @@ test("accusation and restart across signed-in sessions at the same revision have
   }
 });
 
+
+test("review is confined to the current completion, original page key, owner and live session", async t => {
+  const owner = await account(t);
+  const other = await account(t);
+  const second = await post("/api/account/sign-in", { username: owner.username, password });
+  const secondSession = second.headers.get("set-cookie").split(";")[0];
+  await post("/api/progress", command(), owner.cookie);
+  const register = await (await post("/api/progress", { ...command(), expectedRevision: 1,
+    action: { type: "enter-register" } }, owner.cookie)).json();
+  const attempt = register.outcome.attemptId;
+  const path = viewPath + "/attempts/" + attempt + "/review";
+  const key = randomUUID();
+  const sent = { ...command(), expectedRevision: 2, action: { type: "accuse", witnessId: "elias", evidenceIds: [] } };
+  const confirm = (pageKey, cookie = owner.cookie) => post("/api/progress", sent, cookie, origin, { "Readback-Review-Key": pageKey });
+  const access = (operation, pageKey = key, cookie = owner.cookie) => post(path, { operation, key: pageKey }, cookie);
+  await expectError(await access("open"), 404, "RECORD_NOT_FOUND");
+  const result = await (await confirm(key)).json();
+  const snapshot = () => query(`SELECT to_jsonb(s) FROM readback.save_slots s WHERE attempt_id = '${attempt}';
+    SELECT to_jsonb(r) FROM readback.action_receipts r WHERE action_id = '${sent.actionId}'`);
+  const before = snapshot();
+  const receipt = viewPath + "/receipts/" + sent.actionId;
+  assert.deepEqual(await (await read(receipt, owner.cookie)).json(), result);
+  const anotherKey = randomUUID();
+  assert.deepEqual(await (await confirm(anotherKey, secondSession)).json(), result);
+  await expectError(await access("open", anotherKey, secondSession), 404, "RECORD_NOT_FOUND");
+  for (const credential of [sent.actionId, attempt, anotherKey]) {
+    await expectError(await access("open", credential), 404, "RECORD_NOT_FOUND");
+  }
+  await expectError(await access("open", key, other.cookie), 404, "RECORD_NOT_FOUND");
+  await expectError(await access("open", key, secondSession), 404, "RECORD_NOT_FOUND");
+  await expectError(await access("open", key, ""), 401, "SESSION_EXPIRED");
+  await expectError(await post(path, { operation: "open", key }, owner.cookie, "https://other.invalid"), 403, "INVALID_ORIGIN");
+  await expectError(await access(["open"]), 400, "INVALID_INPUT");
+  await expectError(await access("reveal"), 404, "RECORD_NOT_FOUND");
+  const { review } = await (await access("open")).json();
+  assert.deepEqual(review.submission, { witnessId: "elias", evidenceIds: [] });
+  assert.deepEqual(review.transcript, []);
+  assert.deepEqual(await (await access("reveal")).json(), { solution: {
+    culprit: data.characters.find(person => person.id === data.culprit_id).name,
+    proof: data.required_proof.map(id => data.evidence.find(card => card.id === id).title), explanation: data.solution_text,
+  } });
+  assert.equal(snapshot(), before);
+  const clock = sessionFixture(owner.cookie.split("=")[1]);
+  clock.age(50, 31);
+  await expectError(await access("reveal"), 401, "SESSION_EXPIRED");
+  clock.age(50, 1);
+  // Model a new attempt before Replay lands. The old receipt still reconciles to the current slot.
+  query(`UPDATE readback.save_slots SET attempt_id = '${randomUUID()}', completed_attempt_id = NULL,
+    state = '${JSON.stringify({ phase: "briefing", turns: 12, collected: data.initial_evidence, transcript: [] })}'::jsonb,
+    revision = revision + 1 WHERE attempt_id = '${attempt}'`);
+  assert.deepEqual((await (await read(receipt, owner.cookie)).json()).outcome, result.outcome);
+  await expectError(await access("open"), 404, "RECORD_NOT_FOUND");
+  await expectError(await access("reveal"), 404, "RECORD_NOT_FOUND");
+});
 
 test("with identical collected proof, the submitted documents alone distinguish success from insufficient proof", async t => {
   for (const [evidenceIds, verdict] of [[["E5", "E3", "E4"], "fully-proved"], [["E4", "E1", "E3"], "insufficient-proof"]]) {

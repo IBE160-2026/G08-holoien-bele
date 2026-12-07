@@ -23,7 +23,7 @@ export async function accessReview(tx: TransactionSql, owner: string, session: s
   const unavailable = () => new ProgressFailure("RECORD_NOT_FOUND", "Submission review unavailable.");
   if (!validActionId(attemptId) || !validActionId(input?.key)) throw unavailable();
   const { operation, key } = input;
-  if (Object.keys(input).length !== 2 || !["open", "reveal", "leave"].includes(String(operation))) {
+  if (Object.keys(input).length !== 2 || typeof operation !== "string" || !["open", "reveal", "leave"].includes(operation)) {
     throw new ProgressFailure("INVALID_INPUT", "Invalid review request.");
   }
   if (operation === "leave") {
