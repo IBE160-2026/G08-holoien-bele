@@ -2,7 +2,7 @@
 title: "Product Brief: Readback"
 status: final
 created: 2026-09-16
-updated: 2026-12-03
+updated: 2026-12-07
 ---
 
 # Readback
@@ -35,6 +35,10 @@ The initial content target is six collectible evidence items: three key items re
 **Outside required scope:** AI dialogue, free-text questioning, case variations, entirely AI-generated plots, alternative valid evidence sets, email verification, social login and email-based password recovery. Optional additions are unlikely to be implemented and receive no planned development time. If variations are later pursued, start with two or three authored patterns; generated plots remain a further extension.
 
 AI-assisted development and testing remain part of the project; runtime AI is optional. Ship The North Quay File as the sole authored case. Identify each case by a stable ID and version. Load its cast, evidence, exchanges, budget, hints and proof rules from its definition so another authored case can use the same screens and engine.
+
+With only *The North Quay File*, players can open or resume the case directly from Profile. A separate case selection screen would add a click without offering a choice. If the game later includes a second case, that screen could let players resume one investigation or start another.
+
+AI-assisted case creation is another possible extension. Authors could use an existing case pattern to draft motives, testimony and clues with AI. Before publishing a case, they would check that the testimony fits the evidence and playtest a route to the solution within the turn budget. The approved clues and solution would then stay fixed during play.
 
 ## Accounts and delivery
 

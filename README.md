@@ -20,21 +20,6 @@ og trinnvis kjøreveiledning kommer med grunnoppsettet (F01).
 Produksjonsversjonen publiseres fra `main` på Vercel med Supabase som driftet
 database. Se [kravene til lokal kjøring og publisering](.docs/planning-artifacts/prds/prd-G08-holoien-bele-2026-11-08/prd.md#cross-cutting-requirements).
 
-## Mulig videreutvikling etter innlevering
-
-Vi har avgrenset Readback til én etterforskning, *The North Quay File*. Planen
-er at spilleren kan åpne eller fortsette saken direkte fra profilen. Med bare
-én sak ville en egen valgskjerm kreve et ekstra knappetrykk uten å gi spilleren
-et valg. Hvis vi senere lager flere saker, kan en slik skjerm la spilleren
-velge mellom å fortsette en påbegynt etterforskning og å åpne en annen sak.
-
-En annen mulighet er å bruke KI når vi skriver nye saker. Vi kunne starte med
-egne saksmaler og la KI foreslå motiver, vitneforklaringer og spor. Før en sak
-ble spillbar, måtte vi kontrollere at forklaringene og sporene henger sammen,
-og prøvespille saken for å se om spilleren kan finne bevisene innenfor
-handlingsbudsjettet. Da kunne hver godkjent sak spilles med faste ledetråder
-og en fast løsning, uten KI under selve etterforskningen.
-
 ## Samarbeid
 
 - [Arbeidsflyt for branches, commits, push og PR-er](CONTRIBUTING.md)
