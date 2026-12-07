@@ -33,7 +33,7 @@ test("a returning player can recover from a failed sign-in and open their profil
   await page.keyboard.press("Tab");
   await expect(submit).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("alert")).toHaveText("Invalid username or password.");
+  await expect(page.locator("form").getByRole("alert")).toHaveText("Invalid username or password.");
   await expect(username).toHaveAccessibleDescription("Invalid username or password.");
   await expect(password).toHaveAccessibleDescription("Invalid username or password.");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -51,7 +51,7 @@ test("blocked credentials display the retry message beside the reachable control
   await page.getByLabel("Username", { exact: true }).fill(account);
   await page.getByLabel("Password", { exact: true }).fill(phrase);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("alert")).toHaveText("Too many sign-in attempts. Please try again later.");
+  await expect(page.locator("form").getByRole("alert")).toHaveText("Too many sign-in attempts. Please try again later.");
   await expect(page.getByLabel("Username", { exact: true })).toHaveAccessibleDescription(/try again later/);
   await expect(page.getByRole("button", { name: "Sign in" })).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
