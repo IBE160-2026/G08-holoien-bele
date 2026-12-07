@@ -1,6 +1,9 @@
 import type definition from "../../../.docs/planning-artifacts/prds/prd-G08-holoien-bele-2026-11-08/case-data.json";
 import type { ActiveView, Testimony } from "@/shared/progress";
 
+type CaseData = typeof definition;
+type Confrontation = CaseData["confrontations"][number];
+type Response = CaseData["questions" | "confrontations"][number]["responses"][number];
 type Question = (typeof definition)["questions"][number];
 type BaseSave = { turns: number; collected: string[]; transcript: ({ [K in keyof Testimony]: Testimony[K] } & { responseId: string })[] };
 export type RegisterSave = BaseSave & { phase: "register"; selectedWitnessId: string | null; unread: string[]; flags: string[] };
@@ -23,11 +26,43 @@ export function askQuestion(questions: Question[], save: RegisterSave, witnessId
   if (save.turns <= 0 || !qualifies(save, question.requires_all)) return null;
   const answer = question.responses.find(response => qualifies(save, response.requires_all));
   if (!answer) return null;
+  return recordExchange(save, answer, { witnessId: question.character_id, questionId: question.id, prompt: question.prompt });
+}
+
+function recordExchange(save: RegisterSave, answer: Response, prompt: Omit<Testimony, "line" | "answer">): RegisterSave {
   const discovered = [...new Set(answer.grant_evidence)].filter(id => !save.collected.includes(id));
-  const line = 1 + 2 * save.transcript.filter(entry => entry.witnessId === witnessId).length;
+  const line = 1 + 2 * save.transcript.filter(entry => entry.witnessId === prompt.witnessId).length;
   return {
     ...save, turns: save.turns - 1, collected: [...save.collected, ...discovered], unread: [...save.unread, ...discovered],
     flags: [...new Set([...save.flags, ...answer.set_flags])],
-    transcript: [...save.transcript, { witnessId: question.character_id, questionId: question.id, responseId: answer.id, line, prompt: question.prompt, answer: answer.text }],
+    transcript: [...save.transcript, { ...prompt, responseId: answer.id, line, answer: answer.text }],
   };
+}
+
+// Authored priority selects a response before considering its delivery history.
+// This keeps the most advanced eligible branch as the free replay target.
+function presentation(pairs: Confrontation[], save: RegisterSave, evidenceId: string) {
+  if (!save.collected.includes(evidenceId)) return null;
+  const pair = pairs.find(entry => entry.character_id === save.selectedWitnessId && entry.evidence_id === evidenceId);
+  const response = pair?.responses.find(branch => qualifies(save, branch.requires_all));
+  if (!response) return null;
+  const previous = save.transcript.find(entry => entry.responseId === response.id);
+  return { response, previous };
+}
+
+export function presentationTerms(pairs: Confrontation[], save: RegisterSave, evidenceId: string) {
+  const offer = presentation(pairs, save, evidenceId);
+  if (!offer) return undefined;
+  return offer.previous ? { cost: 0 as const, previousLine: offer.previous.line } : { cost: 1 as const };
+}
+
+export function confront(data: CaseData, save: RegisterSave, witnessId: unknown, evidenceId: unknown): RegisterSave | null {
+  if (typeof witnessId !== "string" || witnessId !== save.selectedWitnessId || typeof evidenceId !== "string") return null;
+  const offer = presentation(data.confrontations, save, evidenceId);
+  if (!offer) return null;
+  if (offer.previous) return save;
+  if (save.turns <= 0) return null;
+  const document = data.evidence.find(item => item.id === evidenceId);
+  if (!document) return null;
+  return recordExchange(save, offer.response, { witnessId, evidenceId, prompt: `Presented: ${document.title}` });
 }

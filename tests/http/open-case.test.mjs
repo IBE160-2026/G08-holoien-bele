@@ -180,12 +180,13 @@ test("enter and switch witnesses on the pinned owned attempt; duplicates return 
   } finally { undoFailure(); }
   const openings = witness => data.questions.filter(q => q.character_id === witness && !q.requires_all.length)
     .map(q => ({ id: q.id, prompt: q.prompt, cost: 1 }));
+  const priced = state.evidence.map(item => ({ ...item, presentation: { cost: 1 } }));
   const selected = await (await send(choose)).json();
-  assert.deepEqual(selected.current, { caseId, revision: 3, state: { ...state, selectedWitnessId: "elias", questions: openings("elias") } });
+  assert.deepEqual(selected.current, { caseId, revision: 3, state: { ...state, evidence: priced, selectedWitnessId: "elias", questions: openings("elias") } });
   assert.deepEqual(selected.outcome, { actionId: choose.actionId, attemptId: id, revision: 3, turnsCharged: 0, discovered: [] });
   await expectError(await send(act(2, select("june"))), 409, "STALE_PROGRESS");
   const switched = await (await send(act(3, select("june")))).json();
-  assert.deepEqual(switched.current, { caseId, revision: 4, state: { ...state, selectedWitnessId: "june", questions: openings("june") } });
+  assert.deepEqual(switched.current, { caseId, revision: 4, state: { ...state, evidence: priced, selectedWitnessId: "june", questions: openings("june") } });
   assert.deepEqual(snapshot(), { ...start, selectedWitnessId: "june" });
   assert.deepEqual((await (await send(act(4, select("june")))).json()).current, switched.current);
   assert.deepEqual(await (await send(choose)).json(), { outcome: selected.outcome, current: switched.current });
@@ -270,4 +271,73 @@ test("question races, rollback and receipt recovery preserve one owned exchange 
   await expectError(await send(rejected), 400, "INVALID_INPUT");
   await expectError(await read(viewPath + "/receipts/" + rejected.actionId, owner.cookie), 404, "RECEIPT_NOT_FOUND");
   assert.deepEqual((await (await send(make(6, ask("J-Q2")))).json()).current, exhausted);
+});
+
+test("an admission and its discovery commit once across concurrent sessions, rollback and retry", async t => {
+  const owner = await account(t);
+  const second = await post("/api/account/sign-in", { username: owner.username, password });
+  const secondCookie = second.headers.get("set-cookie").split(";")[0];
+  let revision = 0;
+  const envelope = action => ({ caseId, actionId: randomUUID(), expectedRevision: revision, action });
+  const send = (cmd, cookie = owner.cookie) => post("/api/progress", cmd, cookie);
+  const get = () => read(viewPath, owner.cookie).then(r => r.json());
+  const select = witnessId => ({ type: "select-witness", witnessId });
+  const ask = (witnessId, questionId) => ({ type: "ask", witnessId, questionId });
+  const confront = evidenceId => ({ type: "confront", witnessId: "nora", evidenceId });
+  for (const action of [{ type: "open" }, { type: "enter-register" }, select("elias"), ask("elias", "E-Q2"),
+    select("june"), ask("june", "J-Q2"), select("nora"), confront("E3")]) {
+    const response = await send(envelope(action));
+    assert.equal(response.status, 200);
+    revision = (await response.json()).current.revision;
+  }
+  const before = await get();
+  for (const bad of [confront("E5"), { ...confront("E3"), witnessId: "elias" }, { ...confront("E4"), responseId: "forged" }]) {
+    await expectError(await send(envelope(bad)), 400, "INVALID_INPUT");
+  }
+  const sent = envelope(confront("E4"));
+  const receipt = viewPath + "/receipts/" + sent.actionId;
+  const undoFailure = failReceipt(sent.actionId);
+  try {
+    await expectError(await send(sent), 503, "PROGRESS_UNAVAILABLE");
+    assert.deepEqual(await get(), before);
+    await expectError(await read(receipt, owner.cookie), 404, "RECEIPT_NOT_FOUND");
+  } finally { undoFailure(); }
+  const results = await Promise.all([send(sent), send(sent, secondCookie)]);
+  assert.deepEqual(results.map(r => r.headers.get("Readback-Receipt")).sort(), ["created", "replayed"]);
+  const result = await results[0].json();
+  assert.deepEqual(await results[1].json(), result);
+  assert.deepEqual(await (await read(receipt, owner.cookie)).json(), result);
+  assert.equal(result.outcome.turnsCharged, 1);
+  assert.deepEqual(result.outcome.discovered, ["E5"]);
+  const saved = result.current;
+  assert.equal(saved.revision, before.revision + 1);
+  assert.equal(saved.state.turns, 8);
+  assert.equal(saved.state.transcript.length, 4);
+  assert.equal(saved.state.phase, "register");
+  assert.deepEqual(saved.state.evidence.filter(e => e.unread).map(e => e.id), ["E4", "E3", "E5"]);
+  const privateState = JSON.parse(query(`SELECT state FROM readback.save_slots WHERE attempt_id = '${before.state.attemptId}'`));
+  assert.ok(privateState.flags.includes("nora_confessed"));
+  assert.equal(privateState.transcript.at(-1).responseId, "C-nora-E4-admission");
+  assert.equal(JSON.stringify(saved).includes(privateState.transcript.at(-1).responseId), false);
+  await expectError(await send(envelope(confront("E1"))), 409, "STALE_PROGRESS");
+  revision = saved.revision;
+  const repeat = await (await send(envelope(confront("E4")))).json();
+  assert.equal(repeat.outcome.turnsCharged, 0);
+  assert.deepEqual(repeat.outcome.discovered, []);
+  assert.deepEqual(repeat.current, saved);
+  const race = [envelope(confront("E1")), envelope(confront("E2"))];
+  const contested = await Promise.all([send(race[0]), send(race[1], secondCookie)]);
+  assert.deepEqual(contested.map(r => r.status).sort(), [200, 409]);
+  const loser = contested.findIndex(r => !r.ok);
+  await expectError(contested[loser], 409, "STALE_PROGRESS");
+  await expectError(await read(viewPath + "/receipts/" + race[loser].actionId, owner.cookie), 404, "RECEIPT_NOT_FOUND");
+  const latest = await get();
+  assert.equal(latest.state.turns, 7);
+  assert.equal(latest.state.transcript.length, 5);
+  assert.deepEqual(await (await send(sent)).json(), { outcome: result.outcome, current: latest });
+  revision = latest.revision;
+  query(`UPDATE readback.save_slots SET state=jsonb_set(state, '{turns}', '0') WHERE attempt_id='${before.state.attemptId}'`);
+  const exhausted = await get();
+  await expectError(await send(envelope(confront("E5"))), 400, "INVALID_INPUT");
+  assert.deepEqual((await (await send(envelope(confront("E4")))).json()).current, exhausted);
 });

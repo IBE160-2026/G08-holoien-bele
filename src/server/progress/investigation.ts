@@ -2,7 +2,7 @@ import "server-only";
 import type { ActiveView } from "@/shared/progress";
 import { northQuayCase } from "@/server/cases/north-quay";
 
-import { askQuestion, availableQuestions, type InvestigationSave } from "./questions";
+import { askQuestion, availableQuestions, confront, presentationTerms, type InvestigationSave } from "./questions";
 export type { InvestigationSave } from "./questions";
 
 export function openBriefing(): InvestigationSave {
@@ -28,6 +28,9 @@ export function transition(version: string, save: InvestigationSave, action: { t
   if (save.phase === "register" && action.type === "ask" && Object.keys(action).length === 3) {
     return askQuestion(data.questions, save, action.witnessId, action.questionId);
   }
+  if (save.phase === "register" && action.type === "confront" && Object.keys(action).length === 3) {
+    return confront(data, save, action.witnessId, action.evidenceId);
+  }
   if (save.phase === "register" && action.type === "read-evidence" && Object.keys(action).length === 2
     && typeof action.evidenceId === "string" && save.collected.includes(action.evidenceId)) {
     return save.unread.includes(action.evidenceId) ? { ...save, unread: save.unread.filter(id => id !== action.evidenceId) } : save;
@@ -42,11 +45,12 @@ export function playerState(attemptId: string, version: string, save: Investigat
     selectedWitnessId: save.phase === "register" ? save.selectedWitnessId : null,
     witnesses: save.phase === "register" ? data.characters.map(({ id, name, role }) => ({ id, name, role })) : [],
     questions: save.phase === "register" ? availableQuestions(data.questions, save) : [],
-    transcript: save.transcript.map(({ witnessId, questionId, line, prompt, answer }) => ({ witnessId, questionId, line, prompt, answer })),
+    transcript: save.transcript.map(({ witnessId, questionId, evidenceId, line, prompt, answer }) => ({ witnessId, questionId, evidenceId, line, prompt, answer })),
     evidence: save.collected.map(id => {
       const item = data.evidence.find(item => item.id === id);
       if (!item) throw new Error("Unknown saved document");
-      return { id, title: item.title, text: item.text, unread: save.phase === "register" && save.unread.includes(id) };
+      const presentation = save.phase === "register" ? presentationTerms(data.confrontations, save, id) : undefined;
+      return { id, presentation, title: item.title, text: item.text, unread: save.phase === "register" && save.unread.includes(id) };
     }),
   };
 }
