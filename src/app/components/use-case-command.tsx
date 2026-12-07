@@ -16,10 +16,12 @@ export async function requestProgress(path: string, options: RequestInit = {}) {
   } finally { window.clearTimeout(timeout); }
 }
 
-export function useCaseCommand(owner: string, revision: number, onCurrent?: (current: PlayerView, action: ProgressAction, created?: ActionOutcome) => void) {
+export function useCaseCommand(owner: string, revision: number, onCurrent?: (current: PlayerView, action: ProgressAction, created?: ActionOutcome) => void,
+  completion?: { attemptId: string; show: (action: Extract<ProgressAction, { type: "accuse" }>, verdict: NonNullable<ActionOutcome["verdict"]>) => void }) {
   const key = `readback.pending.${owner}.${NORTH_QUAY_CASE}`;
   const pending = useRef<ProgressCommand | null>(null);
   const busy = useRef(false);
+  const flowAction = useRef<string | null>(null);
   const [status, setStatus] = useState<Status>("loading");
   const [message, setMessage] = useState("");
   const [retryLabel, setRetryLabel] = useState("Retry original action");
@@ -28,6 +30,7 @@ export function useCaseCommand(owner: string, revision: number, onCurrent?: (cur
     pending.current = command;
     setRetryLabel(command.action.type === "open" ? "Retry open case"
       : command.action.type === "restart" ? "Retry restart"
+      : command.action.type === "accuse" ? "Retry accusation"
       : command.action.type === "select-witness" ? "Retry witness selection" : "Retry original action");
   }
 
@@ -38,6 +41,19 @@ export function useCaseCommand(owner: string, revision: number, onCurrent?: (cur
     }
     sessionStorage.removeItem(key);
     pending.current = null;
+    if (command.action.type === "accuse") {
+      if (completion && command.actionId === flowAction.current && result.current.state.phase === "complete"
+        && result.current.revision === result.outcome.revision && result.outcome.attemptId === completion.attemptId
+        && result.outcome.verdict) {
+        flowAction.current = null;
+        completion.show(command.action, result.outcome.verdict);
+        setStatus("idle");
+      } else {
+        setStatus("navigating");
+        window.location.replace("/profile");
+      }
+      return;
+    }
     const destination = casePath(result.current.state.phase);
     if (onCurrent && destination === window.location.pathname) {
       onCurrent(result.current, command.action, created ? result.outcome : undefined);
@@ -87,6 +103,7 @@ export function useCaseCommand(owner: string, revision: number, onCurrent?: (cur
       : pending.current;
     if (!command) return;
     busy.current = true;
+    if (action?.type === "accuse") flowAction.current = command.actionId;
     try {
       sessionStorage.setItem(key, JSON.stringify(command));
     } catch {

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { evidenceSoundEnabled, useEvidenceSound } from "@/app/components/evidence-sound";
 import { DocumentFile, type DocumentReader } from "@/app/components/document-file";
 import { useCaseCommand } from "@/app/components/use-case-command";
+import { AccusationForm, VerdictDialog, type Result } from "./accusation";
 import { Hint } from "./hint";
 import type { ActiveView, Testimony } from "@/shared/progress";
 
@@ -40,6 +41,8 @@ export function InterviewRegister({ owner, initialState, initialRevision }: {
     if (pendingFocus.current) document.getElementById(pendingFocus.current)?.focus();
     pendingFocus.current = null;
   }, [revision]);
+  const [accusing, setAccusing] = useState(false);
+  const [result, setResult] = useState<Result | null>(null);
   const command = useCaseCommand(owner, revision, (current, action, created) => {
     if (current.state.phase !== "register") return;
     const exchange = action.type === "ask" || action.type === "confront";
@@ -51,7 +54,8 @@ export function InterviewRegister({ owner, initialState, initialRevision }: {
       setFiling({ ids: created.discovered, answerId: answerId(latest) });
       playCue();
     } else setFiling(null);
-  });
+  }, { attemptId: state.attemptId, show: (submission, verdict) => setResult({ submission, verdict }) });
+  if (result) return <VerdictDialog state={state} result={result} />;
   const selected = state.witnesses.find(person => person.id === state.selectedWitnessId);
   const entries = state.transcript.filter(entry => entry.witnessId === state.selectedWitnessId);
   const filed = state.evidence.filter(card => filing?.ids.includes(card.id));
@@ -62,6 +66,8 @@ export function InterviewRegister({ owner, initialState, initialRevision }: {
     <span className="sr-only" aria-live="polite" aria-atomic="true">{filed.length ? "New evidence filed: " + filed.map(e => e.title).join(", ") : ""}</span>
     <div className="game-bar" role="region" aria-label="Turn budget">
       <strong>{state.turns} turns remaining</strong>
+      <AccusationForm state={state} ready={command.ready} onConfirm={submission => void command.send(submission)}
+        feedback={command.feedback} onOpenChange={setAccusing} />
       <Hint key={revision} attemptId={state.attemptId} revision={revision} ready={command.ready} />
     </div>
     <div className="register-layout">
@@ -77,7 +83,7 @@ export function InterviewRegister({ owner, initialState, initialRevision }: {
             {person.name}
           </button>)}
         </div>
-        {command.feedback}
+        {!accusing && command.feedback}
         <section className="testimony" aria-label="Transcript">
           <h2>{selected?.name ?? "Transcript"}</h2>
           {selected && <p className="witness-role">{selected.role}</p>}

@@ -6,8 +6,8 @@ import { expiredSignInPath } from "@/shared/session";
 import { requestProgress, useCaseCommand } from "@/app/components/use-case-command";
 import { ConfirmCaseAction } from "./confirm-case-action";
 
-export function OpenCase({ owner, revision, attemptId }: {
-  owner: string; revision: number; attemptId: string | null;
+export function OpenCase({ owner, revision, attemptId, complete }: {
+  owner: string; revision: number; attemptId: string | null; complete: boolean;
 }) {
   const command = useCaseCommand(owner, revision);
   const resuming = useRef(false);
@@ -31,6 +31,7 @@ export function OpenCase({ owner, revision, attemptId }: {
 
   return <section className="case-entry" aria-labelledby="case-title">
     <h2 id="case-title">The North Quay File</h2>
+    {complete && <p>Complete</p>}
     {revision === 0 && command.status !== "unavailable" && command.status !== "missing" &&
       <button className="primary-action" type="button" disabled={!command.ready} onClick={() => void command.send({ type: "open" })}>Open case</button>}
     {attemptId && command.ready && <>
