@@ -53,6 +53,19 @@ export interface ActiveView {
   transcript: Testimony[];
 }
 
+export interface SubmissionReview {
+  submission: { witnessId: WitnessId; evidenceIds: EvidenceId[] };
+  witnesses: { id: WitnessId; name: string }[];
+  evidence: EvidenceCard[];
+  transcript: Testimony[];
+}
+
+export interface CaseSolution {
+  culprit: string;
+  proof: string[];
+  explanation: string;
+}
+
 export interface PlayerView {
   caseId: CaseId;
   revision: SlotRevision;

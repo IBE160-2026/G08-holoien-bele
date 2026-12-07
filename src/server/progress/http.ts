@@ -6,7 +6,8 @@ import { runSessionAction, sessionAccount, sessionCookie } from "@/server/accoun
 import { database } from "@/server/db/client";
 import { errorStatuses } from "@/shared/progress";
 import { expiredSessionMessage } from "@/shared/session";
-import { applyCommand, parseCommand, ProgressFailure } from "./service";
+import { bindReview } from "./review";
+import { applyCommand, parseCommand, ProgressFailure, validActionId } from "./service";
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 const expired = () => json({ code: "SESSION_EXPIRED", message: expiredSessionMessage }, 401);
@@ -21,7 +22,17 @@ export async function mutateProgress(request: NextRequest) {
   if (!isSameOrigin(request)) return json({ code: "INVALID_ORIGIN" }, 403);
   try {
     const command = parseCommand(await request.json().catch(() => null));
-    const result = await runSessionAction(request.cookies.get(sessionCookie)?.value, (tx, owner) => applyCommand(tx, owner.id, command));
+    const key = request.headers.get("Readback-Review-Key");
+    if (key !== null && (command.action.type !== "accuse" || !validActionId(key) || key === command.actionId)) {
+      throw new ProgressFailure("INVALID_INPUT", "Invalid submission review key.");
+    }
+    const result = await runSessionAction(request.cookies.get(sessionCookie)?.value, async (tx, owner, session) => {
+      const saved = await applyCommand(tx, owner.id, command);
+      if (key && saved.result.outcome.verdict && !saved.replayed) {
+        await bindReview(tx, session, command.caseId, saved.result.outcome, key);
+      }
+      return saved;
+    });
     if (!result) return expired();
     const response = json(result.result);
     response.headers.set("Readback-Receipt", result.replayed ? "replayed" : "created");
