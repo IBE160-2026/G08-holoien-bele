@@ -33,7 +33,7 @@ Use `ready`, `needs-input`, `blocked`, `in-progress`, `review` and `done` for de
 | C04 | Update the submission deadline in the active planning docs, clarify PRD requirements and document human playtest follow-up | done on landing — [PR #9](https://github.com/IBE160-2026/G08-holoien-bele/pull/9); deadline, requirement IDs and links checked |
 | C06 | Audit branches, preserve unpublished session logs and retire stale branches | Three merged local branches and the C05 remote branch retired. [PR #12](https://github.com/IBE160-2026/G08-holoien-bele/pull/12) preserved Jakob’s three dated logs with their original authorship before the source branches were retired. [PR #11](https://github.com/IBE160-2026/G08-holoien-bele/pull/11) records the cleanup. |
 | C07 | Move actionable follow-up to GitHub Issues and document shared responsibility and AI collaboration | Ten open items migrated. [PR #23](https://github.com/IBE160-2026/G08-holoien-bele/pull/23) records the policy changes, checklist removal and merge verification. |
-| [C08](https://github.com/IBE160-2026/G08-holoien-bele/issues/26) | Use Docker Compose with local PostgreSQL for PR verification and reserve Vercel/Supabase for production publishing | review — updates PR guidance, delivery requirements and the H01/I01 boundaries |
+| [C08](https://github.com/IBE160-2026/G08-holoien-bele/issues/26) | Use Docker Compose with local PostgreSQL for PR verification and reserve Vercel/Supabase for production publishing | done on landing — [PR #27](https://github.com/IBE160-2026/G08-holoien-bele/pull/27) updates PR guidance, delivery requirements and the H01/I01 boundaries |
 
 ## Ready-task record
 
