@@ -53,14 +53,14 @@ A PR is ready when its driver has:
 - completed the task's acceptance criteria and linked the task/FR IDs;
 - run relevant available checks and recorded commands/results and any limitations;
 - added/updated meaningful tests for new application behaviour;
-- verified the affected flow in Docker Compose for changes to application behaviour, startup, configuration or migrations, with commands and results recorded in the PR;
-- checked the Vercel preview for UI/deployment changes, or recorded a reason it is not applicable;
+- verified startup and the affected flow in Docker Compose for changes to application behaviour, startup, configuration or migrations, with commands and results recorded in the PR;
 - synchronized with `main`, resolved conflicts and updated docs/session logs.
 
-Docker Compose is the primary path for local development and teacher evaluation
-(NFR-2). Prioritize keeping it runnable. Vercel previews verify hosted behaviour
-(NFR-3). Record each environment's results independently, including any checks
-you could not run.
+For pre-deployment application flow checks, including the PR CI smoke test and
+teacher evaluation, use Docker Compose with local PostgreSQL (NFR-2) and no
+hosted credentials.
+Reserve Vercel and Supabase for production publishing from `main` (NFR-3).
+Record production smoke checks with the release after deployment.
 
 For submission readiness, verify `docker compose up --build` from a clean
 checkout, a full core playthrough without hosted credentials and a restart with

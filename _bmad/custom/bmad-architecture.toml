@@ -1,4 +1,4 @@
 [workflow]
 persistent_facts = [
-  "Design Docker Compose as Skarmory's primary local development and teacher evaluation path (NFR-2). Cover clean-checkout startup, schema and case initialization, local PostgreSQL with retained storage, and full core play without hosted accounts or keys. Vercel and Supabase are the hosted path (NFR-3) and use the same application code and schema.",
+  "Design Docker Compose for Skarmory's local development, PR verification and teacher evaluation (NFR-2). Cover clean-checkout startup, schema and case initialization, local PostgreSQL with retained storage, and full core play without hosted accounts or keys. Reserve Vercel and Supabase for production publishing from main (NFR-3), using the same application code and schema.",
 ]

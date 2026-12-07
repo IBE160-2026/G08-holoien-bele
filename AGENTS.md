@@ -25,12 +25,11 @@ backup, not evidence that a version works.
 
 ## Application delivery
 
-Docker Compose is the primary path for local development and teacher evaluation
-(NFR-2). Prioritize a complete, key-free Compose run from a clean checkout. For
-changes that affect this path, verify startup and the affected user flow in
-Compose. Vercel and Supabase support hosted deployments and PR previews (NFR-3).
-Record Compose and hosted checks independently when they apply, following
-[CONTRIBUTING.md](CONTRIBUTING.md).
+Use Docker Compose with local PostgreSQL for local development, PR verification
+and teacher evaluation (NFR-2). Prioritize a complete, key-free Compose run from a
+clean checkout. For changes that affect this path, verify startup and the affected
+user flow in Compose and record the results in the PR. Vercel and Supabase serve
+production publishing from `main` (NFR-3). Follow [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Session logging
 

@@ -7,7 +7,7 @@ paradigm: Modular monolith with a deterministic game engine
 scope: Readback accounts, investigation, progress and delivery
 status: final
 created: '2026-12-04'
-updated: '2026-12-04'
+updated: '2026-12-07'
 binds: [R01, F01, A01, A02, A03, G01, G02, I01, T01]
 ---
 
@@ -64,20 +64,20 @@ flowchart LR
 - **Binds:** F01, H01, I01, NFR-2–3.
 - **Prevents:** Schema drift, startup races and dependence on hosted credentials for the teacher demo.
 - **Rule:** Keep one reviewed Drizzle migration history for PostgreSQL. In Compose, start a local PostgreSQL service with a named volume, wait for its health check, run migrations in a one-shot service, then start the app after that service succeeds. Use preset local service credentials independently of any hosted `DATABASE_URL` in the developer's ignored environment. Bind the teacher UI to loopback. Package the approved case bundle in the app image and validate it before readiness. The README documents the clean-checkout command `docker compose up --build`, URL, readiness and restart with retained storage.
-- **Rule:** One migration command consumes the checked-in history in Compose, CI and hosted releases. CI runs it against a fresh PostgreSQL database. Before a merge or deploy that needs a new hosted schema, the release driver explicitly applies and verifies the migration against the target environment or holds the deployment until that succeeds. Keep changes compatible with the live app during rollout. Use a separate hosted migration credential over a direct connection or session pooler. Keep hosted DDL outside app boot, request handling and Vercel builds.
+- **Rule:** One migration command consumes the checked-in history in Compose, CI and production releases. CI runs it against a fresh PostgreSQL database. For a production release that needs a schema change, the release driver applies and verifies the migration as part of the rollout, holding the deployment until the required schema is available. Keep changes compatible with the live app during rollout. Use a separate hosted migration credential over a direct connection or session pooler. Keep hosted DDL outside app boot, request handling and Vercel builds.
 
-### AD-6 — Hosted data isolation [ADOPTED]
+### AD-6 — Production publishing [ADOPTED]
 
-- **Binds:** F01, H01, I01, NFR-3.
-- **Prevents:** Preview traffic or migrations reaching production data.
-- **Rule:** Use the same app and schema on Vercel and Compose. Production uses the existing Supabase project. All hosted previews share a second Free Supabase project containing test data only. Use distinct, server-only connection credentials per Vercel environment with no fallback between environments. Hosted app connections use encrypted Supabase transaction pooling with prepared statements disabled and a bounded client pool. Use a least-privilege runtime role and keep app tables outside Supabase Data API exposure.
-- **Rule:** Coordinate shared preview migration timing and use uniquely named test accounts. Test incompatible in-flight schema changes against disposable PostgreSQL in CI. H01 provisions the second project and replaces the existing Production session-pooler app credential with the selected runtime connection. H01 also manages the current build and traffic holds. Verify Vercel Hobby eligibility with the first app commit and confirm Preview and Production connect to their intended databases before enabling hosted traffic. Use separate Preview and Production deployments from the relevant PR or main commit.
+- **Binds:** F01, H01, NFR-3.
+- **Prevents:** PR traffic and test migrations reaching production data.
+- **Rule:** Use the same app and schema in Compose and production. Deploy `main` to Vercel with a server-only connection to the existing Supabase project. Use encrypted Supabase transaction pooling with prepared statements disabled and a bounded client pool. Use a least-privilege runtime role and keep app tables outside Supabase Data API exposure.
+- **Rule:** Run PR verification in Compose with disposable PostgreSQL for CI. H01 configures production-only Git deployments, replaces the existing Production session-pooler app credential with the selected runtime connection and manages the current build and traffic holds. Verify Vercel Hobby eligibility for the first release and smoke-test the deployed application's database connectivity and saved progress.
 
 ### AD-7 — Verification across real boundaries
 
 - **Binds:** F01, I01, T01, NFR-1–7.
 - **Prevents:** Passing isolated tests while the full flow fails in the teacher environment.
-- **Rule:** Run the existing case-authoring verifier and deterministic engine tests. Exercise HTTP against real PostgreSQL for owner isolation, per-case isolation with a test-only second case, session expiry and logout, throttling, stale actions and retry reconciliation, including a retry after restart. Run Playwright against clean-checkout Compose for the full teacher flow, including sign-up, discovery cues with sound enabled and muted, save/resume after container recreation with retained storage, confirmation cancellation, all three verdicts, deliberate reveal, return to Profile after leaving or reloading review, and replay. Cover the PRD usability and response checks. Verify a hosted preview separately. Record evidence before the PRD's blind, directed and human playtests.
+- **Rule:** Run the existing case-authoring verifier and deterministic engine tests. Exercise HTTP against real PostgreSQL for owner isolation, per-case isolation with a test-only second case, session expiry and logout, throttling, stale actions and retry reconciliation, including a retry after restart. Run Playwright against clean-checkout Compose for the full teacher flow, including sign-up, discovery cues with sound enabled and muted, save/resume after container recreation with retained storage, confirmation cancellation, all three verdicts, deliberate reveal, return to Profile after leaving or reloading review, and replay. Cover the PRD usability and response checks in Compose. Record evidence before the PRD's blind, directed and human playtests.
 
 ## Stack
 
@@ -106,9 +106,8 @@ F01 preserves the repository's `AGENTS.md` when scaffolding. Before dependent wo
 | --- | --- |
 | Local and teacher | Next.js Node container / local PostgreSQL with retained volume |
 | PR checks | Same Compose application / disposable PostgreSQL per run |
-| Vercel Preview | Next.js Node deployment / dedicated shared Supabase Preview project |
-| Vercel Production | Next.js Node deployment / separate Supabase Production project |
+| Vercel Production | Next.js Node deployment from `main` / existing Supabase project |
 
 ## Deferred
 
-F01 owns the concrete source tree, lockfile, SQL columns and route names within these rules. H01 owns hosted provisioning, credentials, deployment activation and connectivity checks. Evaluate per-PR hosted database branches if concurrent hosted schema testing becomes a delivery need. The [hosting handoff](../../../hosting-setup.md) records current setup.
+F01 owns the concrete source tree, lockfile, SQL columns and route names within these rules. H01 owns production credentials, deployment activation and connectivity checks. The [hosting handoff](../../../hosting-setup.md) records current setup.
