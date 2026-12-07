@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { evidenceSoundEnabled, useEvidenceSound } from "@/app/components/evidence-sound";
 import { DocumentFile, type DocumentReader } from "@/app/components/document-file";
 import { useCaseCommand } from "@/app/components/use-case-command";
+import { Hint } from "./hint";
 import type { ActiveView, Testimony } from "@/shared/progress";
 
 function answerId(entry: Testimony) {
@@ -59,7 +60,10 @@ export function InterviewRegister({ owner, initialState, initialRevision }: {
       if (queuedCues.current) { queuedCues.current--; playCue(); }
     }} />
     <span className="sr-only" aria-live="polite" aria-atomic="true">{filed.length ? "New evidence filed: " + filed.map(e => e.title).join(", ") : ""}</span>
-    <div className="game-bar" role="region" aria-label="Turn budget"><strong>{state.turns} turns remaining</strong></div>
+    <div className="game-bar" role="region" aria-label="Turn budget">
+      <strong>{state.turns} turns remaining</strong>
+      <Hint key={revision} attemptId={state.attemptId} revision={revision} ready={command.ready} />
+    </div>
     <div className="register-layout">
       <article className="transcript-sheet" aria-labelledby="register-title">
         <p className="sheet-mast">The North Quay File</p>

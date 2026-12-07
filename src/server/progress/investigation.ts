@@ -2,7 +2,7 @@ import "server-only";
 import type { ActiveView } from "@/shared/progress";
 import { northQuayCase } from "@/server/cases/north-quay";
 
-import { askQuestion, availableQuestions, confront, presentationTerms, type InvestigationSave } from "./questions";
+import { askQuestion, availableQuestions, confront, presentationTerms, selectHint, type InvestigationSave } from "./questions";
 export type { InvestigationSave } from "./questions";
 
 export function openBriefing(): InvestigationSave {
@@ -14,6 +14,10 @@ function pinnedCase(version: string) {
   const data = northQuayCase();
   if (version !== data.version) throw new Error("Pinned case version is unavailable");
   return data;
+}
+
+export function registerHint(version: string, save: Extract<InvestigationSave, { phase: "register" }>) {
+  return selectHint(pinnedCase(version).hint_rules, save);
 }
 
 export function transition(version: string, save: InvestigationSave, action: { type: string; witnessId?: unknown; questionId?: unknown; evidenceId?: unknown }): InvestigationSave | null {
