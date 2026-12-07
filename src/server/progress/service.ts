@@ -90,22 +90,23 @@ export async function applyCommand(tx: TransactionSql, owner: string, command: C
   const revisionBefore = slot?.revision ?? 0;
   if (revisionBefore !== expectedRevision) throw new ProgressFailure("STALE_PROGRESS", "Case progress changed. Refresh your view.");
 
-  const attemptId = slot?.attempt_id ?? randomUUID();
   const version = slot?.case_version ?? northQuayCase().version;
   const state = slot ? transition(version, slot.state, action)
     : action.type === "open" && Object.keys(action).length === 1 ? openBriefing() : null;
   if (!state) throw new ProgressFailure("INVALID_INPUT", "This action is unavailable.");
+  const freshAttempt = !slot || action.type === "restart";
+  const attemptId = freshAttempt ? randomUUID() : slot.attempt_id;
   const revision = state === slot?.state ? revisionBefore : revisionBefore + 1;
   if (!slot) {
     await tx`INSERT INTO readback.save_slots (account_id, case_id, revision, attempt_id, case_version, state)
       VALUES (${owner}, ${caseId}, ${revision}, ${attemptId}, ${version}, ${tx.json(state)})`;
   } else if (revision !== revisionBefore) {
-    await tx`UPDATE readback.save_slots SET revision = ${revision}, state = ${tx.json(state)}
+    await tx`UPDATE readback.save_slots SET revision = ${revision}, attempt_id = ${attemptId}, state = ${tx.json(state)}
       WHERE account_id = ${owner} AND case_id = ${caseId}`;
   }
   const outcome: ActionOutcome = { actionId, attemptId, revision,
-    turnsCharged: slot && state.turns < slot.state.turns ? 1 : 0,
-    discovered: slot ? state.collected.filter(id => !slot.state.collected.includes(id)) : [],
+    turnsCharged: !freshAttempt && state.turns < slot.state.turns ? 1 : 0,
+    discovered: !freshAttempt ? state.collected.filter(id => !slot.state.collected.includes(id)) : [],
   };
   await tx`INSERT INTO readback.action_receipts (account_id, case_id, action_id, expected_revision, action, outcome)
     VALUES (${owner}, ${caseId}, ${actionId}, ${expectedRevision}, ${tx.json(action)}, ${tx.json({ ...outcome })})`;
