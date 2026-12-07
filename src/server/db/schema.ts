@@ -1,4 +1,5 @@
-import { pgSchema, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { boolean, index, inet, pgSchema, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 export const readback = pgSchema("readback");
 export const caseVersions = readback.table("case_versions", {
@@ -20,3 +21,11 @@ export const sessions = readback.table("sessions", {
   issuedAt: timestamp("issued_at", { withTimezone: true }).notNull().defaultNow(),
   lastActiveAt: timestamp("last_active_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const loginFailures = readback.table("login_failures", {
+  id: uuid().primaryKey().defaultRandom(),
+  ip: inet().notNull(),
+  usernameKey: text("username_key").notNull(),
+  countsForPair: boolean("counts_for_pair").notNull().default(true),
+  failedAt: timestamp("failed_at", { withTimezone: true }).notNull().default(sql`clock_timestamp()`),
+}, (columns) => [index("login_failures_ip_time").on(columns.ip, columns.failedAt)]);

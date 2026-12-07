@@ -6,18 +6,32 @@ export const usernameTaken = "That username is already taken.";
 export type FieldErrors = { username?: string; password?: string };
 const commonPasswords = new Set(dictionary["passwords-common"].map(word => word.normalize("NFC").toLowerCase()));
 
-export function validateRegistration(username: unknown, password: unknown) {
+export function normalizeUsername(username: unknown) {
   const displayName = typeof username === "string" ? username.trim() : "";
-  const normalizedPassword = typeof password === "string" ? password.normalize("NFC") : "";
-  const length = Array.from(normalizedPassword).length;
+  return { displayName, usernameKey: displayName.toLowerCase(), valid: /^[A-Za-z0-9_]{3,24}$/.test(displayName) };
+}
+
+export function normalizePassword(password: unknown) {
+  return typeof password === "string" ? password.normalize("NFC") : "";
+}
+
+export function allowedPasswordLength(normalized: string) {
+  if (normalized.length < 15 || normalized.length > 256) return false;
+  const length = Array.from(normalized).length;
+  return length >= 15 && length <= 128;
+}
+
+export function validateRegistration(username: unknown, password: unknown) {
+  const { displayName, usernameKey, valid } = normalizeUsername(username);
+  const normalizedPassword = normalizePassword(password);
   const errors: FieldErrors = {};
-  if (!/^[A-Za-z0-9_]{3,24}$/.test(displayName)) {
+  if (!valid) {
     errors.username = "Username must be 3-24 characters using only letters, numbers or underscores.";
   }
-  if (length < 15 || length > 128) {
+  if (!allowedPasswordLength(normalizedPassword)) {
     errors.password = "Password must be between 15 and 128 characters.";
   } else if (commonPasswords.has(normalizedPassword.toLowerCase())) {
     errors.password = "Choose a less common password.";
   }
-  return { displayName, usernameKey: displayName.toLowerCase(), normalizedPassword, errors };
+  return { displayName, usernameKey, normalizedPassword, errors };
 }
