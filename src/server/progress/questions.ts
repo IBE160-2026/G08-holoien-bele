@@ -1,13 +1,15 @@
 import type definition from "../../../.docs/planning-artifacts/prds/prd-G08-holoien-bele-2026-11-08/case-data.json";
 import type { ActiveView, Testimony } from "@/shared/progress";
 
+import type { CompletedSave } from "./accusation";
+
 type CaseData = typeof definition;
 type Confrontation = CaseData["confrontations"][number];
 type Response = CaseData["questions" | "confrontations"][number]["responses"][number];
 type Question = (typeof definition)["questions"][number];
 type BaseSave = { turns: number; collected: string[]; transcript: ({ [K in keyof Testimony]: Testimony[K] } & { responseId: string })[] };
 export type RegisterSave = BaseSave & { phase: "register"; selectedWitnessId: string | null; unread: string[]; flags: string[] };
-export type InvestigationSave = (BaseSave & { phase: "briefing" }) | RegisterSave;
+export type InvestigationSave = (BaseSave & { phase: "briefing" }) | RegisterSave | CompletedSave;
 
 function qualifies(save: RegisterSave, required: string[]) {
   return required.every(key => save.collected.includes(key) || save.flags.includes(key));

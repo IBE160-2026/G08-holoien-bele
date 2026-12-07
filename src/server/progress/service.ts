@@ -35,18 +35,19 @@ export function parseCommand(input: unknown): CommandInput {
   return { caseId, actionId, expectedRevision, action };
 }
 
-type Slot = { revision: number; attempt_id: string; case_version: string; state: InvestigationSave };
+type Slot = { revision: number; attempt_id: string; completed_attempt_id: string | null; case_version: string; state: InvestigationSave };
 type ReadClient = TransactionSql | ReturnType<typeof database>;
 
 async function readSlot(sql: ReadClient, owner: string, caseId: string) {
   requireCase(caseId);
   const [slot] = await sql<Slot[]>`
-    SELECT revision, attempt_id, case_version, state FROM readback.save_slots
+    SELECT revision, attempt_id, completed_attempt_id, case_version, state FROM readback.save_slots
     WHERE account_id = ${owner} AND case_id = ${caseId}`;
   return slot;
 }
 
 function view(caseId: string, slot?: Slot): PlayerView {
+  if (slot?.state.phase === "complete" && slot.completed_attempt_id !== slot.attempt_id) throw new Error("Invalid completion pointer");
   return slot
     ? { caseId, revision: slot.revision, state: playerState(slot.attempt_id, slot.case_version, slot.state) }
     : { caseId, revision: 0, state: { phase: "unopened" } };
@@ -101,13 +102,15 @@ export async function applyCommand(tx: TransactionSql, owner: string, command: C
     await tx`INSERT INTO readback.save_slots (account_id, case_id, revision, attempt_id, case_version, state)
       VALUES (${owner}, ${caseId}, ${revision}, ${attemptId}, ${version}, ${tx.json(state)})`;
   } else if (revision !== revisionBefore) {
-    await tx`UPDATE readback.save_slots SET revision = ${revision}, attempt_id = ${attemptId}, state = ${tx.json(state)}
+    await tx`UPDATE readback.save_slots SET revision = ${revision}, attempt_id = ${attemptId}, state = ${tx.json(state)},
+      completed_attempt_id = ${state.phase === "complete" ? attemptId : slot.completed_attempt_id}
       WHERE account_id = ${owner} AND case_id = ${caseId}`;
   }
   const outcome: ActionOutcome = { actionId, attemptId, revision,
     turnsCharged: !freshAttempt && state.turns < slot.state.turns ? 1 : 0,
     discovered: !freshAttempt ? state.collected.filter(id => !slot.state.collected.includes(id)) : [],
   };
+  if (state.phase === "complete") outcome.verdict = state.verdict;
   await tx`INSERT INTO readback.action_receipts (account_id, case_id, action_id, expected_revision, action, outcome)
     VALUES (${owner}, ${caseId}, ${actionId}, ${expectedRevision}, ${tx.json(action)}, ${tx.json({ ...outcome })})`;
   return { result: { outcome, current: { caseId, revision, state: playerState(attemptId, version, state) } }, replayed: false };
