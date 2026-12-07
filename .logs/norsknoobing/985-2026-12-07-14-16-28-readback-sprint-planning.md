@@ -18,7 +18,8 @@ Generated [sprint-status.yaml](../../.docs/implementation-artifacts/sprint-statu
 
 Pushed the tracker in `a350453` on `codex/s01-sprint-tracking`, opened [draft PR #30](https://github.com/IBE160-2026/G08-holoien-bele/pull/30), and posted the [verification and handoff on S01](https://github.com/IBE160-2026/G08-holoien-bele/issues/16#issuecomment-7483219087).
 
+The user clarified that Codex will handle implementation branches, checks, commits, pushes and draft PRs from this computer using the signed-in account. Verified the GitHub login and configured Git author as NorskNoobing. Updated the PR handoff and [closed S01 with the driver agreement](https://github.com/IBE160-2026/G08-holoien-bele/issues/16#issuecomment-7483291784). Daniel and Jakob share project decisions and responsibility.
+
 ### Open items
 
-- Daniel and Jakob still need to agree on individual PR drivers under [S01](https://github.com/IBE160-2026/G08-holoien-bele/issues/16).
 - Story 1.1 covers clean-checkout Compose startup, the public introduction and smoke verification under [F01](https://github.com/IBE160-2026/G08-holoien-bele/issues/17).
