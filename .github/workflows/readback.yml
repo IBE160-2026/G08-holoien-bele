@@ -1,0 +1,42 @@
+name: Readback
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  framework:
+    name: Case and framework checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: python3 .docs/planning-artifacts/prds/prd-G08-holoien-bele-2026-11-08/verify_case_spec.py
+      - run: git diff --exit-code
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+  compose:
+    name: Compose browser smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: docker compose up --build --wait --wait-timeout 180
+      - run: npm run browser
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down --volumes

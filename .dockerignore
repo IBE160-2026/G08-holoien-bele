@@ -1,0 +1,15 @@
+*
+!package*.json
+!tsconfig.json
+!next.config.ts
+!src/
+!src/**
+!scripts/
+!scripts/migrate.mjs
+!drizzle/
+!drizzle/**
+!.docs/
+!.docs/planning-artifacts/
+!.docs/planning-artifacts/prds/
+!.docs/planning-artifacts/prds/prd-G08-holoien-bele-2026-11-08/
+!.docs/planning-artifacts/prds/prd-G08-holoien-bele-2026-11-08/case-data.json
