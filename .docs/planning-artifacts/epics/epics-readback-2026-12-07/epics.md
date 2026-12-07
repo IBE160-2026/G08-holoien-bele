@@ -1,7 +1,7 @@
 ---
-stepsCompleted: ['step-01-validate-prerequisites', 'step-02-design-epics']
-status: draft
-currentStep: 'step-03-create-stories'
+stepsCompleted: ['step-01-validate-prerequisites', 'step-02-design-epics', 'step-03-create-stories', 'step-04-final-validation']
+status: validated
+currentStep: 'step-04-final-validation'
 inputDocuments:
   - '../../prds/prd-G08-holoien-bele-2026-11-08/prd.md'
   - '../../prds/prd-G08-holoien-bele-2026-11-08/addendum.md'
@@ -18,7 +18,7 @@ visualReferences:
 
 ## Overview
 
-This document records the approved requirements and four vertical epics for the Readback MVP under [S01](https://github.com/IBE160-2026/G08-holoien-bele/issues/16). The stories are in draft for review.
+This document records the approved requirements and four vertical epics for the Readback MVP under [S01](https://github.com/IBE160-2026/G08-holoien-bele/issues/16). The 14 approved stories have passed planning validation for requirement coverage, acceptance criteria, architecture and dependency order.
 
 Plan epics as vertical slices around player outcomes. Keep each slice's UI, route integration, domain behavior and tests together where practical, while preserving the architecture's ownership of identity, gameplay writes and engine rules. Put components and libraries used by multiple slices in shared folders so they have one implementation. Keep feature-specific code with its slice. F01 provides the shared contracts and a runnable foundation before dependent work. Concrete directory names belong to F01.
 
@@ -182,7 +182,7 @@ Players can accuse with the evidence they choose, confirm or cancel the submissi
 
 Players can start from the Readback introduction, create an account with clear field guidance, sign in to Profile, and sign out. The teacher and contributors can run and verify that journey from a clean checkout in Docker Compose. The signed-in Profile shell is the end of the first increment.
 
-### Story 1.1: Open Readback from a clean checkout
+### Story 1.1: Set up Readback from the starter template
 
 As a teacher evaluating Readback,
 I want to start the site locally and reach a real introduction,
@@ -207,7 +207,7 @@ So that I can begin the evaluation using the documented project setup.
 **Given** a pull request and a fresh CI database
 **When** the required checks run
 **Then** they verify the approved case, framework checks and Compose startup through a browser smoke check of the public entry.
-**And** the pinned scaffold preserves `AGENTS.md`, commits the lockfile and publishes the shared typed commands, outcomes and player-view contracts with canonical case IDs, slot revision and distinct error types for invalid input, expired sessions, inaccessible records or receipts, stale progress and action ID reuse. Subsequent stories add their own domain tables as needed.
+**And** initialize the repository from the architecture's pinned `create-next-app` App Router starter, preserve `AGENTS.md`, install the approved dependencies and commit the lockfile. Publish the shared typed commands, outcomes and player-view contracts with canonical case IDs, slot revision and distinct errors for invalid input, expired sessions, inaccessible records or receipts, stale progress and action ID reuse. Subsequent stories add their own domain tables as needed.
 
 ### Story 1.2: Register and reach my Profile
 
@@ -256,7 +256,7 @@ So that I can recover access to my own Profile.
 **Given** a rolling 15-minute window of failed sign-ins
 **When** the normalized username/IP pair reaches five failures or the IP reaches twenty
 **Then** subsequent attempts against the applicable limit return the generic retry-later message without extending the window. A successful sign-in clears the pair's effective failure history while preserving IP aggregate history.
-**And** HTTP/PostgreSQL tests verify expiry of failures and concurrent enforcement at both boundaries. Serialize decisions per IP in the database, use the fixed loopback-Compose bucket and require the validated platform-provided IP on hosted sign-in.
+**And** add login failure persistence in this story. HTTP/PostgreSQL tests verify expiry of failures and concurrent enforcement at both boundaries. Serialize decisions per IP in the database, use the fixed loopback-Compose bucket and require the validated platform-provided IP on hosted sign-in.
 
 ### Story 1.4: End or restore my authenticated session safely
 
@@ -299,7 +299,7 @@ So that I can understand the investigation rules before choosing a witness.
 **Given** an authenticated Profile with no save for The North Quay File
 **When** the player selects **Open case**
 **Then** the server creates one owned briefing save pinned to approved case version 1.2 and returns the approved briefing with exactly two starting documents, 12 shared turns and empty history.
-**And** the rules explain charged and free actions, automatic evidence collection, optional hints, the evidence-backed accusation and its confirmation, and untimed play. The server sends only player-visible content, and reading the briefing leaves the phase unchanged.
+**And** the rules explain the shared budget, charged and free actions, automatic evidence collection, optional hints, accusation confirmation, and untimed play. Explain that full proof needs the correct culprit and all three proof items, keeping their identities hidden. The server sends only player-visible content, and reading the briefing leaves the phase unchanged.
 
 **Given** either initial document has a visible **Open** control
 **When** the player opens it and returns to the briefing
@@ -410,7 +410,7 @@ So that I can follow contradictions and decide when a new exchange is worth a tu
 
 **Given** I select a witness and an owned collected evidence item
 **When** I confirm a new presentation
-**Then** the engine selects the first qualifying authored branch for that witness and item, without annotating which pair will succeed. A first delivery costs one turn even when it provides no new information. At zero turns, reject a new branch without changes. A repeat of the same branch replays for free without changing gameplay state or revision.
+**Then** the engine selects the first qualifying authored branch for that witness and item. A first delivery costs one turn even when it provides no new information. Unsuccessful responses use the approved text and avoid declaring evidence irrelevant or a witness innocent. At zero turns, reject a new branch without changes. A repeat of the same branch replays for free with the same gameplay state and revision.
 **And** when later discoveries qualify a different branch, confirmation charges once and preserves the previous branch in history. After an advanced branch is recorded, it remains the replay target instead of offering an unseen lower branch. An admission files authorized evidence through the same discovery flow and leaves the attempt active.
 
 **Given** the approved four-turn and nine-turn proof paths and changed-confrontation example
