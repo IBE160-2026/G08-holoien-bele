@@ -11,7 +11,7 @@ import { applyCommand, parseCommand, ProgressFailure } from "./service";
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 const expired = () => json({ code: "SESSION_EXPIRED", message: expiredSessionMessage }, 401);
 
-function failure(error: unknown) {
+export function progressFailure(error: unknown) {
   if (error instanceof ProgressFailure) return json({ code: error.code, message: error.message }, errorStatuses[error.code]);
   console.error("Case progress transaction failed", error instanceof Error ? error.name : "Unknown error");
   return json({ code: "PROGRESS_UNAVAILABLE", message: "Case progress is temporarily unavailable." }, 503);
@@ -23,7 +23,7 @@ export async function mutateProgress(request: NextRequest) {
     const command = parseCommand(await request.json().catch(() => null));
     const result = await runSessionAction(request.cookies.get(sessionCookie)?.value, (tx, owner) => applyCommand(tx, owner.id, command));
     return result ? json(result) : expired();
-  } catch (error) { return failure(error); }
+  } catch (error) { return progressFailure(error); }
 }
 
 export async function readProgress<T>(request: NextRequest, read: (tx: TransactionSql, owner: string) => Promise<T>) {
@@ -33,5 +33,5 @@ export async function readProgress<T>(request: NextRequest, read: (tx: Transacti
       return owner ? read(tx, owner.id) : null;
     });
     return result ? json(result) : expired();
-  } catch (error) { return failure(error); }
+  } catch (error) { return progressFailure(error); }
 }

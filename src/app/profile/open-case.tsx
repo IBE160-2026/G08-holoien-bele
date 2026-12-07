@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { NORTH_QUAY_CASE, type ProgressCommand, type ProgressResponse } from "@/shared/progress";
 import { expiredSignInPath } from "@/shared/session";
 
-type Status = "loading" | "idle" | "sending" | "checking" | "missing" | "unavailable" | "opened" | "error" | "stale";
+type Status = "loading" | "idle" | "sending" | "checking" | "missing" | "unavailable" | "opened" | "error" | "stale" | "resuming" | "resume-error";
 
 // Include reading the body in the deadline: headers alone do not establish the outcome.
 async function requestProgress(path: string, options: RequestInit = {}) {
@@ -18,7 +18,9 @@ async function requestProgress(path: string, options: RequestInit = {}) {
   } finally { window.clearTimeout(timeout); }
 }
 
-export function OpenCase({ owner, revision }: { owner: string; revision: number }) {
+export function OpenCase({ owner, revision, attemptId }: {
+  owner: string; revision: number; attemptId: string | null;
+}) {
   const router = useRouter();
   const key = `readback.pending.${owner}.${NORTH_QUAY_CASE}`;
   const unresolved = useRef<ProgressCommand | null>(null);
@@ -88,10 +90,27 @@ export function OpenCase({ owner, revision }: { owner: string; revision: number 
     finally { busy.current = false; }
   }
 
+  async function resume() {
+    if (busy.current || !attemptId || (status !== "idle" && status !== "resume-error")) return;
+    busy.current = true;
+    setStatus("resuming");
+    try {
+      const { response } = await requestProgress(`/api/progress/${NORTH_QUAY_CASE}/attempts/${attemptId}/resume`, { method: "POST" });
+      if (response.status === 401) { window.location.assign(expiredSignInPath); return; }
+      if (response.status === 404) { window.location.reload(); return; }
+      if (!response.ok) throw new Error("Resume unavailable");
+      router.push("/briefing");
+    } catch {
+      setStatus("resume-error");
+      busy.current = false;
+    }
+  }
+
   const notice: Partial<Record<Status, string>> = {
     sending: "Opening the case…", checking: "Checking the action receipt…",
     missing: "No receipt was found. You can retry the original open request.",
     unavailable: "The receipt could not be checked. Check again to find out whether your case opened.",
+    resuming: "Loading your saved briefing…", "resume-error": "Your briefing could not be loaded. Select Resume to try again.",
     opened: "Case opened.", error: message, stale: message,
   };
   return <section className="case-entry" aria-labelledby="case-title">
@@ -100,7 +119,8 @@ export function OpenCase({ owner, revision }: { owner: string; revision: number 
       <button className="primary-action" type="button" disabled={status !== "idle" && status !== "missing"} onClick={send}>
         {status === "missing" ? "Retry open case" : "Open case"}
       </button>}
-    {revision > 0 && status === "idle" && <p>In progress</p>}
+    {attemptId && (status === "idle" || status === "resuming" || status === "resume-error") &&
+      <button className="primary-action" type="button" disabled={status === "resuming"} onClick={resume}>Resume</button>}
     {status === "stale" && <a className="primary-action" href="/briefing">Refresh case</a>}
     {status === "unavailable" && <button className="document-control" onClick={() => void lookup(unresolved.current!)}>Check receipt</button>}
     <div role="status">{notice[status]}</div>
