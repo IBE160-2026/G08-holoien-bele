@@ -2,8 +2,8 @@
 
 import { useId, useRef } from "react";
 
-export function ConfirmCaseAction({ label, title, warning, confirmLabel, disabled, onConfirm }: {
-  label: string; title: string; warning: string; confirmLabel: string; disabled: boolean; onConfirm: () => void;
+export function ConfirmCaseAction({ label, title, warning, confirmLabel, disabled = false, onConfirm }: {
+  label: string; title: string; warning: string; confirmLabel: string; disabled?: boolean; onConfirm: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();

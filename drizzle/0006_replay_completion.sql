@@ -1,0 +1,1 @@
+ALTER TABLE "readback"."save_slots" ADD COLUMN "completed_snapshot" jsonb;

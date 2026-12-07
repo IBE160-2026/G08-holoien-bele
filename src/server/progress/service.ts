@@ -95,14 +95,20 @@ export async function applyCommand(tx: TransactionSql, owner: string, command: C
   const state = slot ? transition(version, slot.state, action)
     : action.type === "open" && Object.keys(action).length === 1 ? openBriefing() : null;
   if (!state) throw new ProgressFailure("INVALID_INPUT", "This action is unavailable.");
-  const freshAttempt = !slot || action.type === "restart";
+  const freshAttempt = !slot || action.type === "restart" || action.type === "replay";
   const attemptId = freshAttempt ? randomUUID() : slot.attempt_id;
   const revision = state === slot?.state ? revisionBefore : revisionBefore + 1;
   if (!slot) {
     await tx`INSERT INTO readback.save_slots (account_id, case_id, revision, attempt_id, case_version, state)
       VALUES (${owner}, ${caseId}, ${revision}, ${attemptId}, ${version}, ${tx.json(state)})`;
   } else if (revision !== revisionBefore) {
+    // During replay the active state replaces the terminal state. Keep the latter
+    // behind the latest-completed pointer until a new verdict takes its place.
     await tx`UPDATE readback.save_slots SET revision = ${revision}, attempt_id = ${attemptId}, state = ${tx.json(state)},
+      completed_snapshot = CASE
+        WHEN state->>'phase' = 'complete' THEN jsonb_build_object('revision', revision, 'caseVersion', case_version, 'state', state)
+        WHEN ${state.phase} = 'complete' THEN NULL
+        ELSE completed_snapshot END,
       completed_attempt_id = ${state.phase === "complete" ? attemptId : slot.completed_attempt_id}
       WHERE account_id = ${owner} AND case_id = ${caseId}`;
   }

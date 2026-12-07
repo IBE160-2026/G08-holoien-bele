@@ -32,7 +32,7 @@ export function AccusationForm({ state, ready, onConfirm, feedback, onOpenChange
       onOpenChange(true); dialog.current?.showModal();
     }}>Make accusation</button>
     <dialog ref={dialog} className="rules-reader accusation-sheet" aria-labelledby="accusation-title"
-      onClose={() => onOpenChange(false)} onCancel={event => { if (!ready) event.preventDefault(); }}>
+      onClose={event => { if (!event.currentTarget.open) onOpenChange(false); }} onCancel={event => { if (!ready) event.preventDefault(); }}>
       <h2 id="accusation-title" ref={heading} tabIndex={-1}>{review ? "Review accusation" : "Make accusation"}</h2>
       {review ? <>
         <SubmissionPicks state={state} submission={submission} />

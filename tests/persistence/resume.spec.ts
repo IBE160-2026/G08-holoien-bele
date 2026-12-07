@@ -12,9 +12,25 @@ function dataVolume(db: string) {
   { encoding: "utf8" }).trim();
 }
 
-test("Profile resumes the same briefing after the app and database are recreated", async ({ page, player }) => {
+test("Profile resumes the replayed briefing and reconciles its previous verdict after container recreation", async ({ page, player }) => {
   test.setTimeout(240_000);
-  const saved = await openBriefing(page);
+  const original = await openBriefing(page);
+  await page.getByRole("button", { name: "Enter interview register" }).click();
+  await page.getByRole("button", { name: "Make accusation" }).click();
+  await page.getByRole("radio", { name: "June Park" }).check();
+  await page.getByRole("button", { name: "Review accusation" }).click();
+  const verdictResponse = page.waitForResponse(response => response.url().endsWith("/api/progress")
+    && response.request().postDataJSON().action.type === "accuse");
+  await page.getByRole("button", { name: "Confirm accusation" }).click();
+  const terminal = await (await verdictResponse).json();
+  await page.getByRole("link", { name: "Return to Profile" }).click();
+  await page.getByRole("button", { name: "Replay", exact: true }).click();
+  await page.getByRole("button", { name: "Confirm replay" }).click();
+  await expect(page.getByRole("heading", { name: "Case briefing" })).toBeVisible();
+  const saved = await (await page.request.get(viewPath)).json();
+  expect(saved.state.attemptId).not.toBe(original.state.attemptId);
+  expect(saved).toEqual({ ...original, revision: terminal.current.revision + 1,
+    state: { ...original.state, attemptId: saved.state.attemptId } });
   const app = containerId("app");
   const db = containerId("db");
   const volume = dataVolume(db);
@@ -32,6 +48,8 @@ test("Profile resumes the same briefing after the app and database are recreated
     await expect(page.getByRole("button", { name: "Open " + card.title })).toBeEnabled();
   }
   expect(await (await page.request.get(viewPath)).json()).toEqual(saved);
+  expect(await (await page.request.get(viewPath + "/receipts/" + terminal.outcome.actionId)).json())
+    .toEqual({ outcome: terminal.outcome, current: saved });
 });
 
 test("warm single-player Resume meets NFR-6", async ({ page, browser, player }) => {

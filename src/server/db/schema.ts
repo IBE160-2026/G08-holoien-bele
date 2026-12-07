@@ -36,6 +36,7 @@ export const saveSlots = readback.table("save_slots", {
   revision: integer().notNull(),
   attemptId: uuid("attempt_id").notNull().unique(),
   completedAttemptId: uuid("completed_attempt_id"),
+  completedSnapshot: jsonb("completed_snapshot"),
   caseVersion: text("case_version").notNull(),
   state: jsonb().notNull(),
 }, (t) => [
