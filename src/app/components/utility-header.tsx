@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { usePathname } from "next/navigation";
+import { EvidenceSound } from "./evidence-sound";
 import { CaseRules } from "./case-rules";
 
 export function UtilityHeader() {
@@ -12,6 +13,7 @@ export function UtilityHeader() {
     {pathname === "/interview" && <>
       <nav aria-label="Case utilities">
         <a href="/profile">Profile</a>
+        <EvidenceSound />
         <button type="button" onClick={() => dialog.current?.showModal()}>Rules</button>
       </nav>
       <dialog ref={dialog} className="rules-reader" aria-labelledby="rules-title">

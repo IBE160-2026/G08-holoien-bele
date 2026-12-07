@@ -41,7 +41,8 @@ export function playerState(attemptId: string, version: string, save: Investigat
     phase: save.phase, attemptId, caseVersion: version, briefing: data.player_briefing, turns: save.turns,
     selectedWitnessId: save.phase === "register" ? save.selectedWitnessId : null,
     witnesses: save.phase === "register" ? data.characters.map(({ id, name, role }) => ({ id, name, role })) : [],
-    questions: save.phase === "register" ? availableQuestions(data.questions, save) : [], transcript: save.transcript,
+    questions: save.phase === "register" ? availableQuestions(data.questions, save) : [],
+    transcript: save.transcript.map(({ witnessId, questionId, line, prompt, answer }) => ({ witnessId, questionId, line, prompt, answer })),
     evidence: save.collected.map(id => {
       const item = data.evidence.find(item => item.id === id);
       if (!item) throw new Error("Unknown saved document");

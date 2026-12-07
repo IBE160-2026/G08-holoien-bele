@@ -27,6 +27,7 @@ test("responses use authored priority and rereading always preserves the first c
   const initial = ask(state, "N-Q4");
   const changed = { ...state, flags: ["nora_return_admitted", "nora_confessed"] };
   const answers = data.questions.find(q => q.id === "N-Q4").responses;
+  assert.equal(initial.transcript[0].responseId, answers[2].id);
   assert.equal(initial.transcript[0].answer, answers[2].text);
   assert.equal(ask({ ...state, flags: ["nora_return_admitted"] }, "N-Q4").transcript[0].answer, answers[1].text);
   assert.equal(ask(changed, "N-Q4").transcript[0].answer, answers[0].text);

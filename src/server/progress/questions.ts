@@ -2,7 +2,7 @@ import type definition from "../../../.docs/planning-artifacts/prds/prd-G08-holo
 import type { ActiveView, Testimony } from "@/shared/progress";
 
 type Question = (typeof definition)["questions"][number];
-type BaseSave = { turns: number; collected: string[]; transcript: { [K in keyof Testimony]: Testimony[K] }[] };
+type BaseSave = { turns: number; collected: string[]; transcript: ({ [K in keyof Testimony]: Testimony[K] } & { responseId: string })[] };
 export type RegisterSave = BaseSave & { phase: "register"; selectedWitnessId: string | null; unread: string[]; flags: string[] };
 export type InvestigationSave = (BaseSave & { phase: "briefing" }) | RegisterSave;
 
@@ -28,6 +28,6 @@ export function askQuestion(questions: Question[], save: RegisterSave, witnessId
   return {
     ...save, turns: save.turns - 1, collected: [...save.collected, ...discovered], unread: [...save.unread, ...discovered],
     flags: [...new Set([...save.flags, ...answer.set_flags])],
-    transcript: [...save.transcript, { witnessId: question.character_id, questionId: question.id, line, prompt: question.prompt, answer: answer.text }],
+    transcript: [...save.transcript, { witnessId: question.character_id, questionId: question.id, responseId: answer.id, line, prompt: question.prompt, answer: answer.text }],
   };
 }

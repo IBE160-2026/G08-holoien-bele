@@ -235,6 +235,12 @@ test("question races, rollback and receipt recovery preserve one owned exchange 
   assert.deepEqual(saved.outcome, { actionId: first.actionId, attemptId: before.state.attemptId, revision: 4, turnsCharged: 1, discovered: ["E3"] });
   const original = data.questions.find(q => q.id === "J-Q2");
   assert.deepEqual(saved.current.state.transcript, [{ witnessId: "june", line: 1, questionId: original.id, prompt: original.prompt, answer: original.responses[0].text }]);
+  const privateAnswer = query(`SELECT state #>> '{transcript,0,responseId}' FROM readback.save_slots WHERE attempt_id = '${before.state.attemptId}'`);
+  assert.equal(privateAnswer, original.responses[0].id);
+  const playerJson = JSON.stringify(saved);
+  for (const hidden of [privateAnswer, "author_truth_note", "requires_all", "grant_evidence", data.solution_text]) {
+    assert.equal(playerJson.includes(hidden), false);
+  }
   assert.equal(saved.current.state.evidence.find(e => e.id === "E3").unread, true);
   await expectError(await read(receiptPath, other.cookie), 404, "RECEIPT_NOT_FOUND");
   const reread = await (await send(make(4, ask("J-Q2")))).json();
