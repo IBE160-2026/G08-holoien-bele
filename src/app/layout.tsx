@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { UtilityHeader } from "./components/utility-header";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
-        <header className="utility-header"><span className="brand">Readback</span></header>
+        <UtilityHeader />
         <main id="main" tabIndex={-1}>{children}</main>
       </body>
     </html>

@@ -81,3 +81,44 @@ h1 { margin: 0; font: bold clamp(2.1rem, 6vw, 4rem)/1.1 Georgia, serif; }
 @media (max-width: 760px) {
   .document-reader { width: calc(100% - 2rem); max-width: 32rem; margin: auto; }
 }
+
+.utility-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.utility-header nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+.utility-header nav :is(a, button) {
+  border: 1px solid #a1a1a1;
+  background: transparent;
+  color: white;
+  padding: .45rem .85rem;
+  font: 600 1rem/1.4 system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.utility-header nav :focus-visible { outline-color: #9cd0ff; }
+.rules-reader { max-width: min(34rem, calc(100% - 2rem)); max-height: 85dvh; padding: 1.5rem; line-height: 1.6; }
+.rules-reader h2 { margin: 0; font-family: Georgia, serif; }
+.rules-reader::backdrop { background: rgb(0 0 0 / .38); }
+
+main:has(.game-bar) { max-width: 75rem; margin-block: 1rem 3rem; }
+html:has(.game-bar) { scroll-padding-top: 5rem; }
+.game-bar { position: sticky; top: 0; z-index: 1; padding: .7rem 1rem; margin-bottom: 1rem; border-bottom: 3px solid; background: #fafafa; }
+.game-bar strong { font: bold clamp(1.4rem, 3vw, 2rem)/1.2 Georgia, serif; font-variant-numeric: tabular-nums; }
+.register-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 29%); align-items: start; gap: 1.25rem; overflow-wrap: anywhere; }
+.transcript-sheet { padding: clamp(1.25rem, 4vw, 3rem); border-left: .6rem dotted #d7d7d7; box-shadow: 3px 4px #aaa; background: white; }
+.sheet-mast { margin: 0 0 1.4rem; padding-bottom: .7rem; border-bottom: 2px solid; font: .875rem/1.4 "Courier New", monospace; letter-spacing: .08em; text-transform: uppercase; }
+.transcript-sheet h1 { font-weight: normal; font-size: clamp(2.2rem, 4vw, 3.5rem); }
+.register-layout h2 { font: bold 1.65rem/1.2 Georgia, serif; }
+.transcript-sheet h2 { margin: 1.65rem 0 .3rem; }
+.transcript-sheet p:not(.sheet-mast) { margin: .55rem 0 1rem; line-height: 1.5; }
+.witness-list { display: flex; flex-wrap: wrap; gap: .5rem; }
+.witness-list button[aria-pressed="true"] { background: #171717; color: white; }
+.witness-list button[aria-disabled="true"] { cursor: wait; }
+.testimony { margin-top: 1.75rem; border-top: 1px solid #777; }
+.empty-transcript, .witness-role { font-family: "Courier New", monospace; }
+.register-layout .document-file { padding: 1.2rem; background: #eee; border-top: 5px solid #222; }
+.register-layout .document-file h2 { margin: 0 0 1rem; }
+.register-layout .document-reader p { font: 1.125rem/1.55 Georgia, serif; }
+.register-layout [role="status"]:not(:empty) { margin-top: .65rem; }
+@media (max-width: 760px) {
+  .register-layout { grid-template-columns: minmax(0, 1fr); }
+  .transcript-sheet { border-left-width: .35rem; }
+}

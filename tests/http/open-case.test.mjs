@@ -144,3 +144,59 @@ test("open rejects anonymous, cross-origin, invalid and inaccessible commands wi
   await expectError(await post("/api/progress", { ...sent, expectedRevision: 1 }, cookie), 409, "STALE_PROGRESS");
   assert.equal((await (await read(viewPath, cookie)).json()).revision, 0);
 });
+
+test("enter and switch witnesses on the pinned owned attempt; duplicates return the latest view", async t => {
+  const owner = await account(t);
+  const other = await account(t);
+  const send = (input, cookie = owner.cookie) => post("/api/progress", input, cookie);
+  const act = (expectedRevision, action) => ({ caseId, actionId: randomUUID(), expectedRevision, action });
+  const select = witnessId => ({ type: "select-witness", witnessId });
+  const entered = { type: "enter-register" };
+  const first = await (await send(command())).json();
+  const id = first.outcome.attemptId;
+  const snapshot = () => JSON.parse(query(`SELECT state FROM readback.save_slots WHERE attempt_id = '${id}'`));
+  const legacy = snapshot();
+  assert.deepEqual(Object.keys(legacy).sort(), ["collected", "phase", "transcript", "turns"]);
+  await expectError(await send(act(1, select("nora"))), 400, "INVALID_INPUT");
+  const enter = act(1, entered);
+  await expectError(await send(enter, other.cookie), 409, "STALE_PROGRESS");
+  await expectError(await send(enter, ""), 401, "SESSION_EXPIRED");
+  const result = await (await send(enter)).json();
+  const state = { ...first.current.state, phase: "register", witnesses: data.characters.map(({ id, name, role }) => ({ id, name, role })) };
+  assert.deepEqual(result.current, { caseId, revision: 2, state });
+  const start = snapshot();
+  assert.deepEqual(start, { ...legacy, phase: "register", selectedWitnessId: null, unread: [], flags: data.initial_flags });
+  await expectError(await send(act(2, entered)), 400, "INVALID_INPUT");
+  for (const action of [select("unknown"), { ...select("june"), turns: 99 }, { type: "select-witness" }]) {
+    await expectError(await send(act(2, action)), 400, "INVALID_INPUT");
+  }
+
+  const choose = act(2, select("elias"));
+  const undoFailure = failReceipt(choose.actionId);
+  try {
+    await expectError(await send(choose), 503, "PROGRESS_UNAVAILABLE");
+    assert.deepEqual(snapshot(), start);
+    await expectError(await read(viewPath + "/receipts/" + choose.actionId, owner.cookie), 404, "RECEIPT_NOT_FOUND");
+  } finally { undoFailure(); }
+  const selected = await (await send(choose)).json();
+  assert.deepEqual(selected.current, { caseId, revision: 3, state: { ...state, selectedWitnessId: "elias" } });
+  assert.deepEqual(selected.outcome, { actionId: choose.actionId, attemptId: id, revision: 3, turnsCharged: 0, discovered: [] });
+  await expectError(await send(act(2, select("june"))), 409, "STALE_PROGRESS");
+  const switched = await (await send(act(3, select("june")))).json();
+  assert.deepEqual(switched.current, { caseId, revision: 4, state: { ...state, selectedWitnessId: "june" } });
+  assert.deepEqual(snapshot(), { ...start, selectedWitnessId: "june" });
+  assert.deepEqual((await (await send(act(4, select("june")))).json()).current, switched.current);
+  assert.deepEqual(await (await send(choose)).json(), { outcome: selected.outcome, current: switched.current });
+  const resume = viewPath + "/attempts/" + id + "/resume";
+  assert.deepEqual(await (await post(resume, {}, owner.cookie)).json(), { current: switched.current });
+  const formResume = await fetch(origin + resume, { method: "POST", headers: {
+    Origin: origin, Cookie: owner.cookie, "Content-Type": "application/x-www-form-urlencoded",
+  }, body: "", redirect: "manual" });
+  assert.equal(formResume.status, 303);
+  const landing = await read(formResume.headers.get("location"), owner.cookie);
+  assert.equal(landing.status, 200);
+  assert.equal(new URL(landing.url).pathname, "/interview");
+  await expectError(await post(resume, {}, other.cookie), 404, "RECORD_NOT_FOUND");
+  await expectError(await read(viewPath + "/receipts/" + choose.actionId, other.cookie), 404, "RECEIPT_NOT_FOUND");
+  assert.deepEqual((await (await read(viewPath, other.cookie)).json()).state, { phase: "unopened" });
+});

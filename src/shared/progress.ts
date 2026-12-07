@@ -78,3 +78,9 @@ export const errorStatuses = {
   ACTION_ID_REUSE: 409,
 } as const;
 export type ProgressError = { code: keyof typeof errorStatuses; message: string };
+
+export function casePath(phase: PlayerView["state"]["phase"]) {
+  if (phase === "register") return "/interview";
+  if (phase === "briefing") return "/briefing";
+  return "/profile";
+}

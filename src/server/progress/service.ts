@@ -4,7 +4,7 @@ import type { JSONValue, TransactionSql } from "postgres";
 import { northQuayCase } from "@/server/cases/north-quay";
 import { database } from "@/server/db/client";
 import { NORTH_QUAY_CASE, type ActionOutcome, type PlayerView, type ProgressError, type ProgressResponse } from "@/shared/progress";
-import { briefingView, openBriefing, type BriefingSave } from "./briefing";
+import { openBriefing, playerState, transition, type InvestigationSave } from "./investigation";
 
 export class ProgressFailure extends Error {
   constructor(readonly code: ProgressError["code"], message: string) { super(message); }
@@ -35,17 +35,25 @@ export function parseCommand(input: unknown): CommandInput {
   return { caseId, actionId, expectedRevision, action };
 }
 
-type Slot = { revision: number; attempt_id: string; case_version: string; state: BriefingSave };
+type Slot = { revision: number; attempt_id: string; case_version: string; state: InvestigationSave };
 type ReadClient = TransactionSql | ReturnType<typeof database>;
 
-export async function currentView(sql: ReadClient, owner: string, caseId: string): Promise<PlayerView> {
+async function readSlot(sql: ReadClient, owner: string, caseId: string) {
   requireCase(caseId);
   const [slot] = await sql<Slot[]>`
     SELECT revision, attempt_id, case_version, state FROM readback.save_slots
     WHERE account_id = ${owner} AND case_id = ${caseId}`;
+  return slot;
+}
+
+function view(caseId: string, slot?: Slot): PlayerView {
   return slot
-    ? { caseId, revision: slot.revision, state: briefingView(slot.attempt_id, slot.case_version, slot.state) }
+    ? { caseId, revision: slot.revision, state: playerState(slot.attempt_id, slot.case_version, slot.state) }
     : { caseId, revision: 0, state: { phase: "unopened" } };
+}
+
+export async function currentView(sql: ReadClient, owner: string, caseId: string): Promise<PlayerView> {
+  return view(caseId, await readSlot(sql, owner, caseId));
 }
 
 export async function receiptView(tx: TransactionSql, owner: string, caseId: string, actionId: string): Promise<ProgressResponse> {
@@ -68,21 +76,26 @@ export async function applyCommand(tx: TransactionSql, owner: string, command: C
     SELECT expected_revision = ${expectedRevision}::bigint AND action = ${tx.json(action)} AS matches, outcome
     FROM readback.action_receipts WHERE account_id = ${owner} AND case_id = ${caseId} AND action_id = ${actionId}`;
   if (receipt && !receipt.matches) throw new ProgressFailure("ACTION_ID_REUSE", "This action ID has already been used with different input.");
-  const current = await currentView(tx, owner, caseId);
-  if (receipt) return { outcome: receipt.outcome, current };
-  if (current.revision !== expectedRevision) throw new ProgressFailure("STALE_PROGRESS", "Case progress changed. Refresh your view.");
-  if (action.type !== "open" || Object.keys(action).length !== 1 || current.state.phase !== "unopened") {
-    throw new ProgressFailure("INVALID_INPUT", "This action is unavailable.");
-  }
+  const slot = await readSlot(tx, owner, caseId);
+  if (receipt) return { outcome: receipt.outcome, current: view(caseId, slot) };
+  const revisionBefore = slot?.revision ?? 0;
+  if (revisionBefore !== expectedRevision) throw new ProgressFailure("STALE_PROGRESS", "Case progress changed. Refresh your view.");
 
-  const attemptId = randomUUID();
-  const version = northQuayCase().version;
-  const state = openBriefing();
-  const revision = current.revision + 1;
-  await tx`INSERT INTO readback.save_slots (account_id, case_id, revision, attempt_id, case_version, state)
-    VALUES (${owner}, ${caseId}, ${revision}, ${attemptId}, ${version}, ${tx.json({ ...state })})`;
+  const attemptId = slot?.attempt_id ?? randomUUID();
+  const version = slot?.case_version ?? northQuayCase().version;
+  const state = slot ? transition(version, slot.state, action)
+    : action.type === "open" && Object.keys(action).length === 1 ? openBriefing() : null;
+  if (!state) throw new ProgressFailure("INVALID_INPUT", "This action is unavailable.");
+  const revision = state === slot?.state ? revisionBefore : revisionBefore + 1;
+  if (!slot) {
+    await tx`INSERT INTO readback.save_slots (account_id, case_id, revision, attempt_id, case_version, state)
+      VALUES (${owner}, ${caseId}, ${revision}, ${attemptId}, ${version}, ${tx.json(state)})`;
+  } else if (revision !== revisionBefore) {
+    await tx`UPDATE readback.save_slots SET revision = ${revision}, state = ${tx.json(state)}
+      WHERE account_id = ${owner} AND case_id = ${caseId}`;
+  }
   const outcome: ActionOutcome = { actionId, attemptId, revision, turnsCharged: 0, discovered: [] };
   await tx`INSERT INTO readback.action_receipts (account_id, case_id, action_id, expected_revision, action, outcome)
     VALUES (${owner}, ${caseId}, ${actionId}, ${expectedRevision}, ${tx.json(action)}, ${tx.json({ ...outcome })})`;
-  return { outcome, current: { caseId, revision, state: briefingView(attemptId, version, state) } };
+  return { outcome, current: { caseId, revision, state: playerState(attemptId, version, state) } };
 }
