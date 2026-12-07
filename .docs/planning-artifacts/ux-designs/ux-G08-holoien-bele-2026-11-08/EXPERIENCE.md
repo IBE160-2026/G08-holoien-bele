@@ -26,7 +26,7 @@ Each account has one save per case. Resume returns to the briefing until the pla
 
 ## Playtest boundary
 
-Registration and sign-in simulate the account screens using a fictional username and a shared demo password. Progress is stored in this browser. Production authentication, server-side ownership and concurrent-save enforcement, PostgreSQL persistence, clean-checkout Docker Compose evaluation and Vercel/Supabase previews remain application delivery requirements. This local UI exercise provides no deployment or production-security acceptance evidence.
+Registration and sign-in simulate the account screens using a fictional username and a shared demo password. Progress is stored in this browser. Verify application authentication, server-side ownership and concurrent-save enforcement, and PostgreSQL persistence in the clean-checkout Docker Compose stack.
 
 ## Evidence discovery feedback
 
@@ -50,4 +50,4 @@ Production interfaces must expose the [PRD reliability and session states](../..
 
 Ship The North Quay File as the sole authored case. Identify each case by a stable ID and version. Load its cast, evidence, exchanges, budget, hints and proof rules from its definition so another authored case can use the same screens and engine. Architecture owns authoritative saves, case-version compatibility, safe retries after uncertain accusation responses, and rejection of stale writes after replay. Test case isolation with a second fixture in development.
 
-Three people outside the team play without coaching. Observe which controls they use, whether they notice and open new evidence, and how they explain their verdict before revealing the solution. When at least two encounter the same confusion, revise the affected control, cue, interaction or wording and retest it. Record observations, changes and retest outcomes. Completion time and prior genre experience are outside the evaluation. Check the cue with sound enabled and muted. Production acceptance includes Chrome/Edge at normal and doubled zoom, 360×800 mobile, and separate Compose and hosted checks.
+Three people outside the team play without coaching. Observe which controls they use, whether they notice and open new evidence, and how they explain their verdict before revealing the solution. When at least two encounter the same confusion, revise the affected control, cue, interaction or wording and retest it. Record observations, changes and retest outcomes. Completion time and prior genre experience are outside the evaluation. Check the cue with sound enabled and muted. Run browser acceptance in Docker Compose with desktop Chrome and Edge at normal and doubled zoom and Chrome mobile emulation at 360×800.

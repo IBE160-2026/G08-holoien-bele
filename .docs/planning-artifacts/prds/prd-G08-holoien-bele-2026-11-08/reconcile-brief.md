@@ -1,5 +1,7 @@
 # Brief reconciliation
 
+This records the November 8 comparison. See [NFR-3](prd.md#cross-cutting-requirements) for the current delivery policy.
+
 - **Source:** `.docs/planning-artifacts/briefs/brief-G08-holoien-bele-2026-09-16/brief.md` (updated 2026-11-08)
 - **Compared with:** this workspace's `prd.md` and `addendum.md`
 - **Result:** No material source requirement is missing or contradicted.

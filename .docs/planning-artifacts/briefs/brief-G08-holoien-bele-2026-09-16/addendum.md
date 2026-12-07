@@ -1,6 +1,6 @@
 # Readback supporting context
 
-Updated 2026-12-03. This addendum supports the current [product brief](brief.md). Earlier proposals are preserved in the decision history.
+Updated 2026-12-07. This addendum supports the current [product brief](brief.md). Earlier proposals are preserved in the decision history.
 
 ## Sources and course requirements
 
@@ -24,7 +24,7 @@ To address the teacher's request for a clearer player problem, the team position
 
 The user supplied a screenshot of the teacher's announcement, "Publisering av nettsiden", published 29 October. It describes Vercel installation across the course GitHub organization, automatic deployments from `main` and separate PR previews. Vercel is the publishing service supported by the course. One group member creates and owns one project for the repository; put its deployment address in the README. Other members can use GitHub deployment status and links.
 
-Supabase and Neon are examples for configuring database environment variables, not mandated providers. The announcement does not explicitly make public hosting a submission requirement. The team nevertheless retains Vercel and Supabase for development and deployment testing alongside required local Compose delivery. Runtime compatibility, quotas and configuration need checking during architecture and setup; no provider capabilities or current free-tier limits are assumed here.
+The announcement presents Supabase and Neon as examples for configuring database environment variables. The project uses Vercel and Supabase for production publishing. Development and PR verification use Docker Compose with local PostgreSQL.
 
 ## Agreed gameplay rules
 
@@ -60,7 +60,7 @@ No case generator, variation validator, live model or prompt-validation pipeline
 
 ## Data, authentication and environments
 
-Use PostgreSQL locally and Supabase PostgreSQL for hosted development/testing. Store accounts and password hashes, login sessions, attempt ownership, case identity/facts as needed, remaining turns, transcripts, discovered evidence, character state, accusations and results. Determine ownership from the authenticated session and enforce it on reads and writes. Use an established authentication library or framework; Supabase Auth is not part of the agreed design.
+Use PostgreSQL in Docker Compose and Supabase PostgreSQL in production. Store accounts and password hashes, login sessions, attempt ownership, case identity/facts as needed, remaining turns, transcripts, discovered evidence, character state, accusations and results. Determine ownership from the authenticated session and enforce it on reads and writes. Use an established authentication library or framework; Supabase Auth is not part of the agreed design.
 
 Players use usernames and passwords. Email verification, social login and email-based password recovery remain outside scope. The database supports gameplay and resumption, not merely a chat archive. Test login/logout, persistence, cross-user access and clean initialization.
 
@@ -70,11 +70,11 @@ A single `docker-compose.yml` must start the complete frontend, backend, Postgre
 
 The documented command is `docker compose up --build` after any documented local configuration. Required gameplay needs no OpenRouter key, Supabase account or other paid/external service account. Installing/building dependencies may require network access; there is no requirement for local AI inference.
 
-### Hosted development and testing
+### PR verification and production publishing
 
-Use Vercel for the main-branch deployment and PR previews, with Supabase as hosted PostgreSQL. Preserve the same application code, schema and gameplay across environments. Local and hosted installations have separate accounts and progress; synchronization is outside scope. Choose the framework and backend arrangement to support both Compose and Vercel rather than assume that Compose itself deploys to Vercel.
+Verify application changes in Docker Compose with local PostgreSQL. Publish from `main` on Vercel with Supabase PostgreSQL. Preserve the same application code, schema and gameplay across environments. Local and production installations have separate accounts and progress.
 
-Keep one backend implementation. Architecture must resolve runtime compatibility, database connections, schema migrations, session settings and how preview/test data is separated from the main deployment. Infrastructure and hosting must use free services. These are planning decisions, not completed integrations.
+Keep one backend implementation. Architecture covers runtime compatibility, database connections, schema migrations and session settings. Infrastructure and hosting must use free services.
 
 ### Configuration and repository organisation
 

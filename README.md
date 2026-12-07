@@ -11,14 +11,14 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 ## Lokal utvikling og evaluering
 
-Docker Compose er hovedløpet for lokal utvikling og for lærerens evaluering.
+Docker Compose brukes til lokal utvikling, PR-testing og lærerens evaluering.
 Målet er at `docker compose up --build` fra en ren utsjekk starter hele
 applikasjonen med lokal PostgreSQL, oppretter skjemaet og gjør saken spillbar
 uten skykonto, skynøkler eller separat installasjon av appens kjøremiljø. Oppsett
 og trinnvis kjøreveiledning kommer med grunnoppsettet (F01).
 
-Vercel brukes til publisering og PR-forhåndsvisning med Supabase som driftet
-database. Se [kravene til lokal og driftet kjøring](.docs/planning-artifacts/prds/prd-G08-holoien-bele-2026-11-08/prd.md#cross-cutting-requirements).
+Produksjonsversjonen publiseres fra `main` på Vercel med Supabase som driftet
+database. Se [kravene til lokal kjøring og publisering](.docs/planning-artifacts/prds/prd-G08-holoien-bele-2026-11-08/prd.md#cross-cutting-requirements).
 
 ## Samarbeid
 

@@ -1,9 +1,9 @@
 # Hosting setup
 
-Docker Compose with local PostgreSQL is the primary path for development and
+Use Docker Compose with local PostgreSQL for development, PR verification and
 teacher evaluation. Its full core flow must work from a clean checkout without
-hosted accounts or credentials. This guide records Vercel and Supabase setup for
-the hosted application and PR previews. See the [README](../README.md#lokal-utvikling-og-evaluering)
+hosted accounts or credentials. This guide records production publishing from
+`main` on Vercel with the existing Supabase project. See the [README](../README.md#lokal-utvikling-og-evaluering)
 for local delivery and the [team register](team-work.md#task-register) for F01 and I01.
 
 ## Setup status
@@ -46,9 +46,8 @@ Before the first application deployment:
 
 1. Check Supabase availability and verify connectivity again if the project has paused since the November 30 restore.
 2. Once F01 provides the app, set its actual framework, root directory, build/output settings and required environment variables. Keep database access server-side.
-3. Set up separate test data/connection for Preview within the free budget; do not copy the Production secret to every PR by default.
-4. Clear the Ignored Build Step and restore automatic Git deployments when ready. Coordinate resuming Production traffic with the first application deployment.
-5. Verify the application and a PR preview, then add the observed production URL to README. Project creation and a saved secret are not a working application deployment.
+3. Keep `DATABASE_URL` scoped to Production. Configure the Git integration to deploy only `main` before lifting the current build hold. Coordinate resuming Production traffic with the first application deployment.
+4. Smoke-test the deployed application and its database connection, then add the verified production URL to the README.
 
 ## Supabase inactivity emails and current state
 
@@ -81,17 +80,16 @@ GitHub repository membership does not automatically grant Supabase dashboard acc
 
 The supplied teacher announcement says to put keys and database addresses under Vercel **Settings > Environment Variables**, keep local values in an ignored `.env` file, and never commit passwords/API keys/database connection strings. It warns that `VITE_` and `NEXT_PUBLIC_` variables are browser-visible. It does not specify a shared password vault or automatic database migration workflow.
 
-Recommended minimal setup for this database-only application:
+Configuration for local verification and production publishing.
 
 | Where | Configuration | Who sets it |
 |---|---|---|
 | Git repository | Blank `.env.example`, setup documentation and future migration files | Both developers through task PRs |
-| Each developer machine | Ignored `.env` with a private `DATABASE_URL` | Each developer |
+| Local development and PR checks | Local PostgreSQL through Compose | F01 setup |
 | Vercel Production | Server-only `DATABASE_URL` stored as a Secret for the future application | Daniel as Vercel project owner |
-| Future Vercel Preview | Its own test database connection; no production data | Daniel after preview separation is agreed |
-| GitHub Actions | Local disposable database for tests; no hosted DB secret currently needed | F01 CI setup |
+| GitHub Actions | Disposable Compose PostgreSQL database for tests | F01 CI setup |
 
-For local hosted-database testing, copy the template only if `.env` does not exist:
+For troubleshooting the production database connection, copy the template only if `.env` does not exist:
 
 ```powershell
 if (-not (Test-Path -LiteralPath .env)) {
@@ -107,7 +105,7 @@ For Daniel's first local client test, an ignored `.env` has been created from th
 
 The official `postgres:17-alpine` Docker image is cached for a disposable PostgreSQL client test (`psql` 17.11 verified). It is only a client for the hosted database in this check; no local database server or volume was created. Daniel saved the private URI/password in `.env`; the agent added the missing `sslmode=require` option without displaying the secret. Session-pooler authentication and read-only `SELECT 1` passed from this machine, and psql's `\conninfo` reported TLS 1.3. Database-side `pg_stat_ssl` is not the client-to-pooler TLS check; use the client's connection information for this hop. No tables or application data changed, and test containers used `--rm`. This does not establish that the future backend loads `.env` correctly.
 
-Vercel signup, repository linking and the Production `DATABASE_URL` secret are now configured. Pushing code to GitHub does not upload local `.env` values. Keep the current shared hosted database to disposable development/test data until production/preview separation is established. Do not enable paid database branching or provision another project as an implicit part of onboarding.
+Vercel signup, repository linking and the Production `DATABASE_URL` secret are configured. Keep the hosted connection scoped to production publishing. Run development and PR checks against the local Compose database.
 
 ## Local tool setup
 
@@ -124,11 +122,10 @@ After pulling this setup branch (or main after its PR merges), Daniel and Jakob 
 ## Remaining verification
 
 - Recheck Supabase availability and database connectivity before the first application deployment.
-- Configure the actual app and re-enable automatic Git deployments only when ready.
-- R01/F01 app framework, server-only environment contract, migration process and preview data separation.
+- Configure the app and enable `main`-only production deployment when ready.
+- Implement the server-only environment contract and migration process in F01.
 - Runtime connection from the deployed application, account isolation and persisted progress.
-- Production URL in README and working per-PR preview.
-- Actual local/Vercel backend connection test; the independent local PostgreSQL client connection is verified.
+- Record the verified production URL in the README.
 
 ## References
 

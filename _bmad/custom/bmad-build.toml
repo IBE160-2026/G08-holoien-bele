@@ -1,4 +1,4 @@
 [workflow]
 persistent_facts = [
-  "Docker Compose is Skarmory's primary local development and teacher evaluation path (NFR-2). For affected application changes, put the Compose requirement and verification in the implementation handoff. Verify startup and the affected flow using local PostgreSQL without hosted credentials, and record actual results or limitations. Check Vercel and Supabase independently when hosted behaviour is affected (NFR-3).",
+  "Use Docker Compose for Skarmory's local development, PR verification and teacher evaluation (NFR-2). For affected application changes, verify startup and the affected flow using local PostgreSQL without hosted credentials. Record the commands, results and limitations in the implementation handoff and PR. Verify Vercel and Supabase when publishing a production release from main (NFR-3).",
 ]

@@ -42,7 +42,7 @@ Players register with a username and password. Each account has one save per cas
 
 PostgreSQL stores accounts, login sessions and the state needed to resume and assess attempts. Use an established authentication framework or library. The fullstack website and local PostgreSQL must start through one `docker-compose.yml`, including required initialization and case data, without separately installed application runtimes or database software. Document any configuration; the local game must run without external service credentials.
 
-Retain Vercel with Supabase PostgreSQL for development and deployment testing, including main-branch deployments and PR previews. Keep the same application code and database schema across local and hosted environments; installations need not share accounts or saves. Infrastructure and hosting must use free services. Local Compose delivery remains required independently of hosted availability. Architecture will resolve hosting compatibility and environment configuration.
+Use Docker Compose with local PostgreSQL for pre-deployment testing. Publish production from `main` on Vercel with Supabase PostgreSQL on the free tier. Both environments use the same application code and schema and have independent accounts and saves. The [PRD](../../prds/prd-G08-holoien-bele-2026-11-08/prd.md#cross-cutting-requirements) defines the delivery requirements.
 
 ## Success criteria and playtesting
 
