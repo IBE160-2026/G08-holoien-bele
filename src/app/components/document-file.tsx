@@ -90,7 +90,7 @@ export function DocumentFile({ evidence, title = "Case documents", ref, canOpen 
       {cardId === null && <DocumentList evidence={evidence} canOpen={canOpen} onOpen={(_, next) => changeDocument(next)} />}
       {card && comparison && <div className="reader-actions">
         <button type="button" className="document-control" onClick={() => changeDocument(null)}>Change document</button>
-        {terms?.cost === 0 && <button type="button" className="document-control" onClick={() => {
+        {terms?.previousLine !== undefined && <button type="button" className="document-control" onClick={() => {
           close();
           if (terms.previousLine !== undefined) comparison.onReview(terms.previousLine);
         }}>Read previous response free</button>}

@@ -4,7 +4,7 @@ import type { JSONValue, TransactionSql } from "postgres";
 import { northQuayCase } from "@/server/cases/north-quay";
 import { database } from "@/server/db/client";
 import { NORTH_QUAY_CASE, type ActionOutcome, type PlayerView, type ProgressError, type ProgressResponse } from "@/shared/progress";
-import { openBriefing, playerState, transition, type InvestigationSave } from "./investigation";
+import { openBriefing, playerState, registerHint, transition, type InvestigationSave } from "./investigation";
 
 export class ProgressFailure extends Error {
   constructor(readonly code: ProgressError["code"], message: string) { super(message); }
@@ -54,6 +54,15 @@ function view(caseId: string, slot?: Slot): PlayerView {
 
 export async function currentView(sql: ReadClient, owner: string, caseId: string): Promise<PlayerView> {
   return view(caseId, await readSlot(sql, owner, caseId));
+}
+
+export async function hintForAttempt(tx: TransactionSql, owner: string, caseId: string, attemptId: string, revision: number) {
+  const slot = await readSlot(tx, owner, caseId);
+  if (!slot || slot.attempt_id !== attemptId || slot.state.phase !== "register") {
+    throw new ProgressFailure("RECORD_NOT_FOUND", "Case file unavailable.");
+  }
+  if (slot.revision !== revision) throw new ProgressFailure("STALE_PROGRESS", "Case progress changed. Refresh your view.");
+  return { hint: registerHint(slot.case_version, slot.state) };
 }
 
 export async function receiptView(tx: TransactionSql, owner: string, caseId: string, actionId: string): Promise<ProgressResponse> {

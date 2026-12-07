@@ -58,6 +58,7 @@ test("the deflection replays until upgraded, the admission replays thereafter, a
   assert.equal(confront(data, first, "nora", "E4"), first);
   const ready = ["J-Q2", "C-nora-E3"].reduce(play, first);
   assert.equal(confront(data, { ...ready, turns: 0 }, "nora", "E4"), null);
+  assert.deepEqual(presentationTerms(data.confrontations, { ...ready, turns: 0 }, "E4"), { cost: 1, previousLine: 1 });
   const admission = play(ready, "C-nora-E4");
   assert.equal(admission.turns, 7);
   assert.deepEqual(admission.transcript.slice(0, -1), ready.transcript);

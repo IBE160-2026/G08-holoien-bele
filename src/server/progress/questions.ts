@@ -13,6 +13,16 @@ function qualifies(save: RegisterSave, required: string[]) {
   return required.every(key => save.collected.includes(key) || save.flags.includes(key));
 }
 
+export function selectHint(rules: CaseData["hint_rules"], save: RegisterSave): string {
+  const tokens = new Set([...save.collected, ...save.flags]);
+  const rule = rules.find(candidate =>
+    (candidate.turns_eq === null || candidate.turns_eq === save.turns)
+    && candidate.requires_all.every(token => tokens.has(token))
+    && candidate.requires_none.every(token => !tokens.has(token)));
+  if (!rule) throw new Error("Case has no matching hint");
+  return rule.text;
+}
+
 export function availableQuestions(questions: Question[], save: RegisterSave): ActiveView["questions"] {
   return questions.filter(q => q.character_id === save.selectedWitnessId && qualifies(save, q.requires_all))
     .map(q => ({ id: q.id, prompt: q.prompt, cost: save.transcript.some(line => line.questionId === q.id) ? 0 : 1 }));
@@ -53,7 +63,12 @@ function presentation(pairs: Confrontation[], save: RegisterSave, evidenceId: st
 export function presentationTerms(pairs: Confrontation[], save: RegisterSave, evidenceId: string) {
   const offer = presentation(pairs, save, evidenceId);
   if (!offer) return undefined;
-  return offer.previous ? { cost: 0 as const, previousLine: offer.previous.line } : { cost: 1 as const };
+  if (offer.previous) return { cost: 0 as const, previousLine: offer.previous.line };
+  // A new branch still costs a turn. At exhaustion, link to the saved
+  // exchange independently so reading it never invokes that branch.
+  const historical = save.turns === 0 && save.transcript.findLast(entry =>
+    entry.witnessId === save.selectedWitnessId && entry.evidenceId === evidenceId);
+  return historical ? { cost: 1 as const, previousLine: historical.line } : { cost: 1 as const };
 }
 
 export function confront(data: CaseData, save: RegisterSave, witnessId: unknown, evidenceId: unknown): RegisterSave | null {
