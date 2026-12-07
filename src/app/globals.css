@@ -33,3 +33,30 @@ h1 { margin: 0; font: bold clamp(2.1rem, 6vw, 4rem)/1.1 Georgia, serif; }
   margin: .5rem;
   transform: none;
 }
+.primary-action {
+  display: inline-block;
+  margin-top: 1.5rem;
+  padding: .7rem 1.2rem;
+  border: 2px solid #171717;
+  background: #171717;
+  color: white;
+  font: 600 1rem/1.4 system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.primary-action:disabled { opacity: .65; cursor: wait; }
+.account-form { margin-top: 1.75rem; max-width: 34rem; }
+.account-form > div + div { margin-top: 1.25rem; }
+.account-form label { display: block; font-weight: 650; }
+.account-form input {
+  display: block;
+  width: 100%;
+  margin-top: .35rem;
+  padding: .65rem;
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid #666;
+}
+.account-form p { margin: .45rem 0 0; font-size: 1rem; line-height: 1.5; }
+.account-form .field-error { color: #8b2020; font-weight: 600; }
