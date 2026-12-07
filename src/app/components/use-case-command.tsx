@@ -27,6 +27,7 @@ export function useCaseCommand(owner: string, revision: number, onCurrent?: (cur
   function remember(command: ProgressCommand) {
     pending.current = command;
     setRetryLabel(command.action.type === "open" ? "Retry open case"
+      : command.action.type === "restart" ? "Retry restart"
       : command.action.type === "select-witness" ? "Retry witness selection" : "Retry original action");
   }
 
