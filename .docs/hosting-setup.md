@@ -46,7 +46,7 @@ Before the first application deployment:
 
 1. Check Supabase availability and verify connectivity again if the project has paused since the November 30 restore.
 2. Once F01 provides the app, set its actual framework, root directory, build/output settings and required environment variables. Keep database access server-side.
-3. Keep `DATABASE_URL` scoped to Production. Configure the Git integration to deploy only `main` before lifting the current build hold. Coordinate resuming Production traffic with the first application deployment.
+3. Keep `DATABASE_URL` scoped to Production. The [Git deployment rules](../vercel.json) allow automatic deployments from `main` only. Vercel PR comments are disabled in the project's Git settings. Coordinate lifting the build hold and resuming Production traffic with the first application deployment.
 4. Smoke-test the deployed application and its database connection, then add the verified production URL to the README.
 
 ## Supabase inactivity emails and current state
