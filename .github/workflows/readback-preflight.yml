@@ -1,0 +1,16 @@
+name: Readback runner preflight
+on:
+  push:
+    branches: [codex/f01-ci-preflight]
+    paths: [.github/workflows/readback-preflight.yml]
+permissions: {}
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check Linux engine and Compose
+        run: |
+          docker info --format '{{.OSType}} {{.ServerVersion}}'
+          docker compose version
+          docker run --rm node:24-alpine node --version
