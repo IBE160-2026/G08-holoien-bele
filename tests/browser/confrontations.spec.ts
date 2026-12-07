@@ -41,7 +41,7 @@ async function play(page: Page, action: string, turns: number) {
     await present.press("Enter");
     await page.getByRole("button", { name: "Confirm presentation · 1 turn" }).press("Enter");
   }
-  await expect(page.getByRole("region", { name: "Turn budget" })).toHaveText(turns + " turns remaining");
+  await expect(page.getByRole("region", { name: "Turn budget" }).locator("strong")).toHaveText(turns + " turns remaining");
 }
 async function repeatPayment(page: Page) {
   const before = await read(page);

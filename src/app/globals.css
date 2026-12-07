@@ -100,7 +100,7 @@ h1 { margin: 0; font: bold clamp(2.1rem, 6vw, 4rem)/1.1 Georgia, serif; }
 
 main:has(.game-bar) { max-width: 75rem; margin-block: 1rem 3rem; }
 html:has(.game-bar) { scroll-padding-top: 5rem; }
-.game-bar { position: sticky; top: 0; z-index: 1; padding: .7rem 1rem; margin-bottom: 1rem; border-bottom: 3px solid; background: #fafafa; }
+.game-bar { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; position: sticky; top: 0; z-index: 1; padding: .7rem 1rem; margin-bottom: 1rem; border-bottom: 3px solid; background: #fafafa; }
 .game-bar strong { font: bold clamp(1.4rem, 3vw, 2rem)/1.2 Georgia, serif; font-variant-numeric: tabular-nums; }
 .register-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 29%); align-items: start; gap: 1.25rem; overflow-wrap: anywhere; }
 .transcript-sheet { padding: clamp(1.25rem, 4vw, 3rem); border-left: .6rem dotted #d7d7d7; box-shadow: 3px 4px #aaa; background: white; }

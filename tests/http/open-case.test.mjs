@@ -3,6 +3,8 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { query } from "../support/compose-db.mjs";
+import { sessionFixture } from "../support/session-clock.mjs";
+import { exhaustWithDeflection } from "../support/exhausted-register.mjs";
 import { failReceipt } from "../support/receipt-failure.mjs";
 
 const origin = "http://127.0.0.1:3000";
@@ -340,4 +342,85 @@ test("an admission and its discovery commit once across concurrent sessions, rol
   const exhausted = await get();
   await expectError(await send(envelope(confront("E5"))), 400, "INVALID_INPUT");
   assert.deepEqual((await (await send(envelope(confront("E4")))).json()).current, exhausted);
+});
+
+test("hint requests disclose one authored text, refresh only accepted activity and leave the owned slot and receipts intact", async t => {
+  const owner = await account(t);
+  const other = await account(t);
+  const opened = await (await post("/api/progress", command(), owner.cookie)).json();
+  const path = viewPath + "/attempts/" + opened.outcome.attemptId + "/hint";
+  const send = (revision, cookie = owner.cookie) => post(path, { expectedRevision: revision }, cookie);
+  await expectError(await send(1), 404, "RECORD_NOT_FOUND");
+  const entered = await (await post("/api/progress", {
+    ...command(), expectedRevision: 1, action: { type: "enter-register" },
+  }, owner.cookie)).json();
+  const revision = entered.current.revision;
+  const session = sessionFixture(owner.cookie.split("=")[1]);
+  session.age(60, 29);
+  const initialClock = session.clock();
+  const snapshot = () => query(`SELECT to_jsonb(s) FROM readback.save_slots s WHERE attempt_id = '${opened.outcome.attemptId}';
+    SELECT to_jsonb(r) FROM readback.action_receipts r WHERE account_id = (SELECT id FROM readback.accounts WHERE username_key = '${owner.username}') ORDER BY action_id`);
+  const before = snapshot();
+  await expectError(await send(revision, other.cookie), 404, "RECORD_NOT_FOUND");
+  await expectError(await send(revision, ""), 401, "SESSION_EXPIRED");
+  await expectError(await post(path, { expectedRevision: revision }, owner.cookie, "https://other.invalid"), 403, "INVALID_ORIGIN");
+  await expectError(await send(1), 409, "STALE_PROGRESS");
+  await expectError(await post(path, { expectedRevision: revision, flags: ["nora_confessed"] }, owner.cookie), 400, "INVALID_INPUT");
+  assert.equal((await read(path, owner.cookie)).status, 405);
+  assert.deepEqual(session.clock(), initialClock);
+
+  for (let i = 0; i < 2; i++) {
+    const response = await send(revision);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("cache-control"), /no-store/);
+    assert.deepEqual(await response.json(), { hint: data.hint_rules.find(rule => rule.id === "H-landing").text });
+  }
+  const [issued, active] = session.clock();
+  assert.equal(issued, initialClock[0]);
+  assert.ok(Date.parse(active) > Date.parse(initialClock[1]));
+  session.age(60, 31);
+  const expired = session.clock();
+  await expectError(await send(revision), 401, "SESSION_EXPIRED");
+  assert.deepEqual(session.clock(), expired);
+  assert.equal(snapshot(), before);
+});
+
+test("zero turns allow historical review and ordinary document reads while rejecting new exchanges", async t => {
+  const { cookie } = await account(t);
+  let revision = 0;
+  const act = action => post("/api/progress", { ...command(), expectedRevision: revision, action }, cookie);
+  async function accept(action) {
+    const response = await act(action);
+    assert.equal(response.status, 200);
+    const { current } = await response.json();
+    revision = current.revision;
+    return current;
+  }
+  await accept({ type: "open" });
+  const empty = await exhaustWithDeflection(accept);
+  const { attemptId, transcript } = empty.state;
+  const payment = empty.state.evidence.find(card => card.id === "E4");
+  assert.equal(empty.state.turns, 0);
+  assert.equal(empty.state.phase, "register");
+  assert.equal(transcript.length, 12);
+  const saved = transcript.find(row => row.witnessId === "nora" && row.evidenceId === "E4");
+  assert.equal(saved.answer, data.confrontations.find(pair => pair.id === "C-nora-E4").responses[1].text);
+  assert.deepEqual(payment.presentation, { cost: 1, previousLine: saved.line });
+  const snapshot = () => query(`SELECT to_jsonb(s) FROM readback.save_slots s WHERE attempt_id = '${attemptId}'`);
+  const before = snapshot();
+  const hint = await post(viewPath + "/attempts/" + attemptId + "/hint", { expectedRevision: revision }, cookie);
+  assert.deepEqual(await hint.json(), { hint: data.hint_rules[0].text });
+  assert.deepEqual(await accept({ type: "ask", witnessId: "nora", questionId: "N-Q1" }), empty);
+  assert.deepEqual(await accept({ type: "confront", witnessId: "nora", evidenceId: "E3" }), empty);
+  await expectError(await act({ type: "ask", witnessId: "nora", questionId: "N-Q4" }), 400, "INVALID_INPUT");
+  await expectError(await act({ type: "confront", witnessId: "nora", evidenceId: "E4" }), 400, "INVALID_INPUT");
+  assert.equal(snapshot(), before);
+  assert.equal(payment.unread, true);
+  const marked = await accept({ type: "read-evidence", evidenceId: "E4" });
+  const expected = structuredClone(empty);
+  expected.revision++;
+  expected.state.evidence.find(card => card.id === "E4").unread = false;
+  assert.deepEqual(marked, expected);
+  assert.deepEqual(await accept({ type: "read-evidence", evidenceId: "E4" }), marked);
+  assert.deepEqual(await (await read(viewPath, cookie)).json(), marked);
 });

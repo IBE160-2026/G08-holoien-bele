@@ -45,7 +45,7 @@ test("warm confirmed admissions and opening unread evidence meet NFR-6 including
   async function commit() {
     await page.keyboard.press("Enter");
     await expect(page.getByRole("complementary", { name: "Filing slip" })).toContainText(card.title);
-    await expect(page.getByRole("region", { name: "Turn budget" })).toHaveText("8 turns remaining");
+    await expect(page.getByRole("region", { name: "Turn budget" }).locator("strong")).toHaveText("8 turns remaining");
     await expect(openAdmission).toBeEnabled();
   }
   async function review() {

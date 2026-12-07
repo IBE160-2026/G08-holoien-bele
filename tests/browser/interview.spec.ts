@@ -31,7 +31,7 @@ async function checkLayout(page: Page) {
 test("fresh and resumed register preserve the cast, free selection, budget and document reader", async ({ page, player }) => {
   const briefing = await enter(page);
   const budget = page.getByRole("region", { name: "Turn budget" });
-  await expect(budget).toHaveText("12 turns remaining");
+  await expect(budget.locator("strong")).toHaveText("12 turns remaining");
   expect(await budget.evaluate(el => getComputedStyle(el).position)).toBe("sticky");
   const witnesses = page.getByRole("group", { name: "Interviewees" });
   await expect(witnesses.getByRole("button", { pressed: false })).toHaveCount(3);
@@ -48,7 +48,7 @@ test("fresh and resumed register preserve the cast, free selection, budget and d
     await expect(button).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByRole("region", { name: "Transcript" }).getByRole("heading", { name })).toBeVisible();
     await expect(page.getByText("No testimony recorded.")).toBeVisible();
-    await expect(budget).toHaveText("12 turns remaining");
+    await expect(budget.locator("strong")).toHaveText("12 turns remaining");
   }
   const rules = page.getByRole("navigation", { name: "Case utilities" }).getByRole("button", { name: "Rules" });
   await rules.press("Enter");

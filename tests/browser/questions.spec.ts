@@ -120,7 +120,7 @@ test("missing, lost, replayed and stale question requests retain their saved his
   await expect(first).toContainText("Read again free");
   expect(envelopes[1]).toEqual(envelopes[0]);
   await question(page, "Can you check Elias").press("Enter");
-  await expect(page.getByRole("region", { name: "Turn budget" })).toHaveText("10 turns remaining");
+  await expect(page.getByRole("region", { name: "Turn budget" }).locator("strong")).toHaveText("10 turns remaining");
   await expect(page.getByRole("complementary", { name: "Filing slip" })).toHaveCount(0);
   await expect(page.getByText("New", { exact: true })).toHaveCount(2);
   expect(await plays(page)).toBe(0);
@@ -133,7 +133,7 @@ test("missing, lost, replayed and stale question requests retain their saved his
   await question(page, "Who could enter").press("Enter");
   await expect(page.getByRole("status")).toContainText("Case progress changed");
   await page.getByRole("link", { name: "Refresh case" }).click();
-  await expect(page.getByRole("region", { name: "Turn budget" })).toHaveText("9 turns remaining");
+  await expect(page.getByRole("region", { name: "Turn budget" }).locator("strong")).toHaveText("9 turns remaining");
   await expect(question(page, "Who could enter")).toContainText("1 turn");
   expect((await (await page.request.get(viewPath)).json()).state.transcript).toHaveLength(3);
   expect(await plays(page)).toBe(0);
