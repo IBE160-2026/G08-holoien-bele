@@ -180,12 +180,13 @@ test("enter and switch witnesses on the pinned owned attempt; duplicates return 
   } finally { undoFailure(); }
   const openings = witness => data.questions.filter(q => q.character_id === witness && !q.requires_all.length)
     .map(q => ({ id: q.id, prompt: q.prompt, cost: 1 }));
+  const priced = state.evidence.map(item => ({ ...item, presentation: { cost: 1 } }));
   const selected = await (await send(choose)).json();
-  assert.deepEqual(selected.current, { caseId, revision: 3, state: { ...state, selectedWitnessId: "elias", questions: openings("elias") } });
+  assert.deepEqual(selected.current, { caseId, revision: 3, state: { ...state, evidence: priced, selectedWitnessId: "elias", questions: openings("elias") } });
   assert.deepEqual(selected.outcome, { actionId: choose.actionId, attemptId: id, revision: 3, turnsCharged: 0, discovered: [] });
   await expectError(await send(act(2, select("june"))), 409, "STALE_PROGRESS");
   const switched = await (await send(act(3, select("june")))).json();
-  assert.deepEqual(switched.current, { caseId, revision: 4, state: { ...state, selectedWitnessId: "june", questions: openings("june") } });
+  assert.deepEqual(switched.current, { caseId, revision: 4, state: { ...state, evidence: priced, selectedWitnessId: "june", questions: openings("june") } });
   assert.deepEqual(snapshot(), { ...start, selectedWitnessId: "june" });
   assert.deepEqual((await (await send(act(4, select("june")))).json()).current, switched.current);
   assert.deepEqual(await (await send(choose)).json(), { outcome: selected.outcome, current: switched.current });

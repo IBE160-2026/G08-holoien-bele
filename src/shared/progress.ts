@@ -25,12 +25,14 @@ export interface EvidenceCard {
   title: string;
   text: string;
   unread: boolean;
+  presentation?: { cost: 0 | 1; previousLine?: number };
 }
 
 export interface Testimony {
   witnessId: WitnessId;
-  questionId: string;
-  /** The question's witness-local line. Its answer is on the following line. */
+  questionId?: string;
+  evidenceId?: EvidenceId;
+  /** The prompt's witness-local line. Its answer is on the following line. */
   line: number;
   prompt: string;
   answer: string;
