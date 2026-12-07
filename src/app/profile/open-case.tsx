@@ -31,7 +31,12 @@ export function OpenCase({ owner, revision, attemptId, complete }: {
 
   return <section className="case-entry" aria-labelledby="case-title">
     <h2 id="case-title">The North Quay File</h2>
-    {complete && <p>Complete</p>}
+    {complete && <>
+      <p>Complete</p>
+      {command.ready && <ConfirmCaseAction label="Replay" title="Replay this case?" confirmLabel="Confirm replay"
+        warning="Replaying replaces your completed save for The North Quay File. You'll return to the briefing with the two starting documents, 12 turns and an empty transcript."
+        onConfirm={() => void command.send({ type: "replay" })} />}
+    </>}
     {revision === 0 && command.status !== "unavailable" && command.status !== "missing" &&
       <button className="primary-action" type="button" disabled={!command.ready} onClick={() => void command.send({ type: "open" })}>Open case</button>}
     {attemptId && command.ready && <>

@@ -30,6 +30,7 @@ export function useCaseCommand(owner: string, revision: number, onCurrent?: (cur
     pending.current = command;
     setRetryLabel(command.action.type === "open" ? "Retry open case"
       : command.action.type === "restart" ? "Retry restart"
+      : command.action.type === "replay" ? "Retry replay"
       : command.action.type === "accuse" ? "Retry accusation"
       : command.action.type === "select-witness" ? "Retry witness selection" : "Retry original action");
   }

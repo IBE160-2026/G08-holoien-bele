@@ -23,7 +23,8 @@ export function registerHint(version: string, save: Extract<InvestigationSave, {
 
 export function transition(version: string, save: InvestigationSave, action: { type: string; witnessId?: unknown; questionId?: unknown; evidenceId?: unknown; evidenceIds?: unknown }): InvestigationSave | null {
   const data = pinnedCase(version);
-  if (action.type === "restart" && Object.keys(action).length === 1 && (save.phase === "briefing" || save.phase === "register")) {
+  const replace = save.phase === "complete" ? "replay" : "restart";
+  if (action.type === replace && Object.keys(action).length === 1) {
     return openBriefing();
   }
   if (action.type === "enter-register" && Object.keys(action).length === 1 && save.phase === "briefing") {
