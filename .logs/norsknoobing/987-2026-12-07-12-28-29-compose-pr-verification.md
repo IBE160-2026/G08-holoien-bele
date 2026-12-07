@@ -28,3 +28,8 @@ Update the PR policy so pre-deployment application testing uses the local Docker
 - The user authorized merging [PR #27](https://github.com/IBE160-2026/G08-holoien-bele/pull/27) after the final checks. Fetched `origin/main`, inspected the full diff, and checked the acceptance criteria in [C08](https://github.com/IBE160-2026/G08-holoien-bele/issues/26). Clarified the browser test matrix according to the PRD and linked the landing PR in the work register.
 - The whitespace check, architecture lint, 55 relative links and anchors, all four BMAD workflow resolutions, and the full case verifier passed. The verifier reproduced the tracked report with 14 reachable states and 149 hint checks. The changes are documentation-only. F01 owns the runnable Compose stack and CI.
 - GitHub showed no unresolved review threads. Its optional Vercel status reported `Deployment was blocked` under the existing hold. H01 tracks production-only publishing. GitHub records the merge result on PR #27 and closes C08 when the PR lands.
+
+### Branch cleanup at 12:38 Oslo time
+
+- [PR #27](https://github.com/IBE160-2026/G08-holoien-bele/pull/27) merged as `6a75dbc`, and GitHub closed [C08](https://github.com/IBE160-2026/G08-holoien-bele/issues/26).
+- The user explicitly authorized deleting `codex/c08-compose-pr-verification` locally and on GitHub. Both refs matched the merged PR head `56f846a` before deletion. Verified both refs were absent after deletion and the local `main` checkout was clean and up to date.
