@@ -22,7 +22,10 @@ export async function mutateProgress(request: NextRequest) {
   try {
     const command = parseCommand(await request.json().catch(() => null));
     const result = await runSessionAction(request.cookies.get(sessionCookie)?.value, (tx, owner) => applyCommand(tx, owner.id, command));
-    return result ? json(result) : expired();
+    if (!result) return expired();
+    const response = json(result.result);
+    response.headers.set("Readback-Receipt", result.replayed ? "replayed" : "created");
+    return response;
   } catch (error) { return progressFailure(error); }
 }
 

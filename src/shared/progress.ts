@@ -29,6 +29,8 @@ export interface EvidenceCard {
 
 export interface Testimony {
   witnessId: WitnessId;
+  questionId: string;
+  /** The question's witness-local line. Its answer is on the following line. */
   line: number;
   prompt: string;
   answer: string;
