@@ -3,7 +3,7 @@ import type { ActiveView, Testimony } from "@/shared/progress";
 
 type CaseData = typeof definition;
 type Confrontation = CaseData["confrontations"][number];
-type Response = CaseData["questions"][number]["responses"][number];
+type Response = CaseData["questions" | "confrontations"][number]["responses"][number];
 type Question = (typeof definition)["questions"][number];
 type BaseSave = { turns: number; collected: string[]; transcript: ({ [K in keyof Testimony]: Testimony[K] } & { responseId: string })[] };
 export type RegisterSave = BaseSave & { phase: "register"; selectedWitnessId: string | null; unread: string[]; flags: string[] };
