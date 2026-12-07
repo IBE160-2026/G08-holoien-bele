@@ -1,13 +1,9 @@
 import "server-only";
-import type { ActiveView, EvidenceId, Testimony } from "@/shared/progress";
+import type { ActiveView } from "@/shared/progress";
 import { northQuayCase } from "@/server/cases/north-quay";
 
-// Story 2 briefings have no selection, unread list or flags yet.
-type BaseSave = { turns: number; collected: EvidenceId[]; transcript: { [K in keyof Testimony]: Testimony[K] }[] };
-export type InvestigationSave = BaseSave & (
-  | { phase: "briefing" }
-  | { phase: "register"; selectedWitnessId: string | null; unread: EvidenceId[]; flags: string[] }
-);
+import { askQuestion, availableQuestions, type InvestigationSave } from "./questions";
+export type { InvestigationSave } from "./questions";
 
 export function openBriefing(): InvestigationSave {
   const data = northQuayCase();
@@ -20,7 +16,7 @@ function pinnedCase(version: string) {
   return data;
 }
 
-export function transition(version: string, save: InvestigationSave, action: { type: string; witnessId?: unknown }): InvestigationSave | null {
+export function transition(version: string, save: InvestigationSave, action: { type: string; witnessId?: unknown; questionId?: unknown; evidenceId?: unknown }): InvestigationSave | null {
   const data = pinnedCase(version);
   if (action.type === "enter-register" && Object.keys(action).length === 1 && save.phase === "briefing") {
     return { ...save, phase: "register", selectedWitnessId: null, unread: [], flags: [...data.initial_flags] };
@@ -28,6 +24,13 @@ export function transition(version: string, save: InvestigationSave, action: { t
   if (action.type === "select-witness" && Object.keys(action).length === 2 && save.phase === "register"
     && typeof action.witnessId === "string" && data.characters.some(person => person.id === action.witnessId)) {
     return action.witnessId === save.selectedWitnessId ? save : { ...save, selectedWitnessId: action.witnessId };
+  }
+  if (save.phase === "register" && action.type === "ask" && Object.keys(action).length === 3) {
+    return askQuestion(data.questions, save, action.witnessId, action.questionId);
+  }
+  if (save.phase === "register" && action.type === "read-evidence" && Object.keys(action).length === 2
+    && typeof action.evidenceId === "string" && save.collected.includes(action.evidenceId)) {
+    return save.unread.includes(action.evidenceId) ? { ...save, unread: save.unread.filter(id => id !== action.evidenceId) } : save;
   }
   return null;
 }
@@ -38,7 +41,8 @@ export function playerState(attemptId: string, version: string, save: Investigat
     phase: save.phase, attemptId, caseVersion: version, briefing: data.player_briefing, turns: save.turns,
     selectedWitnessId: save.phase === "register" ? save.selectedWitnessId : null,
     witnesses: save.phase === "register" ? data.characters.map(({ id, name, role }) => ({ id, name, role })) : [],
-    questions: [], transcript: save.transcript,
+    questions: save.phase === "register" ? availableQuestions(data.questions, save) : [],
+    transcript: save.transcript.map(({ witnessId, questionId, line, prompt, answer }) => ({ witnessId, questionId, line, prompt, answer })),
     evidence: save.collected.map(id => {
       const item = data.evidence.find(item => item.id === id);
       if (!item) throw new Error("Unknown saved document");

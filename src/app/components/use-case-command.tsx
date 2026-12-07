@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { NORTH_QUAY_CASE, casePath, type PlayerView, type ProgressAction, type ProgressCommand, type ProgressResponse } from "@/shared/progress";
+import { NORTH_QUAY_CASE, casePath, type ActionOutcome, type PlayerView, type ProgressAction, type ProgressCommand, type ProgressResponse } from "@/shared/progress";
 import { expiredSignInPath } from "@/shared/session";
 
 type Status = "loading" | "idle" | "sending" | "checking" | "missing" | "unavailable" | "stale" | "error" | "navigating";
@@ -16,7 +16,7 @@ export async function requestProgress(path: string, options: RequestInit = {}) {
   } finally { window.clearTimeout(timeout); }
 }
 
-export function useCaseCommand(owner: string, revision: number, onCurrent?: (current: PlayerView) => void) {
+export function useCaseCommand(owner: string, revision: number, onCurrent?: (current: PlayerView, action: ProgressAction, created?: ActionOutcome) => void) {
   const key = `readback.pending.${owner}.${NORTH_QUAY_CASE}`;
   const pending = useRef<ProgressCommand | null>(null);
   const busy = useRef(false);
@@ -30,15 +30,16 @@ export function useCaseCommand(owner: string, revision: number, onCurrent?: (cur
       : command.action.type === "select-witness" ? "Retry witness selection" : "Retry original action");
   }
 
-  function finish(result: ProgressResponse) {
-    if (result.outcome.actionId !== pending.current?.actionId || result.current.caseId !== NORTH_QUAY_CASE) {
+  function finish(result: ProgressResponse, created = false) {
+    const command = pending.current;
+    if (!command || result.outcome.actionId !== command.actionId || result.current.caseId !== NORTH_QUAY_CASE) {
       throw new Error("Unexpected receipt");
     }
     sessionStorage.removeItem(key);
     pending.current = null;
     const destination = casePath(result.current.state.phase);
     if (onCurrent && destination === window.location.pathname) {
-      onCurrent(result.current);
+      onCurrent(result.current, command.action, created ? result.outcome : undefined);
       setStatus("idle");
     } else {
       setStatus("navigating");
@@ -101,7 +102,7 @@ export function useCaseCommand(owner: string, revision: number, onCurrent?: (cur
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(command),
       });
       if (response.status === 401) { window.location.assign(expiredSignInPath); return; }
-      if (response.ok) { finish(result); return; }
+      if (response.ok) { finish(result, response.headers.get("Readback-Receipt") === "created"); return; }
       // Only a definitive rejection from Progress resolves an unsuccessful write.
       const rejected = ["STALE_PROGRESS", "INVALID_INPUT", "ACTION_ID_REUSE", "RECORD_NOT_FOUND", "INVALID_ORIGIN"];
       if (!rejected.includes(result.code)) { await lookup(command); return; }

@@ -66,7 +66,7 @@ export async function receiptView(tx: TransactionSql, owner: string, caseId: str
   return { outcome: receipt.outcome, current: await currentView(tx, owner, caseId) };
 }
 
-export async function applyCommand(tx: TransactionSql, owner: string, command: CommandInput): Promise<ProgressResponse> {
+export async function applyCommand(tx: TransactionSql, owner: string, command: CommandInput): Promise<{ result: ProgressResponse; replayed: boolean }> {
   const { caseId, actionId, expectedRevision, action } = command;
   requireCase(caseId);
   // Lock the logical slot even before its first row exists. Independent sessions
@@ -77,7 +77,7 @@ export async function applyCommand(tx: TransactionSql, owner: string, command: C
     FROM readback.action_receipts WHERE account_id = ${owner} AND case_id = ${caseId} AND action_id = ${actionId}`;
   if (receipt && !receipt.matches) throw new ProgressFailure("ACTION_ID_REUSE", "This action ID has already been used with different input.");
   const slot = await readSlot(tx, owner, caseId);
-  if (receipt) return { outcome: receipt.outcome, current: view(caseId, slot) };
+  if (receipt) return { result: { outcome: receipt.outcome, current: view(caseId, slot) }, replayed: true };
   const revisionBefore = slot?.revision ?? 0;
   if (revisionBefore !== expectedRevision) throw new ProgressFailure("STALE_PROGRESS", "Case progress changed. Refresh your view.");
 
@@ -94,8 +94,11 @@ export async function applyCommand(tx: TransactionSql, owner: string, command: C
     await tx`UPDATE readback.save_slots SET revision = ${revision}, state = ${tx.json(state)}
       WHERE account_id = ${owner} AND case_id = ${caseId}`;
   }
-  const outcome: ActionOutcome = { actionId, attemptId, revision, turnsCharged: 0, discovered: [] };
+  const outcome: ActionOutcome = { actionId, attemptId, revision,
+    turnsCharged: slot && state.turns < slot.state.turns ? 1 : 0,
+    discovered: slot ? state.collected.filter(id => !slot.state.collected.includes(id)) : [],
+  };
   await tx`INSERT INTO readback.action_receipts (account_id, case_id, action_id, expected_revision, action, outcome)
     VALUES (${owner}, ${caseId}, ${actionId}, ${expectedRevision}, ${tx.json(action)}, ${tx.json({ ...outcome })})`;
-  return { outcome, current: { caseId, revision, state: playerState(attemptId, version, state) } };
+  return { result: { outcome, current: { caseId, revision, state: playerState(attemptId, version, state) } }, replayed: false };
 }
