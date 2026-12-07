@@ -133,3 +133,15 @@ html:has(.game-bar) { scroll-padding-top: 5rem; }
 .statement-lines p span { font: bold .875rem/1.4 "Courier New", monospace; }
 .filing-slip { display: grid; justify-items: start; gap: .5rem; padding: .75rem; margin: .5rem 0 1rem; border-left: .25rem solid #333; background: #eee; }
 .new-mark { display: inline-block; margin-left: .4rem; font-size: .8rem; padding-inline: .3rem; border: 1px solid; }
+
+.line-picker { display: none; }
+.reader-actions { display: grid; gap: .6rem; margin-top: .75rem; }
+.reader-actions .primary-action { margin: 0; }
+.document-reader blockquote { margin: 1rem 0; padding-left: .75rem; border-left: .2rem solid #888; }
+@media (min-width: 761px) {
+  .register-layout .document-file:has(.document-reader[open]) { position: sticky; top: 5rem; max-height: calc(100dvh - 6rem); overflow: auto; }
+  .register-layout .document-reader { position: static; width: 100%; max-height: none; margin: 1rem 0 0; padding: 1rem; }
+}
+@media (max-width: 760px) {
+  .line-picker { display: inline-block; margin-bottom: 1rem; }
+}

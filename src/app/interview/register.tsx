@@ -6,6 +6,10 @@ import { DocumentFile, type DocumentReader } from "@/app/components/document-fil
 import { useCaseCommand } from "@/app/components/use-case-command";
 import type { ActiveView, Testimony } from "@/shared/progress";
 
+function answerId(entry: Testimony) {
+  return `answer-${entry.witnessId}-${entry.line + 1}`;
+}
+
 export function InterviewRegister({ owner, initialState, initialRevision }: {
   owner: string; initialState: ActiveView; initialRevision: number;
 }) {
@@ -29,7 +33,7 @@ export function InterviewRegister({ owner, initialState, initialRevision }: {
   }
   const review = useRef<HTMLDialogElement>(null);
   const [reviewing, setReviewing] = useState<Testimony | null>(null);
-  const [filing, setFiling] = useState<{ ids: string[]; questionId: string } | null>(null);
+  const [filing, setFiling] = useState<{ ids: string[]; answerId: string } | null>(null);
   const pendingFocus = useRef<string | null>(null);
   useEffect(() => {
     if (pendingFocus.current) document.getElementById(pendingFocus.current)?.focus();
@@ -37,11 +41,13 @@ export function InterviewRegister({ owner, initialState, initialRevision }: {
   }, [revision]);
   const command = useCaseCommand(owner, revision, (current, action, created) => {
     if (current.state.phase !== "register") return;
-    if (action.type === "ask" && created?.turnsCharged) pendingFocus.current = "answer-" + action.questionId;
+    const exchange = action.type === "ask" || action.type === "confront";
+    const latest = exchange && created?.turnsCharged ? current.state.transcript.at(-1) : undefined;
+    if (latest) pendingFocus.current = answerId(latest);
     setView({ state: current.state, revision: current.revision });
     if (action.type === "read-evidence") return;
-    if (action.type === "ask" && created?.discovered.length) {
-      setFiling({ ids: created.discovered, questionId: action.questionId });
+    if (latest && created?.discovered.length) {
+      setFiling({ ids: created.discovered, answerId: answerId(latest) });
       playCue();
     } else setFiling(null);
   });
@@ -72,13 +78,15 @@ export function InterviewRegister({ owner, initialState, initialRevision }: {
           <h2>{selected?.name ?? "Transcript"}</h2>
           {selected && <p className="witness-role">{selected.role}</p>}
           {entries.length ? <ol className="statement-lines">{entries.map(entry =>
-            <li key={entry.questionId}>
-              <p><span>Line {entry.line} · Q.</span> {entry.prompt}</p>
-              <p id={`answer-${entry.questionId}`} tabIndex={-1}><span>Line {entry.line + 1} · A.</span> {entry.answer}</p>
-              {filing?.questionId === entry.questionId && <aside className="filing-slip" aria-label="Filing slip">
+            <li key={entry.line}>
+              <p><span>Line {entry.line} · {entry.evidenceId ? "Document" : "Q."}</span> {entry.prompt}</p>
+              <p id={answerId(entry)} tabIndex={-1}><span>Line {entry.line + 1} · A.</span> {entry.answer}</p>
+              <button className="document-control line-picker" type="button" aria-disabled={!command.ready}
+                onClick={event => file.current?.choose(event.currentTarget, entry, document.getElementById(answerId(entry)))}>Choose a document</button>
+              {filing?.answerId === answerId(entry) && <aside className="filing-slip" aria-label="Filing slip">
                 <strong>New evidence filed</strong>
                 {filed.map(card => <button type="button" className="document-control" key={card.id} aria-disabled={!command.ready}
-                  onClick={event => file.current?.open(event.currentTarget, card, document.getElementById("answer-" + entry.questionId))}>
+                  onClick={event => file.current?.open(event.currentTarget, card, document.getElementById(answerId(entry)))}>
                   Open {card.title}
                 </button>)}
               </aside>}
@@ -102,7 +110,14 @@ export function InterviewRegister({ owner, initialState, initialRevision }: {
           <button type="button" className="document-control" onClick={() => review.current?.close()}>Close testimony</button>
         </dialog>
       </article>
-      <DocumentFile ref={file} title="Evidence file" evidence={state.evidence} canOpen={command.ready}
+      <DocumentFile key={state.selectedWitnessId ?? "unselected"} ref={file} title="Evidence file" evidence={state.evidence} canOpen={command.ready}
+        comparison={{ witness: selected?.name, turns: state.turns,
+          onPresent: evidenceId => { if (selected) void command.send({ type: "confront", witnessId: selected.id, evidenceId }); },
+          onReview: line => {
+            const entry = entries.find(row => row.line === line);
+            if (entry) document.getElementById(answerId(entry))?.focus();
+          },
+        }}
         onRead={card => void command.send({ type: "read-evidence", evidenceId: card.id })} />
     </div>
   </>;
