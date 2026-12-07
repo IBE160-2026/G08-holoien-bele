@@ -523,3 +523,104 @@ test("an exchange and restart competing at one revision commit exactly one chang
     assert.deepEqual(saved.current.state, { ...opened.current.state, attemptId: saved.outcome.attemptId });
   }
 });
+
+
+test("accusation validates the owned register, rolls back on receipt failure and closes it exactly once", async t => {
+  const owner = await account(t);
+  const other = await account(t);
+  const make = (revision, action) => ({ ...command(), expectedRevision: revision, action });
+  const send = (cmd, cookie = owner.cookie) => post("/api/progress", cmd, cookie);
+  const accusation = { type: "accuse", witnessId: "june", evidenceIds: [] };
+  const opened = await (await send(command())).json();
+  await expectError(await send(make(1, accusation)), 400, "INVALID_INPUT");
+  const register = await (await send(make(1, { type: "enter-register" }))).json();
+  for (const fields of [{ witnessId: "none" }, { evidenceIds: ["E1", "E1"] }, { evidenceIds: ["E3"] },
+    { evidenceIds: ["E1", "E2", "E3", "E4"] }, { evidenceIds: "E1" }, { attemptId: opened.outcome.attemptId }]) {
+    await expectError(await send(make(2, { ...accusation, ...fields })), 400, "INVALID_INPUT");
+  }
+  const original = make(2, accusation);
+  await expectError(await send(original, other.cookie), 409, "STALE_PROGRESS");
+  const receipt = viewPath + "/receipts/" + original.actionId;
+  const row = () => JSON.parse(query(`SELECT to_jsonb(s) FROM readback.save_slots s WHERE attempt_id = '${opened.outcome.attemptId}'`));
+  const before = row();
+  const restore = failReceipt(original.actionId);
+  try {
+    await expectError(await send(original), 503, "PROGRESS_UNAVAILABLE");
+    assert.deepEqual(row(), before);
+    await expectError(await read(receipt, owner.cookie), 404, "RECEIPT_NOT_FOUND");
+  } finally { restore(); }
+  const responses = await Promise.all([send(original), send(original)]);
+  assert.deepEqual(responses.map(r => r.headers.get("Readback-Receipt")).sort(), ["created", "replayed"]);
+  const result = await responses[0].json();
+  assert.deepEqual(result, {
+    outcome: { ...register.outcome, actionId: original.actionId, revision: 3, verdict: "wrong-culprit" },
+    current: { caseId, revision: 3, state: { phase: "complete" } },
+  });
+  assert.deepEqual(await responses[1].json(), result);
+  assert.deepEqual(await (await read(receipt, owner.cookie)).json(), result);
+  await expectError(await read(receipt, other.cookie), 404, "RECEIPT_NOT_FOUND");
+  const closed = row();
+  assert.equal(closed.completed_attempt_id, before.attempt_id);
+  assert.deepEqual(closed.state, { ...before.state, phase: "complete", verdict: "wrong-culprit", submission: { witnessId: "june", evidenceIds: [] } });
+  for (const action of [accusation, { type: "restart" }, { type: "ask", witnessId: "june", questionId: "J-Q2" },
+    { type: "confront", witnessId: "june", evidenceId: "E1" }]) {
+    await expectError(await send(make(3, action)), 400, "INVALID_INPUT");
+  }
+  await expectError(await send({ ...original, action: { ...accusation, witnessId: "nora" } }), 409, "ACTION_ID_REUSE");
+  await expectError(await post(viewPath + "/attempts/" + before.attempt_id + "/resume", {}, owner.cookie), 404, "RECORD_NOT_FOUND");
+  assert.deepEqual(row(), closed);
+});
+
+test("accusation and restart across signed-in sessions at the same revision have only one winner", async t => {
+  const owner = await account(t);
+  const second = await post("/api/account/sign-in", { username: owner.username, password });
+  assert.equal(second.status, 200);
+  const cookie = second.headers.get("set-cookie").split(";")[0];
+  const send = (cmd, session = owner.cookie) => post("/api/progress", cmd, session);
+  await send(command());
+  const before = await (await send({ ...command(), expectedRevision: 1, action: { type: "enter-register" } })).json();
+  const commands = [{ type: "accuse", witnessId: "nora", evidenceIds: [] }, { type: "restart" }]
+    .map(action => ({ ...command(), expectedRevision: 2, action }));
+  const results = await Promise.all([send(commands[0]), send(commands[1], cookie)]);
+  const winner = results.findIndex(r => r.ok);
+  assert.deepEqual(results.map(r => r.status).sort(), [200, 409]);
+  await expectError(results[1 - winner], 409, "STALE_PROGRESS");
+  await expectError(await read(viewPath + "/receipts/" + commands[1 - winner].actionId, cookie), 404, "RECEIPT_NOT_FOUND");
+  const result = await results[winner].json();
+  assert.deepEqual(await (await read(viewPath, cookie)).json(), result.current);
+  assert.equal(result.current.revision, 3);
+  if (winner === 0) {
+    assert.equal(result.current.state.phase, "complete");
+    assert.equal(result.outcome.verdict, "insufficient-proof");
+    assert.equal(result.outcome.attemptId, before.outcome.attemptId);
+  } else {
+    assert.equal(result.current.state.phase, "briefing");
+    assert.notEqual(result.outcome.attemptId, before.outcome.attemptId);
+  }
+});
+
+
+test("with identical collected proof, the submitted documents alone distinguish success from insufficient proof", async t => {
+  for (const [evidenceIds, verdict] of [[["E5", "E3", "E4"], "fully-proved"], [["E4", "E1", "E3"], "insufficient-proof"]]) {
+    const owner = await account(t);
+    let revision = 0;
+    async function accept(action) {
+      const cmd = { ...command(), expectedRevision: revision, action };
+      const response = await post("/api/progress", cmd, owner.cookie);
+      assert.equal(response.status, 200);
+      const result = await response.json();
+      revision = result.current.revision;
+      return result;
+    }
+    for (const action of [{ type: "open" }, { type: "enter-register" },
+      { type: "select-witness", witnessId: "elias" }, { type: "ask", witnessId: "elias", questionId: "E-Q2" },
+      { type: "select-witness", witnessId: "june" }, { type: "ask", witnessId: "june", questionId: "J-Q2" },
+      { type: "select-witness", witnessId: "nora" }, { type: "confront", witnessId: "nora", evidenceId: "E3" },
+      { type: "confront", witnessId: "nora", evidenceId: "E4" }]) await accept(action);
+    const result = await accept({ type: "accuse", witnessId: "nora", evidenceIds });
+    assert.deepEqual(result.current, { caseId, revision: 10, state: { phase: "complete" } });
+    assert.deepEqual(result.outcome, { actionId: result.outcome.actionId, attemptId: result.outcome.attemptId,
+      revision: 10, verdict, turnsCharged: 0, discovered: [] });
+    assert.deepEqual(await (await read(viewPath + "/receipts/" + result.outcome.actionId, owner.cookie)).json(), result);
+  }
+});

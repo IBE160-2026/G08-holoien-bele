@@ -1,7 +1,8 @@
 import "server-only";
-import type { ActiveView } from "@/shared/progress";
+import type { PlayerView } from "@/shared/progress";
 import { northQuayCase } from "@/server/cases/north-quay";
 
+import { accuse } from "./accusation";
 import { askQuestion, availableQuestions, confront, presentationTerms, selectHint, type InvestigationSave } from "./questions";
 export type { InvestigationSave } from "./questions";
 
@@ -20,7 +21,7 @@ export function registerHint(version: string, save: Extract<InvestigationSave, {
   return selectHint(pinnedCase(version).hint_rules, save);
 }
 
-export function transition(version: string, save: InvestigationSave, action: { type: string; witnessId?: unknown; questionId?: unknown; evidenceId?: unknown }): InvestigationSave | null {
+export function transition(version: string, save: InvestigationSave, action: { type: string; witnessId?: unknown; questionId?: unknown; evidenceId?: unknown; evidenceIds?: unknown }): InvestigationSave | null {
   const data = pinnedCase(version);
   if (action.type === "restart" && Object.keys(action).length === 1 && (save.phase === "briefing" || save.phase === "register")) {
     return openBriefing();
@@ -31,6 +32,9 @@ export function transition(version: string, save: InvestigationSave, action: { t
   if (action.type === "select-witness" && Object.keys(action).length === 2 && save.phase === "register"
     && typeof action.witnessId === "string" && data.characters.some(person => person.id === action.witnessId)) {
     return action.witnessId === save.selectedWitnessId ? save : { ...save, selectedWitnessId: action.witnessId };
+  }
+  if (save.phase === "register" && action.type === "accuse" && Object.keys(action).length === 3) {
+    return accuse(data, save, action.witnessId, action.evidenceIds);
   }
   if (save.phase === "register" && action.type === "ask" && Object.keys(action).length === 3) {
     return askQuestion(data.questions, save, action.witnessId, action.questionId);
@@ -45,7 +49,8 @@ export function transition(version: string, save: InvestigationSave, action: { t
   return null;
 }
 
-export function playerState(attemptId: string, version: string, save: InvestigationSave): ActiveView {
+export function playerState(attemptId: string, version: string, save: InvestigationSave): PlayerView["state"] {
+  if (save.phase === "complete") return { phase: "complete" };
   const data = pinnedCase(version);
   return {
     phase: save.phase, attemptId, caseVersion: version, briefing: data.player_briefing, turns: save.turns,
