@@ -96,7 +96,7 @@ export function InterviewRegister({ owner, initialState, initialRevision }: {
               } else if (state.turns) void command.send({ type: "ask", witnessId: selected.id, questionId: question.id });
             }}>{question.prompt}<span>{question.cost ? "1 turn" : "Read again free"}</span></button>)}</div>
         </section>}
-        <dialog ref={review} className="rules-reader" aria-labelledby="review-title" onClose={() => setReviewing(null)}>
+        <dialog ref={review} className="rules-reader" aria-labelledby="review-title">
           <h2 id="review-title">Previous testimony</h2>
           {reviewing && <><h3>{reviewing.prompt}</h3><p>Line {reviewing.line + 1} · {reviewing.answer}</p></>}
           <button type="button" className="document-control" onClick={() => review.current?.close()}>Close testimony</button>

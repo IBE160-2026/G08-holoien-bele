@@ -131,3 +131,33 @@ test("missing, lost, replayed and stale question requests retain their saved his
   expect((await (await page.request.get(viewPath)).json()).state.transcript).toHaveLength(3);
   expect(await plays(page)).toBe(0);
 });
+
+test("at zero turns the resumed register keeps numbered testimony free and disables new follow-ups", async ({ page, player, baseURL }) => {
+  expect(player.username).toBeTruthy();
+  await interviewJune(page);
+  let saved = await (await page.request.get(viewPath)).json();
+  async function commit(action: ProgressCommand["action"]) {
+    const response = await page.request.post("/api/progress", { headers: { Origin: baseURL! }, data: {
+      caseId: saved.caseId, actionId: randomUUID(), expectedRevision: saved.revision, action,
+    } });
+    expect(response.status()).toBe(200);
+    saved = (await response.json()).current;
+  }
+  for (const witnessId of ["nora", "elias", "june"]) {
+    await commit({ type: "select-witness", witnessId });
+    for (const opening of saved.state.questions.slice(0, 4)) {
+      await commit({ type: "ask", witnessId, questionId: opening.id });
+    }
+  }
+  await page.reload();
+  const review = question(page, "Are there records of movement");
+  await expect(page.getByRole("region", { name: "Questions" })).toContainText("0 turns remaining");
+  await expect(question(page, "Could someone have entered")).toBeDisabled();
+  await expect(review).toBeEnabled();
+  await review.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Previous testimony" })).toContainText(saved.state.transcript[9].answer);
+  await page.keyboard.press("Escape");
+  await expect(review).toBeFocused();
+  expect(await (await page.request.get(viewPath)).json()).toEqual(saved);
+  await expect(page.getByRole("region", { name: "Transcript" }).getByText("Line 8 · A.", { exact: true })).toBeVisible();
+});

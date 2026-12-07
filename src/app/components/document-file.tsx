@@ -24,6 +24,8 @@ export function DocumentFile({ evidence, title = "Case documents", ref, canOpen 
   useImperativeHandle(ref, () => ({ open }));
 
   function restore() {
+    // A close event can arrive after a keyboard user has already reopened the reader.
+    if (dialog.current?.open) return;
     const origin = opener.current;
     if (origin) {
       if (origin.control.isConnected && origin.control.getClientRects().length) {
