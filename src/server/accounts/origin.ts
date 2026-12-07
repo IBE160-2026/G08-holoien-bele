@@ -7,7 +7,7 @@ export function isSameOrigin(request: Request) {
     return ["http://127.0.0.1:3000", "http://localhost:3000"].includes(origin)
       && new URL(origin).host === request.headers.get("host");
   }
-  const publicOrigin = process.env.READBACK_ORIGIN ??
+  const publicOrigin = process.env.READBACK_ORIGIN ||
     (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined);
   return origin.startsWith("https://") && origin === publicOrigin
     && new URL(origin).host === request.headers.get("host");

@@ -52,7 +52,7 @@ export default function Register() {
   return (
     <article className="statement-sheet">
       <h1>Create account</h1>
-      <form className="account-form" onSubmit={submit} noValidate aria-busy={pending}>
+      <form method="post" action="/api/account/register" className="account-form" onSubmit={submit} noValidate aria-busy={pending}>
         <div>
           <label htmlFor="username">Username</label>
           <input id="username" name="username" type="text" autoComplete="username"

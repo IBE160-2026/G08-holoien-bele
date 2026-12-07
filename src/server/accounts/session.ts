@@ -21,7 +21,7 @@ export async function issueSession(tx: TransactionSql, accountId: string) {
 
 export async function sessionAccount(token: string | undefined) {
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
-  const [account] = await database()< { id: string; displayName: string }[] >`
+  const [account] = await database()<{ id: string; displayName: string }[]>`
     SELECT a.id, a.display_name AS "displayName"
       FROM readback.sessions s JOIN readback.accounts a ON a.id = s.account_id
      WHERE s.token_digest = ${digest(token)}
