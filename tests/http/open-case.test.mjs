@@ -598,3 +598,29 @@ test("accusation and restart across signed-in sessions at the same revision have
     assert.notEqual(result.outcome.attemptId, before.outcome.attemptId);
   }
 });
+
+
+test("with identical collected proof, the submitted documents alone distinguish success from insufficient proof", async t => {
+  for (const [evidenceIds, verdict] of [[["E5", "E3", "E4"], "fully-proved"], [["E4", "E1", "E3"], "insufficient-proof"]]) {
+    const owner = await account(t);
+    let revision = 0;
+    async function accept(action) {
+      const cmd = { ...command(), expectedRevision: revision, action };
+      const response = await post("/api/progress", cmd, owner.cookie);
+      assert.equal(response.status, 200);
+      const result = await response.json();
+      revision = result.current.revision;
+      return result;
+    }
+    for (const action of [{ type: "open" }, { type: "enter-register" },
+      { type: "select-witness", witnessId: "elias" }, { type: "ask", witnessId: "elias", questionId: "E-Q2" },
+      { type: "select-witness", witnessId: "june" }, { type: "ask", witnessId: "june", questionId: "J-Q2" },
+      { type: "select-witness", witnessId: "nora" }, { type: "confront", witnessId: "nora", evidenceId: "E3" },
+      { type: "confront", witnessId: "nora", evidenceId: "E4" }]) await accept(action);
+    const result = await accept({ type: "accuse", witnessId: "nora", evidenceIds });
+    assert.deepEqual(result.current, { caseId, revision: 10, state: { phase: "complete" } });
+    assert.deepEqual(result.outcome, { actionId: result.outcome.actionId, attemptId: result.outcome.attemptId,
+      revision: 10, verdict, turnsCharged: 0, discovered: [] });
+    assert.deepEqual(await (await read(viewPath + "/receipts/" + result.outcome.actionId, owner.cookie)).json(), result);
+  }
+});
