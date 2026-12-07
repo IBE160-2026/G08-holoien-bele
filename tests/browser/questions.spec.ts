@@ -49,8 +49,15 @@ for (const sound of [true, false]) {
     await page.keyboard.press("Escape");
     await expect(opener).toBeFocused();
 
+    await expect(opener).toBeEnabled();
+    await expect(file.getByRole("listitem").filter({ hasText: archive }).getByText("New", { exact: true })).toHaveCount(0);
     await page.getByRole("link", { name: "Profile" }).press("Enter");
-    await page.getByRole("button", { name: "Resume" }).press("Enter");
+    await expect(page).toHaveURL(/\/profile$/);
+    const resume = page.getByRole("button", { name: "Resume" });
+    await expect(resume).toBeEnabled();
+    await resume.press("Enter");
+    await expect(page).toHaveURL(/\/interview$/);
+    await expect(askLanding).toBeEnabled();
     await expect(slip).toHaveCount(0);
     await page.reload();
     await expect(preference).toHaveAttribute("aria-pressed", String(sound));
@@ -160,4 +167,46 @@ test("at zero turns the resumed register keeps numbered testimony free and disab
   await expect(review).toBeFocused();
   expect(await (await page.request.get(viewPath)).json()).toEqual(saved);
   await expect(page.getByRole("region", { name: "Transcript" }).getByText("Line 8 · A.", { exact: true })).toBeVisible();
+});
+
+test("closing a document respects the player's next focus move before the native close event arrives", async ({ page, player }) => {
+  expect(player.username).toBeTruthy();
+  await interviewJune(page);
+  await page.getByRole("button", { name: "Open Incident summary" }).click();
+  const reader = page.getByRole("dialog", { name: "Incident summary" });
+  await expect(reader.getByRole("button", { name: "Close document" })).toBeFocused();
+  await reader.evaluate(element => new Promise<void>(resolve => {
+    const close = element.querySelector("button")!;
+    const profile = document.querySelector<HTMLAnchorElement>('nav a[href="/profile"]')!;
+    element.addEventListener("close", () => requestAnimationFrame(() => resolve()), { once: true });
+    close.click();
+    profile.focus();
+  }));
+  await expect(page.getByRole("link", { name: "Profile" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(page.getByRole("button", { name: "Resume" })).toBeEnabled();
+});
+
+test("Evidence sound becomes interactive with the saved preference after hydration", async ({ page, player }) => {
+  expect(player.username).toBeTruthy();
+  await interviewJune(page);
+  const preference = page.getByRole("button", { name: /Evidence sound/ });
+  await preference.click();
+  await expect(preference).toHaveAttribute("aria-pressed", "false");
+  let resumeScripts!: () => void;
+  const scripts = new Promise<void>(resolve => { resumeScripts = resolve; });
+  await page.route("**/_next/static/**/*.js*", async route => {
+    await scripts;
+    await route.continue();
+  });
+  await page.reload({ waitUntil: "commit" });
+  try {
+    await expect(preference).toBeDisabled();
+    await expect(preference).toHaveText("Evidence sound");
+  } finally { resumeScripts(); }
+  await expect(preference).toBeEnabled();
+  await expect(preference).toHaveAttribute("aria-pressed", "false");
+  await preference.press("Enter");
+  await expect(preference).toHaveAttribute("aria-pressed", "true");
 });

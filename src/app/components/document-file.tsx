@@ -23,9 +23,9 @@ export function DocumentFile({ evidence, title = "Case documents", ref, canOpen 
   }
   useImperativeHandle(ref, () => ({ open }));
 
-  function restore() {
-    // A close event can arrive after a keyboard user has already reopened the reader.
-    if (dialog.current?.open) return;
+  function close() {
+    dialog.current?.close();
+    // Restore immediately. A queued close event can run after the next keyboard action.
     const origin = opener.current;
     if (origin) {
       if (origin.control.isConnected && origin.control.getClientRects().length) {
@@ -42,10 +42,13 @@ export function DocumentFile({ evidence, title = "Case documents", ref, canOpen 
       <span>{card.title}{card.unread && <strong className="new-mark">New</strong>}</span>
       <button className="document-control" aria-label={`Open ${card.title}`} aria-disabled={!canOpen} onClick={event => open(event.currentTarget, card)}>Open</button>
     </li>)}</ul>
-    <dialog ref={dialog} className="document-reader" aria-labelledby="reader-title" onClose={restore}>
+    <dialog ref={dialog} className="document-reader" aria-labelledby="reader-title" onCancel={event => {
+      event.preventDefault();
+      close();
+    }}>
       <h2 id="reader-title">{document?.title}</h2>
       <p>{document?.text}</p>
-      <button className="document-control" onClick={() => dialog.current?.close()}>Close document</button>
+      <button className="document-control" onClick={close}>Close document</button>
     </dialog>
   </section>;
 }

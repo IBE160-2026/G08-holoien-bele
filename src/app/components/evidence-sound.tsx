@@ -19,13 +19,13 @@ function subscribe(onChange: () => void) {
 }
 
 export function useEvidenceSound() {
-  return useSyncExternalStore(subscribe, evidenceSoundEnabled, () => true);
+  return useSyncExternalStore<boolean | null>(subscribe, evidenceSoundEnabled, () => null);
 }
 
 export function EvidenceSound() {
   const enabled = useEvidenceSound();
-  return <button type="button" aria-pressed={enabled} onClick={() => {
+  return <button type="button" disabled={enabled === null} aria-pressed={enabled ?? undefined} onClick={() => {
     localStorage.setItem(preference, enabled ? "off" : "on");
     window.dispatchEvent(new Event(changed));
-  }}>Evidence sound {enabled ? "on" : "off"}</button>;
+  }}>Evidence sound{enabled === null ? "" : enabled ? " on" : " off"}</button>;
 }
