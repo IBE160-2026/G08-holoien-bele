@@ -29,14 +29,14 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-07-2026 14:15
-last_updated: 12-07-2026 15:23
+last_updated: 12-07-2026 15:26
 project: G08-holoien-bele
 project_key: NOKEY
 tracking_system: file-system
 story_location: .docs/implementation-artifacts
 development_status:
   epic-1: in-progress
-  1-1-set-up-readback-from-the-starter-template: in-progress
+  1-1-set-up-readback-from-the-starter-template: review
   1-2-register-and-reach-my-profile: backlog
   1-3-sign-back-in-with-shared-attempt-limits: backlog
   1-4-end-or-restore-my-authenticated-session-safely: backlog
