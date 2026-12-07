@@ -11,7 +11,8 @@
     "migrate": "node scripts/migrate.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:http": "node --test --test-concurrency=1 tests/http/*.test.mjs",
-    "browser": "playwright test"
+    "browser": "playwright test",
+    "test:persistence": "playwright test --config playwright.persistence.config.ts"
   },
   "dependencies": {
     "@zxcvbn-ts/language-common": "4.2.0",

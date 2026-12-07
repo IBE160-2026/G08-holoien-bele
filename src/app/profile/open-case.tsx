@@ -120,7 +120,10 @@ export function OpenCase({ owner, revision, attemptId }: {
         {status === "missing" ? "Retry open case" : "Open case"}
       </button>}
     {attemptId && (status === "idle" || status === "resuming" || status === "resume-error") &&
-      <button className="primary-action" type="button" disabled={status === "resuming"} onClick={resume}>Resume</button>}
+      <>
+        <p>In progress</p>
+        <button className="primary-action" type="button" disabled={status === "resuming"} onClick={resume}>Resume</button>
+      </>}
     {status === "stale" && <a className="primary-action" href="/briefing">Refresh case</a>}
     {status === "unavailable" && <button className="document-control" onClick={() => void lookup(unresolved.current!)}>Check receipt</button>}
     <div role="status">{notice[status]}</div>
