@@ -249,9 +249,9 @@ test("a historical verdict receipt reconciles to Profile after the completion ha
 test("keyboard Replay preserves a cancelled completion and resumes the fresh briefing after reload", async ({ page, player }) => {
   expect(player.username).toBeTruthy();
   const original = await openBriefing(page);
-  await page.getByRole("button", { name: "Enter interview register" }).press("Enter");
-  await page.getByRole("button", { name: "June Park" }).press("Enter");
-  await page.getByRole("button", { name: /Are there records of movement/ }).press("Enter");
+  await page.getByRole("button", { name: "Enter interview register", disabled: false }).press("Enter");
+  await page.getByRole("button", { name: "June Park", disabled: false }).press("Enter");
+  await page.getByRole("button", { name: /Are there records of movement/, disabled: false }).press("Enter");
   await expect(page.getByRole("complementary", { name: "Filing slip" })).toBeVisible();
   await review(page, "June Park");
   await page.getByRole("button", { name: "Confirm accusation" }).press("Enter");
