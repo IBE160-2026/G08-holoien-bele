@@ -11,7 +11,7 @@ test("explicit hints use the current register, support keyboard dismissal and re
   let requests = 0;
   page.on("request", request => { if (request.url().endsWith("/hint")) requests++; });
   await page.getByRole("button", { name: "Enter interview register" }).click();
-  const hint = page.getByRole("region", { name: "Turn budget" }).getByRole("button", { name: "Hint", exact: true });
+  const hint = page.getByRole("region", { name: "Turn budget" }).getByRole("button", { name: "Hint", exact: true, disabled: false });
   await expect(hint).toBeEnabled();
   expect(requests).toBe(0);
   const dialog = page.getByRole("dialog", { name: "Hint" });
@@ -60,7 +60,7 @@ test("zero turns preserve the original deflection when the unpaid admission beco
   const question = data.questions.find(q => q.id === "N-Q1")!;
   const deflection = data.confrontations.find(pair => pair.id === "C-nora-E4")!.responses[1].text;
   await expect(page.getByRole("region", { name: "Turn budget" })).toContainText("0 turns remaining");
-  await page.getByRole("button", { name: "Hint", exact: true }).press("Enter");
+  await page.getByRole("button", { name: "Hint", exact: true, disabled: false }).press("Enter");
   const dialog = page.getByRole("dialog", { name: "Hint" });
   await expect(dialog.getByRole("status")).toHaveText(data.hint_rules[0].text);
   await dialog.getByRole("button", { name: "Close hint" }).press("Enter");
