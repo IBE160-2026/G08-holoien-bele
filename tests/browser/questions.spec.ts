@@ -20,6 +20,33 @@ async function interviewJune(page: Page) {
 }
 const plays = (page: Page) => page.evaluate(() => Number(sessionStorage.getItem("observed-plays")));
 
+test("evidence rows wrap the title between words and keep Open on one line", async ({ page, player }) => {
+  expect(player.username).toBeTruthy();
+  await interviewJune(page);
+  await question(page, "Are there records of movement").click();
+  const row = page.getByRole("region", { name: "Evidence file" }).getByRole("listitem").filter({ hasText: landing });
+  await expect(row).toContainText("New");
+  for (const width of [800, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const layout = await row.evaluate(item => {
+      const range = document.createRange();
+      const title = item.querySelector("span")!.firstChild!;
+      range.selectNodeContents(title);
+      const titleLines = range.getClientRects().length;
+      const splitWords = [...title.textContent!.matchAll(/\S+/g)].filter(match => {
+        range.setStart(title, match.index);
+        range.setEnd(title, match.index + match[0].length);
+        return range.getClientRects().length > 1;
+      }).map(match => match[0]);
+      range.selectNodeContents(item.querySelector("button")!);
+      return { titleLines, splitWords, buttonLines: range.getClientRects().length };
+    });
+    expect(layout.titleLines).toBeGreaterThan(1);
+    expect(layout.splitWords).toEqual([]);
+    expect(layout.buttonLines).toBe(1);
+  }
+});
+
 for (const sound of [true, false]) {
   test(`committed discoveries, unread history and keyboard return with sound ${sound ? "on" : "off"}`, async ({ page, player }) => {
     expect(player.username).toBeTruthy();

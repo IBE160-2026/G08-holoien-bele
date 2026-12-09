@@ -71,9 +71,10 @@ h1 { margin: 0; font: bold clamp(2.1rem, 6vw, 4rem)/1.1 Georgia, serif; }
 .briefing-sheet h2 { margin: 2rem 0 .5rem; }
 .briefing-sheet p { margin-top: .65rem; }
 .document-file ul { list-style: none; margin: 0; padding: 0; }
-.document-file li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-top: 1px solid #999; padding: .65rem 0; }
+.document-file li { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; border-top: 1px solid #999; padding: .65rem 0; }
+.document-file li > span { flex: 1 1 min-content; overflow-wrap: normal; }
 .document-control { border: 1px solid #333; padding: .5rem .85rem; background: white; color: #171717; font: 600 1rem/1.4 system-ui, sans-serif; cursor: pointer; }
-.document-file li button { text-decoration: underline; }
+.document-file li button { flex: none; margin-inline-start: auto; white-space: nowrap; text-decoration: underline; }
 .document-reader { width: min(31rem, 42vw); max-height: 90dvh; margin: auto 2vw auto auto; padding: clamp(1.25rem, 3vw, 2.5rem); border: 1px solid #333; background: white; color: #171717; }
 .document-reader::backdrop { background: rgb(0 0 0 / .38); }
 .document-reader h2 { margin-top: 0; }
