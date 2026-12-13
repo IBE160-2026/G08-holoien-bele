@@ -23,3 +23,9 @@ The first CI run caught two persistence benchmarks that expected witness switche
 ### Open items
 
 [Issue #56](https://github.com/IBE160-2026/G08-holoien-bele/issues/56) tracks integration of [PR #57](https://github.com/IBE160-2026/G08-holoien-bele/pull/57).
+
+### Transcript formatting follow-up, 19:03
+
+Daniel and Jakob requested that the Presented: prefix use the same bold type as Q. The driver updated the shared transcript renderer and checked both the interview and submission review. Existing presentation prompts retain the original title and spacing.
+
+Local Compose built and started healthy. All 28 confrontation and accusation browser checks passed in desktop and mobile Chrome viewports with zero retries. The checks verified a computed font weight of 700 for the label and 400 for the surrounding prompt. [Issue #60](https://github.com/IBE160-2026/G08-holoien-bele/issues/60) tracks integration through [PR #61](https://github.com/IBE160-2026/G08-holoien-bele/pull/61).
