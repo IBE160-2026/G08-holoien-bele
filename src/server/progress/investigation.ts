@@ -11,18 +11,12 @@ export function openBriefing(): InvestigationSave {
   return { phase: "briefing", turns: data.starting_turns, collected: [...data.initial_evidence], transcript: [] };
 }
 
-function pinnedCase(version: string) {
-  const data = northQuayCase();
-  if (version !== data.version) throw new Error("Pinned case version is unavailable");
-  return data;
-}
-
 export function registerHint(version: string, save: Extract<InvestigationSave, { phase: "register" }>) {
-  return selectHint(pinnedCase(version).hint_rules, save);
+  return selectHint(northQuayCase(version).hint_rules, save);
 }
 
 export function transition(version: string, save: InvestigationSave, action: { type: string; witnessId?: unknown; questionId?: unknown; evidenceId?: unknown; evidenceIds?: unknown; readEvidenceIds?: unknown }): InvestigationSave | null {
-  const data = pinnedCase(version);
+  const data = northQuayCase(version);
   const replace = save.phase === "complete" ? "replay" : "restart";
   if (action.type === replace && Object.keys(action).length === 1) {
     return openBriefing();
@@ -62,7 +56,7 @@ function transcript(save: InvestigationSave): Testimony[] {
     ({ witnessId, questionId, evidenceId, line, prompt, answer }));
 }
 
-function documents(data: ReturnType<typeof pinnedCase>, save: InvestigationSave): EvidenceCard[] {
+function documents(data: ReturnType<typeof northQuayCase>, save: InvestigationSave): EvidenceCard[] {
   return save.collected.map(id => {
     const item = data.evidence.find(item => item.id === id);
     if (!item) throw new Error("Unknown saved document");
@@ -72,13 +66,13 @@ function documents(data: ReturnType<typeof pinnedCase>, save: InvestigationSave)
 }
 
 export function submissionReview(version: string, save: Extract<InvestigationSave, { phase: "complete" }>): SubmissionReview {
-  const data = pinnedCase(version);
+  const data = northQuayCase(version);
   return { submission: save.submission, witnesses: data.characters.map(({ id, name }) => ({ id, name })),
     transcript: transcript(save), evidence: documents(data, save) };
 }
 
 export function caseSolution(version: string): CaseSolution {
-  const data = pinnedCase(version);
+  const data = northQuayCase(version);
   return { culprit: data.characters.find(person => person.id === data.culprit_id)!.name,
     proof: data.required_proof.map(id => data.evidence.find(document => document.id === id)!.title),
     explanation: data.solution_text };
@@ -86,7 +80,7 @@ export function caseSolution(version: string): CaseSolution {
 
 export function playerState(attemptId: string, version: string, save: InvestigationSave): PlayerView["state"] {
   if (save.phase === "complete") return { phase: "complete" };
-  const data = pinnedCase(version);
+  const data = northQuayCase(version);
   const selectedWitnessId = save.phase === "register" ? save.selectedWitnessId : null;
   const witnesses = save.phase === "register" ? data.characters.map(({ id, name, role }) => {
     const interview = { ...save, selectedWitnessId: id };

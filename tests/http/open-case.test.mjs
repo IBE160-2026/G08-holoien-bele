@@ -50,7 +50,7 @@ test("two sessions race to open one owned slot, reconcile the original receipt a
   const { attemptId } = result.outcome;
   const expected = {
     caseId, revision: 1,
-    state: { phase: "briefing", attemptId, caseVersion: "1.3", turns: 12, briefing: data.player_briefing,
+    state: { phase: "briefing", attemptId, caseVersion: data.version, turns: 12, briefing: data.player_briefing,
       selectedWitnessId: null, questions: [], witnesses: [], transcript: [],
       evidence: data.initial_evidence.map(id => {
         const { title, text } = data.evidence.find(e => e.id === id);
@@ -74,6 +74,58 @@ test("two sessions race to open one owned slot, reconcile the original receipt a
   const ownResult = await (await post("/api/progress", sent, other.cookie)).json();
   assert.notEqual(ownResult.outcome.attemptId, attemptId);
   assert.equal(ownResult.current.revision, 1);
+});
+
+test("legacy payment-first saves resume with their history and can prove the case in either state", async t => {
+  const legacy = JSON.parse(readFileSync(new URL("../../.docs/planning-artifacts/prds/prd-G08-holoien-bele-2026-11-08/case-data-1.2.json", import.meta.url)));
+  for (const alreadySawBoth of [false, true]) {
+    const owner = await account(t);
+    let revision = 0;
+    const send = async action => {
+      const cmd = { ...command(), expectedRevision: revision, action };
+      const response = await post("/api/progress", cmd, owner.cookie);
+      assert.equal(response.status, 200);
+      const result = await response.json();
+      revision = result.current.revision;
+      return { cmd, result };
+    };
+    const { result: opened } = await send({ type: "open" });
+    await send({ type: "enter-register" });
+    await send({ type: "ask", witnessId: "elias", questionId: "E-Q2" });
+    await send({ type: "ask", witnessId: "june", questionId: "J-Q2" });
+    const { cmd, result } = await send({ type: "confront", witnessId: "nora", evidenceId: "E4" });
+    const where = `attempt_id = '${opened.outcome.attemptId}'`;
+    const saved = JSON.parse(query(`SELECT state FROM readback.save_slots WHERE ${where}`));
+    saved.flags = saved.flags.filter(flag => flag !== "nora_payments_presented");
+    if (alreadySawBoth) {
+      const response = legacy.confrontations.find(pair => pair.id === "C-nora-E3").responses[0];
+      saved.transcript.push({ witnessId: "nora", evidenceId: "E3", line: 3, prompt: "Presented: Landing and intercom record",
+        responseId: response.id, answer: response.text });
+      saved.flags.push(...response.set_flags);
+      saved.turns = 0;
+      revision++;
+    }
+    query(`UPDATE readback.save_slots SET case_version = '1.2', state = '${JSON.stringify(saved).replaceAll("'", "''")}'::jsonb,
+      revision = ${revision} WHERE ${where}`);
+    const current = await (await read(viewPath, owner.cookie)).json();
+    assert.equal(current.state.caseVersion, data.version);
+    assert.equal(current.revision, revision);
+    assert.equal(current.state.turns, saved.turns);
+    assert.deepEqual(current.state.transcript.map(entry => entry.answer), saved.transcript.map(entry => entry.answer));
+    assert.equal(current.state.evidence.some(card => card.id === "E5" && card.unread), alreadySawBoth);
+    const retry = await post("/api/progress", cmd, owner.cookie);
+    assert.equal(retry.headers.get("Readback-Receipt"), "replayed");
+    assert.deepEqual(await retry.json(), { outcome: result.outcome, current });
+    assert.equal(query(`SELECT case_version FROM readback.save_slots WHERE ${where}`), "1.2");
+    if (!alreadySawBoth) {
+      const { result: second } = await send({ type: "confront", witnessId: "nora", evidenceId: "E3" });
+      assert.deepEqual(second.outcome.discovered, ["E5"]);
+      assert.equal(second.outcome.turnsCharged, 1);
+    }
+    const { result: completed } = await send({ type: "accuse", witnessId: "nora", evidenceIds: ["E3", "E4", "E5"] });
+    assert.equal(completed.outcome.verdict, "fully-proved");
+    assert.equal(query(`SELECT case_version FROM readback.save_slots WHERE ${where}`), data.version);
+  }
 });
 
 function secondCase(t, attemptId) {
@@ -722,6 +774,8 @@ test("replay atomically replaces only the owned completion and keeps the latest 
   assert.equal(completed.outcome.verdict, "wrong-culprit");
   const row = () => JSON.parse(query(`SELECT to_jsonb(s) FROM readback.save_slots s WHERE account_id =
     (SELECT id FROM readback.accounts WHERE username_key = '${owner.username}') AND case_id = '${caseId}'`));
+  // A completed attempt remains pinned to its original version in the replay snapshot.
+  query(`UPDATE readback.save_slots SET case_version = '1.2' WHERE attempt_id = '${opened.outcome.attemptId}'`);
   const terminal = row();
   const original = make(5, replay);
   await expectError(await send({ ...original, caseId: fixtureCase }), 404, "RECORD_NOT_FOUND");
