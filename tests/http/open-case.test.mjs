@@ -169,7 +169,11 @@ test("enter and switch witnesses on the pinned owned attempt; duplicates return 
   await expectError(await send(enter, other.cookie), 409, "STALE_PROGRESS");
   await expectError(await send(enter, ""), 401, "SESSION_EXPIRED");
   const result = await (await send(enter)).json();
-  const state = { ...first.current.state, phase: "register", witnesses: data.characters.map(({ id, name, role }) => ({ id, name, role })) };
+  const openings = witness => data.questions.filter(q => q.character_id === witness && !q.requires_all.length)
+    .map(q => ({ id: q.id, prompt: q.prompt, cost: 1 }));
+  const presentations = Object.fromEntries(data.initial_evidence.map(id => [id, { cost: 1 }]));
+  const state = { ...first.current.state, phase: "register", witnesses: data.characters.map(({ id, name, role }) =>
+    ({ id, name, role, questions: openings(id), presentations })) };
   assert.deepEqual(result.current, { caseId, revision: 2, state });
   const start = snapshot();
   assert.deepEqual(start, { ...legacy, phase: "register", selectedWitnessId: null, unread: [], flags: data.initial_flags });
@@ -185,8 +189,6 @@ test("enter and switch witnesses on the pinned owned attempt; duplicates return 
     assert.deepEqual(snapshot(), start);
     await expectError(await read(viewPath + "/receipts/" + choose.actionId, owner.cookie), 404, "RECEIPT_NOT_FOUND");
   } finally { undoFailure(); }
-  const openings = witness => data.questions.filter(q => q.character_id === witness && !q.requires_all.length)
-    .map(q => ({ id: q.id, prompt: q.prompt, cost: 1 }));
   const priced = state.evidence.map(item => ({ ...item, presentation: { cost: 1 } }));
   const selected = await (await send(choose)).json();
   assert.deepEqual(selected.current, { caseId, revision: 3, state: { ...state, evidence: priced, selectedWitnessId: "elias", questions: openings("elias") } });
@@ -225,6 +227,7 @@ test("question races, rollback and receipt recovery preserve one owned exchange 
   }
   const before = await get();
   for (const action of [ask("J-F1"), ask("E-Q2"), { ...ask("J-Q2"), witnessId: "elias" }, { ...ask("J-Q2"), answer: "invented" },
+    { ...ask("J-Q2"), readEvidenceIds: ["E3"] }, { ...ask("J-Q2"), readEvidenceIds: "E1" },
     { type: "read-evidence", evidenceId: "E3" }]) {
     await expectError(await send(make(3, action)), 400, "INVALID_INPUT");
   }
@@ -298,7 +301,7 @@ test("an admission and its discovery commit once across concurrent sessions, rol
     revision = (await response.json()).current.revision;
   }
   const before = await get();
-  for (const bad of [confront("E5"), { ...confront("E3"), witnessId: "elias" }, { ...confront("E4"), responseId: "forged" }]) {
+  for (const bad of [confront("E5"), { ...confront("E3"), witnessId: "unknown" }, { ...confront("E4"), responseId: "forged" }]) {
     await expectError(await send(envelope(bad)), 400, "INVALID_INPUT");
   }
   const sent = envelope(confront("E4"));

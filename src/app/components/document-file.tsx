@@ -84,7 +84,7 @@ export function DocumentFile({ evidence, title = "Case documents", ref, canOpen 
       if (event.key === "Escape") { event.preventDefault(); close(); }
     }}>
       <h2 id="reader-title">{card?.title ?? "Choose a document"}</h2>
-      {quote && <blockquote><strong>{comparison?.witness} · Line {quote.line + 1}</strong><p>{quote.answer}</p></blockquote>}
+      {quote && <blockquote><strong>{comparison?.witness}</strong><p>{quote.answer}</p></blockquote>}
       {card && <p>{card.text}</p>}
       <button ref={closeControl} className="document-control" onClick={close}>{card ? "Close document" : "Return to testimony"}</button>
       {cardId === null && <DocumentList evidence={evidence} canOpen={canOpen} onOpen={(_, next) => changeDocument(next)} />}

@@ -21,7 +21,7 @@ export function registerHint(version: string, save: Extract<InvestigationSave, {
   return selectHint(pinnedCase(version).hint_rules, save);
 }
 
-export function transition(version: string, save: InvestigationSave, action: { type: string; witnessId?: unknown; questionId?: unknown; evidenceId?: unknown; evidenceIds?: unknown }): InvestigationSave | null {
+export function transition(version: string, save: InvestigationSave, action: { type: string; witnessId?: unknown; questionId?: unknown; evidenceId?: unknown; evidenceIds?: unknown; readEvidenceIds?: unknown }): InvestigationSave | null {
   const data = pinnedCase(version);
   const replace = save.phase === "complete" ? "replay" : "restart";
   if (action.type === replace && Object.keys(action).length === 1) {
@@ -37,11 +37,18 @@ export function transition(version: string, save: InvestigationSave, action: { t
   if (save.phase === "register" && action.type === "accuse" && Object.keys(action).length === 3) {
     return accuse(data, save, action.witnessId, action.evidenceIds);
   }
-  if (save.phase === "register" && action.type === "ask" && Object.keys(action).length === 3) {
-    return askQuestion(data.questions, save, action.witnessId, action.questionId);
-  }
-  if (save.phase === "register" && action.type === "confront" && Object.keys(action).length === 3) {
-    return confront(data, save, action.witnessId, action.evidenceId);
+  if (save.phase === "register" && (action.type === "ask" || action.type === "confront")) {
+    const { readEvidenceIds = [] } = action;
+    const expectedKeys = action.readEvidenceIds === undefined ? 3 : 4;
+    if (typeof action.witnessId !== "string" || Object.keys(action).length !== expectedKeys) return null;
+    if (!Array.isArray(readEvidenceIds) || !readEvidenceIds.every(id => save.collected.includes(id))) return null;
+    const interview = { ...save, selectedWitnessId: action.witnessId };
+    const next = action.type === "ask"
+      ? askQuestion(data.questions, interview, action.witnessId, action.questionId)
+      : confront(data, interview, action.witnessId, action.evidenceId);
+    if (!next) return null;
+    if (next === interview) return save;
+    return readEvidenceIds.length ? { ...next, unread: next.unread.filter(id => !readEvidenceIds.includes(id)) } : next;
   }
   if (save.phase === "register" && action.type === "read-evidence" && Object.keys(action).length === 2
     && typeof action.evidenceId === "string" && save.collected.includes(action.evidenceId)) {
@@ -80,11 +87,15 @@ export function caseSolution(version: string): CaseSolution {
 export function playerState(attemptId: string, version: string, save: InvestigationSave): PlayerView["state"] {
   if (save.phase === "complete") return { phase: "complete" };
   const data = pinnedCase(version);
+  const selectedWitnessId = save.phase === "register" ? save.selectedWitnessId : null;
+  const witnesses = save.phase === "register" ? data.characters.map(({ id, name, role }) => {
+    const interview = { ...save, selectedWitnessId: id };
+    return { id, name, role, questions: availableQuestions(data.questions, interview),
+      presentations: Object.fromEntries(save.collected.map(card => [card, presentationTerms(data.confrontations, interview, card)])) };
+  }) : [];
   return {
     phase: save.phase, attemptId, caseVersion: version, briefing: data.player_briefing, turns: save.turns,
-    selectedWitnessId: save.phase === "register" ? save.selectedWitnessId : null,
-    witnesses: save.phase === "register" ? data.characters.map(({ id, name, role }) => ({ id, name, role })) : [],
-    questions: save.phase === "register" ? availableQuestions(data.questions, save) : [],
+    selectedWitnessId, witnesses, questions: witnesses.find(witness => witness.id === selectedWitnessId)?.questions ?? [],
     transcript: transcript(save),
     evidence: documents(data, save),
   };
