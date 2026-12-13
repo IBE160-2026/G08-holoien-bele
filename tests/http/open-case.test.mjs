@@ -770,13 +770,19 @@ test("replay atomically replaces only the owned completion and keeps the latest 
   await send(make(2, { type: "select-witness", witnessId: "june" }));
   await send(make(3, { type: "ask", witnessId: "june", questionId: "J-Q2" }));
   const accusation = make(4, { type: "accuse", witnessId: "june", evidenceIds: ["E3"] });
-  const completed = await (await send(accusation)).json();
+  const key = randomUUID();
+  const completed = await (await post("/api/progress", accusation, owner.cookie, origin, { "Readback-Review-Key": key })).json();
   assert.equal(completed.outcome.verdict, "wrong-culprit");
   const row = () => JSON.parse(query(`SELECT to_jsonb(s) FROM readback.save_slots s WHERE account_id =
     (SELECT id FROM readback.accounts WHERE username_key = '${owner.username}') AND case_id = '${caseId}'`));
   // A completed attempt remains pinned to its original version in the replay snapshot.
   query(`UPDATE readback.save_slots SET case_version = '1.2' WHERE attempt_id = '${opened.outcome.attemptId}'`);
   const terminal = row();
+  const oldReview = viewPath + "/attempts/" + terminal.attempt_id + "/review";
+  const review = await post(oldReview, { operation: "open", key }, owner.cookie);
+  assert.equal(review.status, 200);
+  assert.deepEqual((await review.json()).review.submission, terminal.state.submission);
+  assert.deepEqual(row(), terminal);
   const original = make(5, replay);
   await expectError(await send({ ...original, caseId: fixtureCase }), 404, "RECORD_NOT_FOUND");
   await expectError(await send(original, other.cookie), 409, "STALE_PROGRESS");
