@@ -594,7 +594,8 @@ test("accusation validates the owned register, rolls back on receipt failure and
   await expectError(await send(make(1, accusation)), 400, "INVALID_INPUT");
   const register = await (await send(make(1, { type: "enter-register" }))).json();
   for (const fields of [{ witnessId: "none" }, { evidenceIds: ["E1", "E1"] }, { evidenceIds: ["E3"] },
-    { evidenceIds: ["E1", "E2", "E3", "E4"] }, { evidenceIds: "E1" }, { attemptId: opened.outcome.attemptId }]) {
+    { evidenceIds: ["E1", "E2", "E3", "E4"] }, { evidenceIds: "E1" }, { readEvidenceIds: ["E3"] },
+    { readEvidenceIds: "E1" }, { attemptId: opened.outcome.attemptId }]) {
     await expectError(await send(make(2, { ...accusation, ...fields })), 400, "INVALID_INPUT");
   }
   const original = make(2, accusation);

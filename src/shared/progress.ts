@@ -11,7 +11,7 @@ export type ProgressAction =
   | { type: "read-evidence"; evidenceId: EvidenceId }
   | { type: "ask"; witnessId: WitnessId; questionId: string; readEvidenceIds?: EvidenceId[] }
   | { type: "confront"; witnessId: WitnessId; evidenceId: EvidenceId; readEvidenceIds?: EvidenceId[] }
-  | { type: "accuse"; witnessId: WitnessId; evidenceIds: EvidenceId[] };
+  | { type: "accuse"; witnessId: WitnessId; evidenceIds: EvidenceId[]; readEvidenceIds?: EvidenceId[] };
 
 export interface ProgressCommand {
   caseId: CaseId;

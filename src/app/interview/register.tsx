@@ -74,7 +74,7 @@ export function InterviewRegister({ owner, initialState, initialRevision }: {
     <span className="sr-only" aria-live="polite" aria-atomic="true">{filed.length ? "New evidence filed: " + filed.map(e => e.title).join(", ") : ""}</span>
     <div className="game-bar" role="region" aria-label="Turn budget">
       <strong>{state.turns} turns remaining</strong>
-      <AccusationForm state={state} ready={command.ready} onConfirm={submission => void command.send(submission)}
+      <AccusationForm state={state} ready={command.ready} onConfirm={submission => void command.send({ ...submission, readEvidenceIds })}
         feedback={command.feedback} onOpenChange={setAccusing} />
       <Hint key={revision} attemptId={state.attemptId} revision={revision} ready={command.ready} />
     </div>
