@@ -7,10 +7,10 @@ const data = JSON.parse(readFileSync(new URL("../.docs/planning-artifacts/prds/p
 const initial = () => ({ phase: "register", turns: 12, selectedWitnessId: null, collected: data.initial_evidence,
   unread: [], flags: data.initial_flags, transcript: [] });
 
-test("all 18 witness/document pairs deliver authored text once and replay their top eligible branch for free", () => {
+test("all 18 witness/document pairs deliver authored text once and keep the original response available", () => {
   for (const person of data.characters) {
     for (const item of data.evidence) {
-      const state = { ...initial(), selectedWitnessId: person.id, collected: data.evidence.map(e => e.id), flags: ["nora_return_admitted"] };
+      const state = { ...initial(), selectedWitnessId: person.id, collected: data.evidence.map(e => e.id), flags: ["nora_return_admitted", "nora_payments_presented"] };
       const first = data.confrontations.find(c => c.character_id === person.id && c.evidence_id === item.id).responses[0];
       const next = confront(data, state, person.id, item.id);
       assert.deepEqual(presentationTerms(data.confrontations, state, item.id), { cost: 1 });
@@ -52,17 +52,19 @@ for (const route of [
   });
 }
 
-test("the deflection replays until upgraded, the admission replays thereafter, and both remain in history", () => {
-  const first = ["E-Q2", "C-nora-E4"].reduce(play, initial());
-  assert.equal(first.transcript.at(-1).responseId, "C-nora-E4-deflection");
-  assert.equal(confront(data, first, "nora", "E4"), first);
-  const ready = ["J-Q2", "C-nora-E3"].reduce(play, first);
-  assert.equal(confront(data, { ...ready, turns: 0 }, "nora", "E4"), null);
-  assert.deepEqual(presentationTerms(data.confrontations, { ...ready, turns: 0 }, "E4"), { cost: 1, previousLine: 1 });
-  const admission = play(ready, "C-nora-E4");
-  assert.equal(admission.turns, 7);
-  assert.deepEqual(admission.transcript.slice(0, -1), ready.transcript);
-  assert.equal(admission.transcript.at(-1).responseId, "C-nora-E4-admission");
-  assert.deepEqual(presentationTerms(data.confrontations, admission, "E4"), { cost: 0, previousLine: 5 });
-  assert.equal(confront(data, admission, "nora", "E4"), admission);
-});
+for (const [firstId, secondId] of [["E3", "E4"], ["E4", "E3"]]) {
+  test(`Nora gives one admission when ${secondId} follows ${firstId}, even on the last turn`, () => {
+    const first = ["E-Q2", "J-Q2", "C-elias-" + secondId, "C-nora-" + firstId].reduce(play, initial());
+    assert.equal(first.collected.includes("E5"), false);
+    assert.equal(confront(data, first, "nora", firstId), first);
+    const admission = confront(data, { ...first, turns: 1 }, "nora", secondId);
+    assert.equal(admission.turns, 0);
+    assert.deepEqual(admission.transcript.slice(0, -1), first.transcript);
+    assert.equal(admission.transcript.at(-1).responseId, `C-nora-${secondId}-admission`);
+    assert.deepEqual(admission.collected.filter(id => id === "E5"), ["E5"]);
+    for (const [line, evidenceId] of [[1, firstId], [3, secondId]]) {
+      assert.deepEqual(presentationTerms(data.confrontations, admission, evidenceId), { cost: 0, previousLine: line });
+      assert.equal(confront(data, admission, "nora", evidenceId), admission);
+    }
+  });
+}
