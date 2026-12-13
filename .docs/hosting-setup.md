@@ -6,7 +6,17 @@ hosted accounts or credentials. This guide records production publishing from
 `main` on Vercel with the existing Supabase project. See the [README](../README.md#lokal-utvikling-og-evaluering)
 for local delivery and the [team register](team-work.md#task-register) for F01 and I01.
 
-## Setup status
+## Production release · 9 December 2026
+
+Readback runs on [the public production domain](https://g08-holoien-bele.vercel.app). The first playable release came from GitHub `main` at `fc6de11`. Vercel uses the Next.js preset and Node 24. The Git settings in `vercel.json` select `main` for automatic deployments. The project-level build hold has been removed.
+
+The release driver ran the repository's Drizzle migrator with the owner credential over the session pooler and verified all seven migration hashes against the Git revision. For future migrations, supply `MIGRATION_DATABASE_URL` to `npm run migrate` in the release environment. Set `NODE_EXTRA_CA_CERTS` to the local path of the official Supabase database CA. The owner credential stays with the release driver.
+
+Vercel's Production `DATABASE_URL` uses the limited `readback_app` login over the transaction pooler on port 6543. This role can read the case registry and access the gameplay tables. `READBACK_ORIGIN` is the canonical public HTTPS origin. Production stores the public Supabase CA in `READBACK_DB_CA`. The build command copies it into each Next.js function bundle after `npm run build`. Node loads it through `NODE_EXTRA_CA_CERTS=./readback-ca.crt` and the app verifies the database hostname and certificate. Review this copy step when upgrading the Next.js adapter. [Supabase TLS documentation](https://supabase.com/docs/guides/platform/ssl-enforcement)
+
+The [public readiness route](https://g08-holoien-bele.vercel.app/api/ready) checks the packaged case against the hosted database. Release verification is recorded in [H01](https://github.com/IBE160-2026/G08-holoien-bele/issues/14).
+
+## Historical setup status before the first application release
 
 Daniel confirmed ownership of the group's Vercel and Supabase projects on 2026-11-09. H01 covers provider setup; R01/F01 retain framework, schema, migration and application configuration decisions.
 
@@ -119,7 +129,7 @@ Official [Supabase agent skills](https://github.com/supabase/agent-skills) are v
 
 After pulling this setup branch (or main after its PR merges), Daniel and Jakob can use the same guidance in Codex and Claude Code. Newly installed skills become available on the next turn; reopen the project/session if a client still shows its old catalog. These are instructions for coding agents; each person still needs their own Supabase account and any desired MCP/plugin authorization. They do not connect the application or distribute database secrets. Update the pinned skills deliberately in a task PR and keep the Claude entry points aligned; avoid a blanket skills update that also changes the existing BMAD setup.
 
-## Remaining verification
+## Original pre-release checklist
 
 - Recheck Supabase availability and database connectivity before the first application deployment.
 - Configure the app and enable `main`-only production deployment when ready.
