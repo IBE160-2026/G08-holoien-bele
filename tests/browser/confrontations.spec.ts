@@ -62,6 +62,9 @@ for (const route of [
     const muted = route.length === 9;
     if (muted) await page.getByRole("button", { name: /Evidence sound/ }).press("Enter");
     for (const [i, action] of route.entries()) await play(page, action, 11 - i);
+    const presented = page.getByRole("region", { name: "Transcript" }).getByText("Presented: Supplier payment report", { exact: true });
+    await expect(presented.getByText("Presented:", { exact: true })).toHaveCSS("font-weight", "700");
+    await expect(presented).toHaveCSS("font-weight", "400");
     const result = await read(page);
     expect(result.state.phase).toBe("register");
     expect(result.state.transcript).toHaveLength(route.length);

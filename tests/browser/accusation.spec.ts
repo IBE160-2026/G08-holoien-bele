@@ -29,6 +29,10 @@ async function inspectSubmission(page: Page, before: ActiveView, submitted: stri
     const row = exchanges.nth(index);
     await expect(row.getByRole("heading")).toHaveText(before.witnesses.find(witness => witness.id === entry.witnessId)!.name);
     await expect(row.locator("p").nth(0)).toHaveText(entry.evidenceId ? entry.prompt : `Q. ${entry.prompt}`);
+    const label = row.locator("p").first().locator("span");
+    await expect(label).toHaveText(entry.evidenceId ? "Presented:" : "Q.");
+    await expect(label).toHaveCSS("font-weight", "700");
+    await expect(row.locator("p").first()).toHaveCSS("font-weight", "400");
     await expect(row.locator("p").nth(1)).toHaveText(`A. ${entry.answer}`);
   }
   const file = page.getByRole("region", { name: "Collected documents" });
