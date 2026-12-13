@@ -50,7 +50,7 @@ test("two sessions race to open one owned slot, reconcile the original receipt a
   const { attemptId } = result.outcome;
   const expected = {
     caseId, revision: 1,
-    state: { phase: "briefing", attemptId, caseVersion: "1.2", turns: 12, briefing: data.player_briefing,
+    state: { phase: "briefing", attemptId, caseVersion: "1.3", turns: 12, briefing: data.player_briefing,
       selectedWitnessId: null, questions: [], witnesses: [], transcript: [],
       evidence: data.initial_evidence.map(id => {
         const { title, text } = data.evidence.find(e => e.id === id);
@@ -413,7 +413,10 @@ test("zero turns allow historical review and ordinary document reads while rejec
   assert.equal(transcript.length, 12);
   const saved = transcript.find(row => row.witnessId === "nora" && row.evidenceId === "E4");
   assert.equal(saved.answer, data.confrontations.find(pair => pair.id === "C-nora-E4").responses[1].text);
-  assert.deepEqual(payment.presentation, { cost: 1, previousLine: saved.line });
+  assert.deepEqual(payment.presentation, { cost: 0, previousLine: saved.line });
+  assert.equal(transcript.at(-1).answer, data.confrontations.find(pair => pair.id === "C-nora-E3")
+    .responses.find(response => response.id === "C-nora-E3-admission").text);
+  assert.equal(empty.state.evidence.filter(card => card.id === "E5").length, 1);
   const snapshot = () => query(`SELECT to_jsonb(s) FROM readback.save_slots s WHERE attempt_id = '${attemptId}'`);
   const before = snapshot();
   const hint = await post(viewPath + "/attempts/" + attemptId + "/hint", { expectedRevision: revision }, cookie);
@@ -421,7 +424,8 @@ test("zero turns allow historical review and ordinary document reads while rejec
   assert.deepEqual(await accept({ type: "ask", witnessId: "nora", questionId: "N-Q1" }), empty);
   assert.deepEqual(await accept({ type: "confront", witnessId: "nora", evidenceId: "E3" }), empty);
   await expectError(await act({ type: "ask", witnessId: "nora", questionId: "N-Q4" }), 400, "INVALID_INPUT");
-  await expectError(await act({ type: "confront", witnessId: "nora", evidenceId: "E4" }), 400, "INVALID_INPUT");
+  assert.deepEqual(await accept({ type: "confront", witnessId: "nora", evidenceId: "E4" }), empty);
+  await expectError(await act({ type: "confront", witnessId: "nora", evidenceId: "E5" }), 400, "INVALID_INPUT");
   assert.equal(snapshot(), before);
   assert.equal(payment.unread, true);
   const marked = await accept({ type: "read-evidence", evidenceId: "E4" });

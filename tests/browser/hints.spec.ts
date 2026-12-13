@@ -41,7 +41,7 @@ test("explicit hints use the current register, support keyboard dismissal and re
   await show("H-return");
 });
 
-test("zero turns preserve the original deflection when the unpaid admission becomes eligible", async ({ page, player, baseURL }) => {
+test("after the final turn earns the admission, the earlier deflection can still be read", async ({ page, player, baseURL }) => {
   expect(player.username).toBeTruthy();
   const briefing = await openBriefing(page);
   let revision = briefing.revision;
@@ -57,6 +57,7 @@ test("zero turns preserve the original deflection when the unpaid admission beco
   await page.goto("/interview");
   const read = async () => (await (await page.request.get(viewPath)).json()).state;
   const before = await read();
+  expect(before.evidence).toContainEqual(expect.objectContaining({ id: "E5" }));
   const question = data.questions.find(q => q.id === "N-Q1")!;
   const deflection = data.confrontations.find(pair => pair.id === "C-nora-E4")!.responses[1].text;
   await expect(page.getByRole("region", { name: "Turn budget" })).toContainText("0 turns remaining");
