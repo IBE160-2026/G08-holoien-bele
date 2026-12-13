@@ -45,7 +45,7 @@ Before starting a story, record its objective, acceptance criteria, FR/NFR IDs, 
 
 - Agree on the engine/progress API and state/error contracts before parallel coding. Discuss changes to shared interfaces together.
 - Agree together on the order of edits to schemas and migrations, dependency manifests, Compose, CI, the app shell, shared UI components and UX contracts.
-- Case facts/dialogue/hints are frozen in approved version 1.2. A case change requires a recorded content decision and revalidation, not a developer's convenience fix.
+- Case content changes require a recorded team decision and revalidation. [Issue #58](https://github.com/IBE160-2026/G08-holoien-bele/issues/58) records the approved version 1.3 change to accept either evidence order and allow one presentation per document and interviewee.
 - Coordinate edits to the same register rows. Put live progress in the linked issue or PR.
 
 ## Review, milestones and dates
