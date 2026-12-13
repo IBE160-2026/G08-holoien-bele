@@ -28,8 +28,8 @@ async function inspectSubmission(page: Page, before: ActiveView, submitted: stri
   for (const [index, entry] of before.transcript.entries()) {
     const row = exchanges.nth(index);
     await expect(row.getByRole("heading")).toHaveText(before.witnesses.find(witness => witness.id === entry.witnessId)!.name);
-    await expect(row.locator("p").nth(0)).toHaveText(`Line ${entry.line} · ${entry.evidenceId ? "Document" : "Q."} ${entry.prompt}`);
-    await expect(row.locator("p").nth(1)).toHaveText(`Line ${entry.line + 1} · A. ${entry.answer}`);
+    await expect(row.locator("p").nth(0)).toHaveText(entry.evidenceId ? entry.prompt : `Q. ${entry.prompt}`);
+    await expect(row.locator("p").nth(1)).toHaveText(`A. ${entry.answer}`);
   }
   const file = page.getByRole("region", { name: "Collected documents" });
   const card = before.evidence.find(card => card.unread) ?? before.evidence[0];

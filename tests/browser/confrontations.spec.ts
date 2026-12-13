@@ -81,10 +81,8 @@ for (const route of [
     await expect(page.getByRole("button", { name: "Close document" })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(open).toBeFocused();
-    await expect.poll(async () => (await read(page)).state.evidence.find((e: { id: string }) => e.id === "E5").unread).toBe(false);
-    const after = await read(page);
-    expect(after.state.evidence.filter((e: { id: string }) => e.id !== "E5")).toEqual(before.state.evidence.filter((e: { id: string }) => e.id !== "E5"));
-    expect(after.state.transcript).toEqual(before.state.transcript);
+    await expect(file(page).getByRole("listitem").filter({ hasText: admission.title }).getByText("New", { exact: true })).toHaveCount(0);
+    expect(await read(page)).toEqual(before);
     expect(await plays(page)).toBe(muted ? 0 : 3);
   });
 }
@@ -128,7 +126,8 @@ test("compare beside testimony or choose from a quoted line, change document and
   await origin.press("Enter");
   if (isMobile) {
     const picker = page.getByRole("dialog", { name: "Choose a document" });
-    await expect(picker).toContainText("Nora Reed · Line 2");
+    await expect(picker).toContainText("Nora Reed");
+    await expect(picker).not.toContainText(/Line \d+/);
     await expect(picker).toContainText(entry.answer);
     await expect(picker.getByRole("button", { name: /Present to/ })).toHaveCount(0);
     await picker.getByRole("button", { name: "Open Incident summary" }).press("Enter");

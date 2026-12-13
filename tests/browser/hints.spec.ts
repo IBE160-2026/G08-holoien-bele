@@ -31,7 +31,7 @@ test("explicit hints use the current register, support keyboard dismissal and re
   expect(requests).toBe(3);
   const current = await (await page.request.get(viewPath)).json();
   const changed = await page.request.post("/api/progress", { headers: { Origin: baseURL! }, data: {
-    caseId: data.case_id, actionId: randomUUID(), expectedRevision: current.revision, action: { type: "select-witness", witnessId: "nora" },
+    caseId: data.case_id, actionId: randomUUID(), expectedRevision: current.revision, action: { type: "ask", witnessId: "nora", questionId: "N-Q1" },
   } });
   expect(changed.status()).toBe(200);
   await hint.press("Enter");
@@ -86,6 +86,5 @@ test("zero turns preserve the original deflection when the unpaid admission beco
   await expect(page.locator("#answer-nora-2")).toContainText(deflection);
   expect(presentations).toBe(0);
   await expect(payment.getByText("New", { exact: true })).toHaveCount(0);
-  before.evidence.find((e: { id: string }) => e.id === "E4").unread = false;
   expect(await read()).toEqual(before);
 });

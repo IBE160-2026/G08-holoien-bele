@@ -58,6 +58,10 @@ for (const sound of [true, false]) {
     const slip = page.getByRole("complementary", { name: "Filing slip" });
     const live = page.locator('[aria-live="polite"]').filter({ hasText: "New evidence filed" });
     const askLanding = question(page, "Are there records of movement");
+    const writes: string[] = [];
+    page.on("request", request => {
+      if (request.url().endsWith("/api/progress") && request.method() === "POST") writes.push(request.postDataJSON().action.type);
+    });
     await askLanding.press("Enter");
     await expect(slip).toContainText(landing);
     await expect(live).toContainText(landing);
@@ -68,16 +72,23 @@ for (const sound of [true, false]) {
     await expect(slip).toContainText(archive);
     await expect(file.getByText("New", { exact: true })).toHaveCount(2);
     await expect.poll(() => plays(page)).toBe(sound ? 2 : 0);
+    const beforeRead = await (await page.request.get(viewPath)).json();
     const opener = slip.getByRole("button", { name: "Open " + archive });
     await opener.press("Enter");
     const doc = page.getByRole("dialog", { name: archive });
     await expect(doc.getByRole("button", { name: "Close document" })).toBeFocused();
-    await expect.poll(async () => (await (await page.request.get(viewPath)).json()).state.evidence.filter((e: { unread: boolean }) => e.unread).length).toBe(1);
     await page.keyboard.press("Escape");
     await expect(opener).toBeFocused();
 
     await expect(opener).toBeEnabled();
     await expect(file.getByRole("listitem").filter({ hasText: archive }).getByText("New", { exact: true })).toHaveCount(0);
+    expect(await (await page.request.get(viewPath)).json()).toEqual(beforeRead);
+    expect(writes).toEqual(["ask", "ask"]);
+    await question(page, "Who could enter").press("Enter");
+    await expect(page.getByRole("region", { name: "Turn budget" })).toContainText("9 turns remaining");
+    const afterTurn = await (await page.request.get(viewPath)).json();
+    expect(afterTurn.revision).toBe(beforeRead.revision + 1);
+    expect(afterTurn.state.evidence.find((card: { title: string }) => card.title === archive).unread).toBe(false);
     await page.getByRole("link", { name: "Profile" }).press("Enter");
     await expect(page).toHaveURL(/\/profile$/);
     const resume = page.getByRole("button", { name: "Resume" });
@@ -91,13 +102,16 @@ for (const sound of [true, false]) {
     await expect(file.getByRole("listitem").filter({ hasText: landing })).toContainText("New");
     await expect(live).toHaveCount(0);
     const transcript = page.getByRole("region", { name: "Transcript" });
-    await expect(transcript.getByText("Line 4 · A.", { exact: true })).toBeVisible();
+    await expect(transcript.getByText("Q.", { exact: true })).toHaveCount(3);
+    await expect(transcript.getByText("A.", { exact: true })).toHaveCount(3);
+    await expect(transcript).not.toContainText(/Line \d+ ·/);
     const saved = await (await page.request.get(viewPath)).json();
     await expect(askLanding).toContainText("Read again free");
     await expect(askLanding).toBeEnabled();
     await askLanding.press("Enter");
     const review = page.getByRole("dialog", { name: "Previous testimony" });
     await expect(review).toContainText(saved.state.transcript[0].answer);
+    await expect(review).not.toContainText(/Line \d+ ·/);
     await page.keyboard.press("Escape");
     await expect(askLanding).toBeFocused();
     expect(await (await page.request.get(viewPath)).json()).toEqual(saved);
@@ -107,7 +121,8 @@ for (const sound of [true, false]) {
     await expect(fileOpener).toBeFocused();
     await expect(file.getByText("New", { exact: true })).toHaveCount(0);
     expect(await plays(page)).toBe(sound ? 2 : 0);
-    expect((await (await page.request.get(viewPath)).json()).state.turns).toBe(10);
+    expect(await (await page.request.get(viewPath)).json()).toEqual(saved);
+    expect(writes).toEqual(["ask", "ask", "ask"]);
   });
 }
 
@@ -166,7 +181,7 @@ test("missing, lost, replayed and stale question requests retain their saved his
   expect(await plays(page)).toBe(0);
 });
 
-test("at zero turns the resumed register keeps numbered testimony free and disables new follow-ups", async ({ page, player, baseURL }) => {
+test("at zero turns the resumed register keeps testimony free and disables new follow-ups", async ({ page, player, baseURL }) => {
   expect(player.username).toBeTruthy();
   await interviewJune(page);
   let saved = await (await page.request.get(viewPath)).json();
@@ -193,7 +208,7 @@ test("at zero turns the resumed register keeps numbered testimony free and disab
   await page.keyboard.press("Escape");
   await expect(review).toBeFocused();
   expect(await (await page.request.get(viewPath)).json()).toEqual(saved);
-  await expect(page.getByRole("region", { name: "Transcript" }).getByText("Line 8 · A.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Transcript" }).getByText("A.", { exact: true })).toHaveCount(4);
 });
 
 test("closing a document respects the player's next focus move before the native close event arrives", async ({ page, player }) => {
