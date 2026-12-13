@@ -1,6 +1,6 @@
 """Validate the case's authored graph; this is not the application engine."""
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -16,7 +16,6 @@ class State:
     tokens: frozenset
     turns: int
     answers: tuple = ()
-    seen: frozenset = frozenset()
 
 class Model:
     def __init__(self, data):
@@ -26,29 +25,30 @@ class Model:
         self.responses = {r['id']: r for a in data['questions']+data['confrontations'] for r in a['responses']}
     def initial(self):
         return State(frozenset(self.data['initial_evidence']+self.data['initial_flags']), self.data['starting_turns'])
+    def review(self, state, aid):
+        return state, dict(state.answers)[aid], 0
     def step(self, state, aid):
         answers = dict(state.answers)
         if aid in self.questions:
             action = self.questions[aid]
             if aid in answers:
-                return state, answers[aid], 0
+                return self.review(state, aid)
             if not set(action['requires_all']) <= state.tokens:
                 raise ValueError('Locked question')
         elif aid in self.confrontations:
             action = self.confrontations[aid]
             if action['evidence_id'] not in state.tokens:
                 raise ValueError('Evidence not collected')
+            if aid in answers:
+                raise ValueError('Evidence already presented to this person')
         else:
             raise ValueError('Unknown action')
         branch = next(r for r in action['responses'] if set(r['requires_all']) <= state.tokens)
-        if aid in self.confrontations and branch['id'] in state.seen:
-            return state, branch['id'], 0
         if state.turns == 0:
             raise ValueError('No turns for a new exchange')
         tokens = state.tokens | frozenset(branch['grant_evidence']+branch['set_flags'])
-        if aid in self.questions:
-            answers[aid] = branch['id']
-        return State(tokens, state.turns-1, tuple(sorted(answers.items())), state.seen | {branch['id']}), branch['id'], 1
+        answers[aid] = branch['id']
+        return State(tokens, state.turns-1, tuple(sorted(answers.items()))), branch['id'], 1
     def hint(self, state):
         return next(h for h in self.data['hint_rules']
                     if (h['turns_eq'] is None or state.turns == h['turns_eq'])
@@ -74,7 +74,7 @@ def verify(data):
     assert {e['id'] for e in data['evidence'] if e['initial']} == set(data['initial_evidence'])
     assert {e['id'] for e in data['evidence'] if e['author_kind'] == 'key'} == set(data['required_proof'])
     assert len(data['questions']) == 18 and len(data['confrontations']) == 18
-    flags = {'nora_return_admitted','nora_confessed'}
+    flags = {'nora_return_admitted','nora_payments_presented','nora_confessed'}
     tokens = evidence | flags
     ids = []
     grants = {eid: [] for eid in evidence}
@@ -94,7 +94,8 @@ def verify(data):
             for eid in r['grant_evidence']:
                 grants[eid].append(r['id'])
     assert len(ids) == len(set(ids)), 'Duplicate action/response ID'
-    assert all(len(grants[eid]) == 1 for eid in ['E3','E4','E5','E6'])
+    assert all(len(grants[eid]) == 1 for eid in ['E3','E4','E6'])
+    assert set(grants['E5']) == {'C-nora-E3-admission', 'C-nora-E4-admission'}
     assert not grants['E1'] and not grants['E2']
     assert len({h['id'] for h in data['hint_rules']}) == len(data['hint_rules'])
     for h in data['hint_rules']:
@@ -111,11 +112,12 @@ def verify(data):
     while queue:
         ts = queue.popleft()
         route = paths[ts]
+        state,_ = model.route(route)
         if len(route) >= data['starting_turns']:
             continue
         for aid in actions:
             try:
-                nxt,_,cost = model.step(State(ts,data['starting_turns']-len(route)),aid)
+                nxt,_,cost = model.step(state,aid)
             except ValueError:
                 continue
             if nxt.tokens != ts and nxt.tokens not in paths:
@@ -125,13 +127,16 @@ def verify(data):
     proof = set(data['required_proof'])
     wins = [r for ts,r in paths.items() if proof <= ts]
     shortest = min(wins,key=len)
-    assert len(shortest) <= 12
+    assert len(shortest) == 4
     checked_hints = 0
     for ts,route in paths.items():
         assert ('E5' in ts) == ('nora_confessed' in ts)
         assert 'nora_return_admitted' not in ts or 'E3' in ts
+        assert 'nora_payments_presented' not in ts or 'E4' in ts
+        assert ('E5' in ts) == ({'nora_return_admitted','nora_payments_presented'} <= ts)
+        representative,_ = model.route(route)
         for turns in range(13-len(route)):
-            s = State(ts,turns)
+            s = replace(representative,turns=turns)
             h = model.hint(s)
             checked_hints += 1
             if turns == 0:
@@ -144,18 +149,22 @@ def verify(data):
     usual = ['N-Q1','J-Q1','J-Q2','J-Q3','E-Q1','E-Q2','C-nora-E3','N-F1','C-nora-E4']
     usual_state,usual_rows = model.route(usual)
     assert proof <= usual_state.tokens and usual_state.turns == 3
-    early = ['E-Q2','C-nora-E4']
-    s, _ = model.route(early)
-    old = s
-    s, branch, cost = model.step(s,'C-nora-E4')
-    assert s == old and cost == 0 and branch.endswith('deflection')
-    s,_,_ = model.step(s,'J-Q2')
-    s,_,_ = model.step(s,'C-nora-E3')
-    s,branch,cost = model.step(s,'C-nora-E4')
-    assert cost == 1 and branch.endswith('admission') and proof <= s.tokens
-    after = s
-    s,_,cost = model.step(s,'C-nora-E4')
-    assert s == after and cost == 0
+    for first,second in [('C-nora-E3','C-nora-E4'),('C-nora-E4','C-nora-E3')]:
+        s, _ = model.route(['E-Q2','J-Q2'])
+        s,first_answer,cost = model.step(s,first)
+        assert cost == 1 and 'E5' not in s.tokens
+        s,second_answer,cost = model.step(s,second)
+        assert cost == 1 and second_answer == second+'-admission' and proof <= s.tokens and s.turns == 8
+        for aid,answer in [(first,first_answer),(second,second_answer)]:
+            try:
+                model.step(s,aid)
+            except ValueError as exc:
+                assert str(exc) == 'Evidence already presented to this person'
+            else:
+                raise AssertionError('Duplicate presentation accepted')
+            assert model.review(s,aid) == (s,answer,0)
+        other,_,cost = model.step(s,first.replace('nora','elias'))
+        assert cost == 1 and other.turns == 7
     s,_ = model.route(['N-Q1','J-Q2','E-Q2','C-nora-E3','C-nora-E4'])
     old = s
     s,branch,cost = model.step(s,'N-Q1')
@@ -216,7 +225,8 @@ def main():
         f'- Structural checks: three characters, six evidence items, two initial supporting items, four discovered items, 18 questions, 18 confrontation pairs and unique action/response IDs.',
         f'- Reachable plot states: {result["plot_states"]}. Minimum-cost search collapses cost-only exchanges because no unlock condition depends on their history; it does not claim to enumerate all transcript permutations.',
         f'- Hint checks: {result["hint_checks"]} plot-state/remaining-turn combinations. At positive turns, guidance targets a legal progress-producing action or a fully supported accusation; at zero it targets review.',
-        '- Checks passed for free unchanged confrontation replay, charged later admission branch, free admission replay, preservation of historical answers, no hint advance from an ordinary spent turn, exhausted-budget blocking and free historical review.',
+        '- Both orders of the landing and payment records produced the admission on the second presentation, with eight turns left. Each record remained available to another interviewee. Duplicate presentations were blocked and both recorded answers remained free to review.',
+        '- Historical questions, hints after an ordinary spent turn and review at zero turns passed their checks.',
         '- Verdict classification covers all 126 permitted culprit/evidence-set combinations across the six items: 84 wrong-culprit, 41 insufficient-proof and exactly one fully-proved combination. This checks the authored rule, not application endpoints.', '',
         '## Shortest proof route', '',
         ' -> '.join(result['shortest'])+f' ({len(result["shortest"])} turns; {12-len(result["shortest"])} remaining).', '',
@@ -225,7 +235,7 @@ def main():
     ]
     report += [f'| {a} | {r} | {cost} | {left} |' for a,r,cost,left in result['usual']]
     report += ['', '## Limits', '',
-        'This is a deterministic authoring-model check, not a browser, database, concurrency, ownership, performance or real application test. It does not prove that humans find the mystery compelling or understand their verdict. The 12 agent sessions and three human sessions remain future work. D-1/D-2 approval is recorded for the case, currently version 1.2; any revised draft needs renewed approval before replacing that contract.', '']
+        'This verifier covers the deterministic authoring model. Application tests cover browser, database and concurrency behaviour. The playtest tracker records player feedback. The case specification records the approval for this revision.', '']
     (ROOT/'case-validation.md').write_text('\n'.join(report),encoding='utf-8')
     print(json.dumps(result,ensure_ascii=False))
 

@@ -7,12 +7,11 @@ test("warm single-player new question and transcript review meet NFR-6", async (
   test.setTimeout(300_000);
   const briefing = await openBriefing(page);
   await page.getByRole("button", { name: "Enter interview register" }).click();
-  await page.getByRole("button", { name: "Elias Ward" }).click();
   const ask = page.getByRole("button", { name: /What was the payment review meant to examine.*1 turn/ });
   const reread = page.getByRole("button", { name: /What was the payment review meant to examine.*Read again free/ });
   const review = page.getByRole("dialog", { name: "Previous testimony" });
   const slip = page.getByRole("complementary", { name: "Filing slip" });
-  await expect(ask).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Elias Ward" })).toBeEnabled();
   // Only this disposable player's register is reset. Its revision remains monotonic.
   const attemptId = briefing.state.attemptId;
   const where = `attempt_id = '${attemptId}' AND account_id = (SELECT id FROM readback.accounts WHERE username_key = '${player.username}')`;
@@ -20,6 +19,7 @@ test("warm single-player new question and transcript review meet NFR-6", async (
   async function prepareQuestion() {
     query(`UPDATE readback.save_slots SET state = '${baseline}'::jsonb, revision = revision + 1 WHERE ${where}`);
     await page.reload();
+    await page.getByRole("button", { name: "Elias Ward" }).click();
     await expect(ask).toBeEnabled();
     await ask.focus();
   }
