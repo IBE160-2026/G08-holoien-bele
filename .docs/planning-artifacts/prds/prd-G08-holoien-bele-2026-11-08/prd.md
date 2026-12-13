@@ -17,7 +17,7 @@ Offer a self-contained investigation that players can approach at their own pace
 
 The required game is one English-language, fixed authored police-station murder mystery with three interviewable characters, including the culprit. Keep the tone serious and the writing/rules easy to understand; avoid graphic descriptions and imagery. Desktop/laptop browsers are primary, with a basic phone layout. Runtime AI is not required.
 
-The game is Readback. Its approved case is [The North Quay File, version 1.2](case-spec.md): a small-company owner murdered shortly before a financial review, with the business partner, accountant and building caretaker as the three interviewable roles. The user approved the complete authored case on 2026-11-08, including names, culprit, exact dialogue, graph, hint table and admission-based ending. [case-data.json](case-data.json) is the matching exact data contract.
+The game is Readback. Its approved case is [The North Quay File, version 1.3](case-spec.md): a small-company owner murdered shortly before a financial review, with the business partner, accountant and building caretaker as the three interviewable roles. The user approved the complete authored case on 2026-11-08, including its admission-based ending. On 2026-12-13 the team approved one presentation per document and interviewee, with Nora admitting guilt when she sees the second of the two records in either order. [case-data.json](case-data.json) is the matching exact data contract.
 
 ## Required scope and non-goals
 
@@ -113,13 +113,13 @@ Acceptance: initial evidence is available immediately, newly revealed evidence a
 
 Present collected evidence to characters. Relevant evidence and state unlock authored testimony/follow-ups. Realizes UJ-4.
 
-Acceptance: a new confrontation consumes one turn even when unsuccessful. An unsuccessful response conveys no new information without explicitly declaring evidence irrelevant or a character innocent; the counter shows the spent turn. Repeating an unchanged response is free. A genuinely new exchange unlocked by later discoveries costs one turn.
+Acceptance: a new confrontation consumes one turn even when unsuccessful. An unsuccessful response conveys no new information without explicitly declaring evidence irrelevant or a character innocent; the counter shows the spent turn. Each interviewee can receive each document once per attempt. After a presentation, gray out its Present button and explain on hover that the document was already presented. The saved exchange remains free to read. The same document is still available to other interviewees.
 
 #### FR-9 — Turn accounting
 
 Start each attempt with 12 turns shared across all characters. Changing the starting budget requires a recorded team decision based on playtest evidence. Charge one turn per new question, follow-up or confrontation exchange. Realizes UJ-4.
 
-Acceptance: completed new exchanges decrement the counter exactly once. Switching, rereading, repeated unchanged confrontation responses, evidence review and hints cost zero. Remaining turns are visible during investigation. Technical failure/retry behaviour follows NFR-1.
+Acceptance: completed new exchanges decrement the counter exactly once. Switching, rereading, reviewing a saved confrontation, evidence review and hints cost zero. Remaining turns are visible during investigation. Technical failure/retry behaviour follows NFR-1.
 
 #### FR-10 — Exhausted budget
 
@@ -192,7 +192,7 @@ All six product/content decisions below are resolved. The PRD, case and final vi
 
 | ID | Readiness item and current state | Destination / decision owner |
 |---|---|---|
-| D-1 | Resolved: full case approved (current version 1.2), including fixed facts, six cards, exact dialogue/conditions, culprit and admission-based ending. | [case-spec.md](case-spec.md) and [case-data.json](case-data.json); [case-validation.md](case-validation.md) records authoring-model checks, not application playtests. |
+| D-1 | Resolved: full case approved (current version 1.3), including fixed facts, six cards, exact dialogue/conditions, culprit and admission-based ending. | [case-spec.md](case-spec.md) and [case-data.json](case-data.json); [case-validation.md](case-validation.md) records authoring-model checks, not application playtests. |
 | Evidence copy | On 2026-12-03 the user approved the neutral Ordrett evidence-card wording for players. Version 1.1 adopts that copy. | [Approved card text](case-spec.md#evidence-cards) |
 | D-2 | Resolved: explicit discovery milestones, zero-turn mode and the exact ordered hint text/conditions/fallback table approved with case version 1.0. | FR-15 and the approved case hint contract. |
 | D-3 | Resolved. Review submission and optional reveal are available in the immediate result flow. Profile shows case completion and confirmed replay. | FR-4 and UJ-2. |
@@ -208,7 +208,7 @@ Architecture decisions and implementation stories remain. Use the following inpu
 
 - **UX handoff:** [DESIGN.md](../../ux-designs/ux-G08-holoien-bele-2026-11-08/DESIGN.md) and [EXPERIENCE.md](../../ux-designs/ux-G08-holoien-bele-2026-11-08/EXPERIENCE.md) specify the finalized visual and interaction contracts and link the playable reference.
 - **Framework, authentication library, schema and hosted compatibility:** architecture owner/team; resolve during architecture before implementation stories depend on them.
-- **Approved case maintenance:** team; implement version 1.2 verbatim. Record and approve any future content/rule revision, update both case representations and rerun model validation before implementation changes. Do not silently invent facts through technical requirements.
+- **Approved case maintenance:** team; implement version 1.3 verbatim. Record and approve any future content/rule revision, update both case representations and rerun model validation before implementation changes. Do not silently invent facts through technical requirements.
 - **Agent tools and individual scenario assignments:** team/test planning; resolve before the first agent sessions. Use the agreed six-blind/six-directed starting plan.
 - **Concrete test environments for usability and response time:** team/UX/QA; use the approved viewport/zoom settings and sample criteria in NFR-5/NFR-6. Record browser versions, machine/Docker configuration, fixtures and observations when executing; do not substitute looser bounds without a recorded scope decision.
 - **Weekly capacity:** team; revisit if capacity threatens the submission deadline.
