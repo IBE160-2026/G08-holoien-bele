@@ -23,7 +23,7 @@ Use the prototype's gray desk (#d7d7d7), white sheet, dark ink (#171717), and bl
 
 The wide interview uses a transcript sheet and a narrower evidence file. At 760 CSS pixels and below they stack. Show the line-level document picker only in the stacked layout. Let long statements wrap and the page scroll vertically. The utility header holds Profile, Evidence sound and Rules. Keep the remaining turns prominent alongside Hint and Make accusation, with the budget repeated above the questions.
 
-Use dark filled controls for primary actions and clearly bordered, underlined Open controls for documents. Preserve visible keyboard focus. The filing slip names each newly acquired document. The result dialog gives the success/failure heading more visual weight than its reason and keeps Review submission visible.
+Use dark filled controls for primary actions. Each evidence row has a full-width title button and a chevron indicating whether the text is expanded. Keep the New marker beside the title and preserve visible keyboard focus. The filing slip links to each newly acquired document. The result dialog gives the success/failure heading more visual weight than its reason and keeps Review submission visible.
 
 ## Screen reference and naming
 

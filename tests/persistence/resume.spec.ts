@@ -45,7 +45,7 @@ test("Profile resumes the replayed briefing and reconciles its previous verdict 
   await page.getByRole("button", { name: "Resume" }).press("Enter");
   await expect(page.getByText(saved.state.briefing)).toBeVisible();
   for (const card of saved.state.evidence) {
-    await expect(page.getByRole("button", { name: "Open " + card.title })).toBeEnabled();
+    await expect(page.getByRole("button", { name: card.title })).toBeEnabled();
   }
   expect(await (await page.request.get(viewPath)).json()).toEqual(saved);
   expect(await (await page.request.get(viewPath + "/receipts/" + terminal.outcome.actionId)).json())
@@ -57,7 +57,7 @@ test("warm single-player Resume meets NFR-6", async ({ page, browser, player }) 
   const saved = await openBriefing(page);
   const resume = page.getByRole("button", { name: "Resume" });
   const card = saved.state.evidence[0];
-  const reader = page.getByRole("dialog", { name: card.title });
+  const reader = page.getByRole("region", { name: card.title, exact: true });
   async function prepare() {
     await page.goto("/profile");
     await expect(page.getByText(player.username, { exact: true })).toBeVisible();
@@ -66,7 +66,7 @@ test("warm single-player Resume meets NFR-6", async ({ page, browser, player }) 
   }
   async function openSavedDocument() {
     await page.keyboard.press("Enter");
-    await page.getByRole("button", { name: "Open " + card.title }).click({ timeout: 5_000 });
+    await page.getByRole("button", { name: card.title }).click({ timeout: 5_000 });
     await reader.getByText(card.text, { exact: true }).waitFor({ state: "visible", timeout: 5_000 });
   }
   // Warm up the route and hydration. A working document reader demonstrates usable UI.

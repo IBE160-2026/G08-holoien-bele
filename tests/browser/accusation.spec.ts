@@ -37,14 +37,14 @@ async function inspectSubmission(page: Page, before: ActiveView, submitted: stri
   }
   const file = page.getByRole("region", { name: "Collected documents" });
   const card = before.evidence.find(card => card.unread) ?? before.evidence[0];
-  const opener = file.getByRole("button", { name: "Open " + card.title });
+  const opener = file.getByRole("button", { name: card.title });
   const snapshot = () => query(`SELECT to_jsonb(s) FROM readback.save_slots s WHERE attempt_id = '${before.attemptId}'`);
   const saved = snapshot();
   await page.evaluate(() => { document.addEventListener("play", () => sessionStorage.setItem("review-cue", "played"), true); });
   await opener.press("Enter");
-  const dialog = page.getByRole("dialog", { name: card.title });
+  const dialog = page.getByRole("region", { name: card.title, exact: true });
   await expect(dialog).toContainText(card.text);
-  await expect(dialog.getByRole("button", { name: "Close document" })).toBeFocused();
+  await expect(opener).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(opener).toBeFocused();
   if (card.unread) await expect(file.getByRole("listitem").filter({ hasText: card.title })).toContainText("New");
@@ -300,6 +300,6 @@ test("keyboard Replay preserves a cancelled completion and resumes the fresh bri
   await expect(page.getByText(original.state.briefing)).toBeVisible();
   const docs = page.getByRole("region", { name: "Case documents" });
   await expect(docs.getByRole("listitem")).toHaveCount(2);
-  for (const card of original.state.evidence) await expect(docs.getByRole("button", { name: "Open " + card.title })).toBeEnabled();
+  for (const card of original.state.evidence) await expect(docs.getByRole("button", { name: card.title })).toBeEnabled();
   expect(await read(page)).toEqual(replacement);
 });
