@@ -28,21 +28,18 @@ export function transition(version: string, save: InvestigationSave, action: { t
     && typeof action.witnessId === "string" && data.characters.some(person => person.id === action.witnessId)) {
     return action.witnessId === save.selectedWitnessId ? save : { ...save, selectedWitnessId: action.witnessId };
   }
-  if (save.phase === "register" && action.type === "accuse" && Object.keys(action).length === 3) {
-    return accuse(data, save, action.witnessId, action.evidenceIds);
-  }
-  if (save.phase === "register" && (action.type === "ask" || action.type === "confront")) {
+  if (save.phase === "register" && (action.type === "ask" || action.type === "confront" || action.type === "accuse")) {
     const { readEvidenceIds = [] } = action;
     const expectedKeys = action.readEvidenceIds === undefined ? 3 : 4;
     if (typeof action.witnessId !== "string" || Object.keys(action).length !== expectedKeys) return null;
     if (!Array.isArray(readEvidenceIds) || !readEvidenceIds.every(id => save.collected.includes(id))) return null;
-    const interview = { ...save, selectedWitnessId: action.witnessId };
+    const markedSave = readEvidenceIds.length ? { ...save, unread: save.unread.filter(id => !readEvidenceIds.includes(id)) } : save;
+    if (action.type === "accuse") return accuse(data, markedSave, action.witnessId, action.evidenceIds);
+    const interview = { ...markedSave, selectedWitnessId: action.witnessId };
     const next = action.type === "ask"
       ? askQuestion(data.questions, interview, action.witnessId, action.questionId)
       : confront(data, interview, action.witnessId, action.evidenceId);
-    if (!next) return null;
-    if (next === interview) return save;
-    return readEvidenceIds.length ? { ...next, unread: next.unread.filter(id => !readEvidenceIds.includes(id)) } : next;
+    return next === interview ? save : next;
   }
   if (save.phase === "register" && action.type === "read-evidence" && Object.keys(action).length === 2
     && typeof action.evidenceId === "string" && save.collected.includes(action.evidenceId)) {

@@ -1,6 +1,6 @@
 # Agent playtests for The North Quay File
 
-The team requested six blind investigations and six directed scenarios for [issue #20](https://github.com/IBE160-2026/G08-holoien-bele/issues/20). This record covers the agent portion of SM-2. Daniel and Jakob will run the three uncoached sessions with people outside the team under SM-3. [Approved criteria](../planning-artifacts/prds/prd-G08-holoien-bele-2026-11-08/prd.md#success-criteria-and-verification)
+The team requested six blind investigations and six directed scenarios for [issue #20](https://github.com/IBE160-2026/G08-holoien-bele/issues/20). This record covers the agent sessions under SM-2 and the team’s subsequent report on its three external human sessions under SM-3. [Approved criteria](../planning-artifacts/prds/prd-G08-holoien-bele-2026-11-08/prd.md#success-criteria-and-verification)
 
 ## Setup and instructions
 
@@ -50,4 +50,4 @@ In a separate mobile-emulated browser, the coordinator observed a real HTML audi
 
 ## Human sessions
 
-The three external human sessions remain open in #20. Before anyone reveals the solution, record the player’s chosen suspect, exhibits and explanation in their own words. Observe whether they notice a new document, how they discover the presentation action, and whether the chime is audible and comfortable. If two people encounter the same confusion, revise the affected control, cue or wording and retest under SM-3.
+Daniel and Jakob confirmed on 13 December that three people outside the team played without coaching. In the team’s assessment, the sessions went well and the players’ comments concerned items already addressed. The team supplied an overall observation only. Individual pre-reveal verdict explanations and separate feedback on the sound cue were not supplied. [Team report on issue #20](https://github.com/IBE160-2026/G08-holoien-bele/issues/20#issuecomment-7679793261)

@@ -173,6 +173,36 @@ for (const proved of [false, true]) {
     });
 }
 
+test("the final accusation saves pending read markers and leaves unopened exhibits new", async ({ page, player }) => {
+  expect(player.username).toBeTruthy();
+  await enter(page);
+  await page.getByRole("button", { name: "Elias Ward" }).click();
+  await page.getByRole("button", { name: /What was the payment review meant to examine/ }).click();
+  const file = page.getByRole("region", { name: "Evidence file" });
+  await expect(file.getByRole("button", { name: "Supplier payment report" })).toBeVisible();
+  await page.getByRole("button", { name: "June Park" }).click();
+  await page.getByRole("button", { name: /Are there records of movement near the office/ }).click();
+  const landing = "Landing and intercom record";
+  const title = file.getByRole("button", { name: landing });
+  await expect(title).toHaveAccessibleDescription("New");
+  const writes: string[] = [];
+  page.on("request", request => {
+    if (request.method() === "POST" && new URL(request.url()).pathname === "/api/progress") {
+      writes.push(request.postDataJSON().action.type);
+    }
+  });
+  await title.click();
+  await expect(title).toHaveAccessibleDescription("");
+  await review(page, "Nora Reed");
+  expect(writes).toEqual([]);
+  await page.getByRole("button", { name: "Confirm accusation" }).click();
+  await page.getByRole("button", { name: "Review submission" }).click();
+  const docs = page.getByRole("region", { name: "Collected documents" });
+  await expect(docs.getByRole("button", { name: landing })).toHaveAccessibleDescription("");
+  await expect(docs.getByRole("button", { name: "Supplier payment report" })).toHaveAccessibleDescription("New");
+  expect(writes).toEqual(["accuse"]);
+});
+
 test("Escape from the result returns to Profile and revokes the immediate review", async ({ page, player, baseURL }) => {
   expect(player.username).toBeTruthy();
   await enter(page);
