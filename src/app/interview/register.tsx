@@ -18,6 +18,8 @@ export function InterviewRegister({ owner, initialState, initialRevision }: {
   owner: string; initialState: ActiveView; initialRevision: number;
 }) {
   const [{ state, revision }, setView] = useState({ state: initialState, revision: initialRevision });
+  const [witnessId, setWitnessId] = useState(initialState.selectedWitnessId);
+  const [readEvidenceIds, setReadEvidenceIds] = useState<string[]>([]);
   const file = useRef<DocumentReader>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const queuedCues = useRef(0);
@@ -51,6 +53,8 @@ export function InterviewRegister({ owner, initialState, initialRevision }: {
     const latest = exchange && created?.turnsCharged ? current.state.transcript.at(-1) : undefined;
     if (latest) pendingFocus.current = answerId(latest);
     setView({ state: current.state, revision: current.revision });
+    setWitnessId(current.state.selectedWitnessId);
+    setReadEvidenceIds([]);
     if (action.type === "read-evidence") return;
     if (latest && created?.discovered.length) {
       setFiling({ ids: created.discovered, answerId: answerId(latest) });
@@ -58,9 +62,11 @@ export function InterviewRegister({ owner, initialState, initialRevision }: {
     } else setFiling(null);
   }, { attemptId: state.attemptId, show: (submission, verdict, key, revision) => setResult({ submission, verdict, key, revision }) });
   if (result) return <CompletedInvestigation state={state} result={result} />;
-  const selected = state.witnesses.find(person => person.id === state.selectedWitnessId);
-  const entries = state.transcript.filter(entry => entry.witnessId === state.selectedWitnessId);
-  const filed = state.evidence.filter(card => filing?.ids.includes(card.id));
+  const selected = state.witnesses.find(person => person.id === witnessId);
+  const entries = state.transcript.filter(entry => entry.witnessId === witnessId);
+  const evidence = state.evidence.map(card => ({ ...card, unread: card.unread && !readEvidenceIds.includes(card.id),
+    presentation: selected?.presentations[card.id] }));
+  const filed = evidence.filter(card => filing?.ids.includes(card.id));
   return <>
     <audio ref={audio} src="/evidence.wav" preload="auto" onEnded={() => {
       if (queuedCues.current) { queuedCues.current--; playCue(); }
@@ -80,8 +86,8 @@ export function InterviewRegister({ owner, initialState, initialRevision }: {
         <p>Choose or switch interviewees for free.</p>
         <div className="witness-list" role="group" aria-labelledby="witness-title">
           {state.witnesses.map(person => <button key={person.id} type="button" className="document-control"
-            aria-pressed={person.id === state.selectedWitnessId} aria-disabled={!command.ready}
-            onClick={() => { if (command.ready && person.id !== state.selectedWitnessId) void command.send({ type: "select-witness", witnessId: person.id }); }}>
+            aria-pressed={person.id === witnessId} aria-disabled={!command.ready}
+            onClick={() => { if (command.ready && person.id !== witnessId) { setWitnessId(person.id); setFiling(null); } }}>
             {person.name}
           </button>)}
         </div>
@@ -106,30 +112,30 @@ export function InterviewRegister({ owner, initialState, initialRevision }: {
         {selected && <section aria-labelledby="questions-title">
           <h2 id="questions-title">Questions</h2>
           <p>{state.turns} turns remaining</p>
-          <div className="question-list">{state.questions.map(question => <button key={question.id} className="document-control" type="button"
+          <div className="question-list">{selected.questions.map(question => <button key={question.id} className="document-control" type="button"
             aria-disabled={!command.ready || (question.cost === 1 && state.turns === 0)} onClick={() => {
               if (!command.ready) return;
               if (question.cost === 0) {
                 const entry = entries.find(row => row.questionId === question.id);
                 if (entry) { setReviewing(entry); review.current?.showModal(); }
-              } else if (state.turns) void command.send({ type: "ask", witnessId: selected.id, questionId: question.id });
+              } else if (state.turns) void command.send({ type: "ask", witnessId: selected.id, questionId: question.id, readEvidenceIds });
             }}>{question.prompt}<span>{question.cost ? "1 turn" : "Read again free"}</span></button>)}</div>
         </section>}
         <dialog ref={review} className="rules-reader" aria-labelledby="review-title">
           <h2 id="review-title">Previous testimony</h2>
-          {reviewing && <><h3>{reviewing.prompt}</h3><p>Line {reviewing.line + 1} · {reviewing.answer}</p></>}
+          {reviewing && <TranscriptLines entry={reviewing} />}
           <button type="button" className="document-control" onClick={() => review.current?.close()}>Close testimony</button>
         </dialog>
       </article>
-      <DocumentFile key={state.selectedWitnessId ?? "unselected"} ref={file} title="Evidence file" evidence={state.evidence} canOpen={command.ready}
+      <DocumentFile key={witnessId ?? "unselected"} ref={file} title="Evidence file" evidence={evidence} canOpen={command.ready}
         comparison={{ witness: selected?.name, turns: state.turns,
-          onPresent: evidenceId => { if (selected) void command.send({ type: "confront", witnessId: selected.id, evidenceId }); },
+          onPresent: evidenceId => { if (selected) void command.send({ type: "confront", witnessId: selected.id, evidenceId, readEvidenceIds }); },
           onReview: line => {
             const entry = entries.find(row => row.line === line);
             if (entry) document.getElementById(answerId(entry))?.focus();
           },
         }}
-        onRead={card => void command.send({ type: "read-evidence", evidenceId: card.id })} />
+        onRead={card => setReadEvidenceIds(ids => ids.includes(card.id) ? ids : [...ids, card.id])} />
     </div>
   </>;
 }
