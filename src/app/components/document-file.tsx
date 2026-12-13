@@ -1,6 +1,6 @@
 "use client";
 
-import { useImperativeHandle, useRef, useState, type Ref } from "react";
+import { useId, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { flushSync } from "react-dom";
 import type { EvidenceCard, Testimony } from "@/shared/progress";
 
@@ -38,6 +38,7 @@ export function DocumentFile({ evidence, title = "Case documents", ref, canOpen 
   const [quote, setQuote] = useState<Testimony | null>(null);
   const card = evidence.find(item => item.id === cardId);
   const terms = card?.presentation;
+  const presentedHintId = useId();
 
   function openReader(control: HTMLButtonElement, card: EvidenceCard | null, entry: Testimony | null, fallback?: HTMLElement | null) {
     if (!canOpen) return;
@@ -84,7 +85,7 @@ export function DocumentFile({ evidence, title = "Case documents", ref, canOpen 
       if (event.key === "Escape") { event.preventDefault(); close(); }
     }}>
       <h2 id="reader-title">{card?.title ?? "Choose a document"}</h2>
-      {quote && <blockquote><strong>{comparison?.witness} · Line {quote.line + 1}</strong><p>{quote.answer}</p></blockquote>}
+      {quote && <blockquote><strong>{comparison?.witness}</strong><p>{quote.answer}</p></blockquote>}
       {card && <p>{card.text}</p>}
       <button ref={closeControl} className="document-control" onClick={close}>{card ? "Close document" : "Return to testimony"}</button>
       {cardId === null && <DocumentList evidence={evidence} canOpen={canOpen} onOpen={(_, next) => changeDocument(next)} />}
@@ -96,6 +97,10 @@ export function DocumentFile({ evidence, title = "Case documents", ref, canOpen 
         }}>Read previous response free</button>}
         {terms?.cost === 1 && <button type="button" className="primary-action" disabled={!canOpen || comparison.turns === 0}
           onClick={() => confirm.current?.showModal()}>Present to {comparison.witness} · 1 turn</button>}
+        {terms?.cost === 0 && <div className="used-presentation">
+          <button type="button" className="primary-action" aria-disabled="true" aria-describedby={presentedHintId}>Present to {comparison.witness}</button>
+          <span id={presentedHintId} role="tooltip">Already presented to {comparison.witness}.</span>
+        </div>}
       </div>}
     </dialog>
     {comparison && <dialog ref={confirm} className="rules-reader" aria-labelledby="present-heading">

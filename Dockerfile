@@ -20,7 +20,7 @@ COPY --from=build --chown=node:node /app/.next ./.next
 COPY --from=build /app/public ./public
 COPY --from=build /app/package.json ./package.json
 COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/.docs/planning-artifacts/prds/prd-G08-holoien-bele-2026-11-08/case-data.json ./.docs/planning-artifacts/prds/prd-G08-holoien-bele-2026-11-08/case-data.json
+COPY --from=build /app/.docs/planning-artifacts/prds/prd-G08-holoien-bele-2026-11-08/case-data*.json ./.docs/planning-artifacts/prds/prd-G08-holoien-bele-2026-11-08/
 USER node
 EXPOSE 3000
 CMD ["npm", "start", "--", "--hostname", "0.0.0.0"]

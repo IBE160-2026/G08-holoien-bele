@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import type { JSONValue, TransactionSql } from "postgres";
-import { northQuayCase } from "@/server/cases/north-quay";
+import { currentCaseVersion } from "@/server/cases/north-quay";
 import { database } from "@/server/db/client";
 import { NORTH_QUAY_CASE, type ActionOutcome, type PlayerView, type ProgressError, type ProgressResponse } from "@/shared/progress";
 import { openBriefing, playerState, registerHint, transition, type InvestigationSave } from "./investigation";
@@ -43,6 +43,22 @@ async function readSlot(sql: ReadClient, owner: string, caseId: string) {
   const [slot] = await sql<Slot[]>`
     SELECT revision, attempt_id, completed_attempt_id, case_version, state FROM readback.save_slots
     WHERE account_id = ${owner} AND case_id = ${caseId}`;
+  if (slot?.case_version === "1.2" && slot.state.phase !== "complete") {
+    slot.case_version = currentCaseVersion;
+    const state = slot.state;
+    if (state.phase === "register") {
+      const presented = state.transcript.filter(entry => entry.witnessId === "nora").map(entry => entry.evidenceId);
+      if (presented.includes("E4")) {
+        state.flags.push("nora_payments_presented");
+        // Both presentations could already be spent on v1.2 without unlocking the admission.
+        if (presented.includes("E3") && !state.collected.includes("E5")) {
+          state.flags.push("nora_confessed");
+          state.collected.push("E5");
+          state.unread.push("E5");
+        }
+      }
+    }
+  }
   return slot;
 }
 
@@ -91,7 +107,7 @@ export async function applyCommand(tx: TransactionSql, owner: string, command: C
   const revisionBefore = slot?.revision ?? 0;
   if (revisionBefore !== expectedRevision) throw new ProgressFailure("STALE_PROGRESS", "Case progress changed. Refresh your view.");
 
-  const version = slot?.case_version ?? northQuayCase().version;
+  const version = action.type === "replay" ? currentCaseVersion : slot?.case_version ?? currentCaseVersion;
   const state = slot ? transition(version, slot.state, action)
     : action.type === "open" && Object.keys(action).length === 1 ? openBriefing() : null;
   if (!state) throw new ProgressFailure("INVALID_INPUT", "This action is unavailable.");
@@ -104,7 +120,7 @@ export async function applyCommand(tx: TransactionSql, owner: string, command: C
   } else if (revision !== revisionBefore) {
     // During replay the active state replaces the terminal state. Keep the latter
     // behind the latest-completed pointer until a new verdict takes its place.
-    await tx`UPDATE readback.save_slots SET revision = ${revision}, attempt_id = ${attemptId}, state = ${tx.json(state)},
+    await tx`UPDATE readback.save_slots SET revision = ${revision}, attempt_id = ${attemptId}, case_version = ${version}, state = ${tx.json(state)},
       completed_snapshot = CASE
         WHEN state->>'phase' = 'complete' THEN jsonb_build_object('revision', revision, 'caseVersion', case_version, 'state', state)
         WHEN ${state.phase} = 'complete' THEN NULL

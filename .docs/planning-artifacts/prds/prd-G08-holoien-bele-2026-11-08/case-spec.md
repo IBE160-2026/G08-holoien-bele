@@ -2,16 +2,16 @@
 title: "Case specification: The North Quay File"
 status: final
 created: 2026-11-08
-updated: 2026-11-08
+updated: 2026-12-13
 ---
 
 # The North Quay File — approved case specification
 
-**Author spoilers throughout. Case version 1.2 approved 2026-12-03.** The user approved the complete case as drafted, explicitly including the admission-based ending. Names, culprit, fixed facts, exact dialogue, clue graph and ordered hint table are now the approved content contract. D-1 and D-2 are resolved. This approval does not claim that application or human playtests have been completed.
+**Author spoilers throughout. Case version 1.3 approved 2026-12-13.** The team approved one presentation per document and interviewee, with the admission earned in either order. The authors retain the original admission dialogue and proof set. D-1 and D-2 are resolved.
 
 The [PRD](prd.md) controls general game rules. [case-data.json](case-data.json) contains the exact authored data and ordered response/hint conditions; the dialogue below mirrors it as the readable contract. Keep the two files synchronized for any approved revision. [case-validation.md](case-validation.md) records the model checks, reproducible with `python verify_case_spec.py`. This data is a planning artifact, not an implemented app.
 
-Authored-data snapshot SHA-256 (BOM-free UTF-8 text, LF-normalized): `eb8d6eafd96bdf798f49a0ab2cebb266b6c446c364c2b707f265f50b074eebe7`. The verifier checks this snapshot and all rendered response/card/hint text when validating the approved snapshot.
+Authored-data snapshot SHA-256 (BOM-free UTF-8 text, LF-normalized): `78b8cb2a848d79c50e4aaf5da6515cdbf911aa854bd43bfc00df40d64bd61ff0`. The verifier checks this snapshot and all rendered response/card/hint text when validating the approved snapshot.
 
 ## Review summary
 
@@ -36,7 +36,7 @@ Martin Hale, owner of North Quay Logistics, was found dead in his office at 19:1
 - Elias was in the records archive from 18:55 until 19:12, verified by the archive entry/exit recording. He had incorrectly claimed a GBP 300 personal expense, but did not murder Martin.
 - June remained at the lobby desk until going to the office at 19:10. She holds an emergency key but did not use it during the murder interval and did not murder Martin.
 - The payment report documents GBP 18,000 diverted to a supplier controlled by Nora, using her sole payment authorization. The GBP 300 expense issue is separate and must not be described as the GBP 18,000 diversion.
-- Nora gives the recorded admission only after the player has collected the landing record and payment report and has confronted her with the landing record. No hidden trust score, exact wording puzzle or extra prerequisite exists.
+- Nora gives the recorded admission when the player has presented both the landing record and the supplier payment report to her. Either record can be presented first.
 
 ## Cast, knowledge and secrets
 
@@ -117,7 +117,7 @@ The report links GBP 18,000 in unauthorized supplier payments to a company contr
 
 ### E5 — Recorded admission
 
-Availability: discovered. Author classification: key. Source: Nora, C-nora-E4-admission.
+Availability: discovered. Author classification: key. Source: Nora, C-nora-E3-admission or C-nora-E4-admission.
 
 Nora's recorded statement: "You have the record of my return and the payments. Martin had found the money I diverted and said he would expose me at the review. During our argument I struck him with the desk paperweight. I acted alone and left at 19:08. That is my statement."
 
@@ -129,12 +129,12 @@ The archive entrance recording shows Elias entering at 18:55 and not leaving unt
 
 ## State and action contract
 
-1. A fresh active attempt has E1/E2, no flags, 12 turns and an empty transcript/action history. Evidence and flags only accumulate until a confirmed restart. The only case flags are `nora_return_admitted` and `nora_confessed`.
+1. A fresh active attempt has E1/E2, no flags, 12 turns and an empty transcript/action history. Evidence and flags only accumulate until a confirmed restart. The case flags are `nora_return_admitted`, `nora_payments_presented` and `nora_confessed`.
 2. Conditions are conjunctions: every token in `requires_all` must be present as a collected evidence ID or true flag. Questions with unmet prerequisites are hidden. No extra prerequisite may be added to an authored action.
 3. For a question not previously answered, choose the first eligible response in its listed priority order, charge one turn and save its response ID/text and effects together. There is no free-text matching. For an answered question, show its originally saved response for free, even if a later variant would now be eligible. Label it as previous testimony; do not silently rewrite a lie after it has been exposed. New follow-ups have separate IDs.
-4. For a confrontation, the evidence item must already be collected. All 18 character/item pairs are specified below. Choose the first eligible response branch in priority order. A branch not previously delivered costs one turn, even if it grants nothing. A previously delivered selected branch is free replay. Free repeat means the same pair and branch, not merely identical wording on some other action.
-5. C-nora-E4 is deliberately state-dependent: the earlier deflection becomes a new paid admission exchange after the landing confrontation. If the advanced branch is already recorded, replay it; do not offer an unseen lower branch as another paid action.
-6. At zero turns, block every new exchange. Previously saved answers/confrontations remain accessible from history for free, even if a different new branch has become eligible. Reviewing a previous response must not trigger that new branch.
+4. Present each collected document to each interviewee once per attempt. The first presentation costs one turn and delivers the first eligible response in priority order. Once the pair appears in testimony, disable its presentation control, explain that it was already presented and allow free review of its saved response. Presenting the same document to another interviewee remains available.
+5. When Nora sees the first of E3 and E4, she either admits returning (E3) or explains the transfers as loans (E4). Presenting the other record gives the admission and files E5 in the same turn.
+6. At zero turns, block every new exchange. Previously saved answers and confrontations remain accessible from history for free.
 7. Automatic collection and flag effects occur only on successful completion of a new action. Reviewing, switching, hints and repeated branches do not apply effects again. Invalid IDs, unavailable evidence, locked actions and stale/conflicting requests do not charge turns; use the PRD reliability policy.
 8. NPC text, initial evidence and the case truth are fixed. New facts must not be generated. Evidence order within the final three-item selection does not matter, and duplicate selections are not permitted.
 9. The admission does not automatically end the attempt. The player may still review, use remaining turns or accuse. Only confirmed accusation ends it; restart is separately confirmed. Verdict, immediate review and replay behaviour follows the PRD.
@@ -370,7 +370,7 @@ Each character begins with four available questions. Two follow-ups per characte
 
 ## Complete confrontation matrix
 
-Every pair below requires its named evidence item to be collected. All are visible options once that item is collected; do not highlight whether a pairing will succeed. Each first new branch costs one turn. Previously recorded branches can be reviewed for free. The special C-nora-E4 branches are ordered most advanced first.
+Every pair below requires its named evidence item to be collected. All are visible options once that item is collected; do not highlight whether a pairing will succeed. Each pair costs one turn and can be presented once per attempt. A recorded response can be reviewed for free. C-nora-E3 and C-nora-E4 use the first matching response on presentation.
 
 ### Present evidence to Nora Reed
 
@@ -392,7 +392,13 @@ Every pair below requires its named evidence item to be collected. All are visib
 
 #### C-nora-E3 — Landing and intercom record
 
-**Priority 1: `C-nora-E3-return`** — `E3`.
+**Priority 1: `C-nora-E3-admission`** — `E3` AND `E4` AND `nora_payments_presented`.
+
+> You have the record of my return and the payments. Martin had found the money I diverted and said he would expose me at the review. During our argument I struck him with the desk paperweight. I acted alone and left at 19:08. That is my statement.
+
+**Effects:** collect `E5`; set `nora_return_admitted` and `nora_confessed`
+
+**Priority 2: `C-nora-E3-return`** — `E3`.
 
 > That is me in the record. I came back at 19:02 to speak to Martin and left at 19:08. I did not want to admit we had argued. He was still alive when I left.
 
@@ -406,7 +412,7 @@ Every pair below requires its named evidence item to be collected. All are visib
 
 > You have the record of my return and the payments. Martin had found the money I diverted and said he would expose me at the review. During our argument I struck him with the desk paperweight. I acted alone and left at 19:08. That is my statement.
 
-**Effects:** collect `E5`; set `nora_confessed`
+**Effects:** collect `E5`; set `nora_confessed` and `nora_payments_presented`
 
 **Author-only truth note:** Truthful admission, corroborated by E3/E4; creates text evidence E5.
 
@@ -414,9 +420,9 @@ Every pair below requires its named evidence item to be collected. All are visib
 
 > I authorized those transfers as loans. Martin and I disagreed over the paperwork. A payment report does not tell you what happened in his office after I left.
 
-**Effects:** No evidence/flag change.
+**Effects:** set `nora_payments_presented`
 
-**Author-only truth note:** False loan explanation and misleading departure claim. No evidence or milestone is granted.
+**Author-only truth note:** False loan explanation and misleading departure claim.
 
 #### C-nora-E5 — Recorded admission
 
@@ -544,6 +550,7 @@ Every pair below requires its named evidence item to be collected. All are visib
 | M-payments | `E4` | Payment evidence collected |
 | M-archive | `E6` | Archive evidence collected; may leave the highest-priority hint unchanged |
 | M-return | `nora_return_admitted` | Nora confronted with landing record and admits return |
+| M-present-payments | `nora_payments_presented` | Nora has seen the supplier payment report |
 | M-admission | `nora_confessed` | Corroborated admission obtained; E5 collected in the same action |
 
 A milestone can enable a different hint but need not change it if the same higher-priority rule still applies. Ordinary turn spending, wrong/unchanged confrontations, free review and hint clicks do not advance a hidden hint counter. Reaching zero turns is the separate permitted mode change.
@@ -606,7 +613,7 @@ Nora Reed killed Martin Hale. She claimed she never returned after 18:50, but th
 
 **Example investigation (nine turns):** N-Q1 -> J-Q1 -> J-Q2 -> J-Q3 -> E-Q1 -> E-Q2 -> C-nora-E3 -> N-F1 -> C-nora-E4. It checks accounts and the archive lead before proving the case, leaving three turns.
 
-**Changed-confrontation example:** E-Q2 -> C-nora-E4 gives the deflection. Repeating it immediately is free. J-Q2 -> C-nora-E3 then unlocks the new C-nora-E4 admission branch, which costs one turn. Repeating the admission is free.
+**Payment report first (four turns):** E-Q2 -> C-nora-E4 -> J-Q2 -> C-nora-E3. Nora initially calls the transfers loans. When she sees the landing record, she admits the return and the killing. The recorded deflection and the admission both remain readable.
 
 The [validation report](case-validation.md) contains counts, methodology, limits and the input-data hash. Its pure model verifies the approved graph, not application behaviour. It does not constitute the planned blind agent or human playtests.
 
@@ -620,5 +627,7 @@ The [validation report](case-validation.md) contains counts, methodology, limits
 - On 2026-12-03 the user approved the neutral Ordrett evidence-card wording for players. Version 1.1 adopts that copy.
 
 - On 2026-12-03 the user selected Readback as the game title and The North Quay File as the case title. Version 1.2 records the title change.
+
+- On 2026-12-13 the team approved one presentation per document and interviewee. Showing Nora the landing record and supplier payment report in either order earns the recorded admission on the second presentation.
 
 Case approval is recorded in the PRD decision log. Preserve stable IDs when possible and rerun the model checker after any approved data edit. The implementing agent must not rewrite lines, invent facts or add branches to improve the story without an approved revision.

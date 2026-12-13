@@ -5,15 +5,15 @@ import type { ProgressAction } from "../../src/shared/progress";
 import { openBriefing, test, viewPath } from "../support/saved-briefing";
 import { query } from "../support/compose-db.mjs";
 
-test("warm confirmed admissions and opening unread evidence meet NFR-6 including their database writes", async ({ page, browser, player, baseURL }) => {
+test("saving an admission and opening unread evidence locally meet NFR-6", async ({ page, browser, player, baseURL }) => {
   test.setTimeout(300_000);
   const briefing = await openBriefing(page);
   let revision = briefing.revision;
   const setup: ProgressAction[] = [
-    { type: "enter-register" }, { type: "select-witness", witnessId: "elias" },
-    { type: "ask", witnessId: "elias", questionId: "E-Q2" }, { type: "read-evidence", evidenceId: "E4" },
-    { type: "select-witness", witnessId: "june" }, { type: "ask", witnessId: "june", questionId: "J-Q2" },
-    { type: "select-witness", witnessId: "nora" }, { type: "confront", witnessId: "nora", evidenceId: "E3" },
+    { type: "enter-register" },
+    { type: "ask", witnessId: "elias", questionId: "E-Q2" },
+    { type: "ask", witnessId: "june", questionId: "J-Q2", readEvidenceIds: ["E4"] },
+    { type: "confront", witnessId: "nora", evidenceId: "E3" },
   ];
   for (const action of setup) {
     const reply = await page.request.post("/api/progress", { headers: { Origin: baseURL! }, data: {
@@ -53,7 +53,6 @@ test("warm confirmed admissions and opening unread evidence meet NFR-6 including
     const reader = page.getByRole("dialog", { name: card.title });
     await expect(reader.getByText(card.text, { exact: true })).toBeVisible();
     await expect(reader.getByRole("button", { name: "Close document" })).toBeFocused();
-    // Enabled only after the read marker's command has returned committed state.
     await expect(reader.getByRole("button", { name: "Present to Nora Reed · 1 turn" })).toBeEnabled();
     await expect(file.getByRole("listitem").filter({ hasText: card.title }).getByText("New", { exact: true })).toHaveCount(0);
   }
@@ -84,5 +83,5 @@ test("warm confirmed admissions and opening unread evidence meet NFR-6 including
   const state = (await (await page.request.get(viewPath)).json()).state;
   expect(state.turns).toBe(8);
   expect(state.transcript).toHaveLength(4);
-  expect(state.evidence.find((e: { id: string }) => e.id === "E5").unread).toBe(false);
+  expect(snapshot()).toBe(beforeReview);
 });

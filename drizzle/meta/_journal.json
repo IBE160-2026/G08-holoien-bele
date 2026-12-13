@@ -50,6 +50,13 @@
       "when": 1796667374463,
       "tag": "0006_replay_completion",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797181200000,
+      "tag": "0007_once_per_witness",
+      "breakpoints": true
     }
   ]
 }

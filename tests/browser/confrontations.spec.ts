@@ -81,15 +81,13 @@ for (const route of [
     await expect(page.getByRole("button", { name: "Close document" })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(open).toBeFocused();
-    await expect.poll(async () => (await read(page)).state.evidence.find((e: { id: string }) => e.id === "E5").unread).toBe(false);
-    const after = await read(page);
-    expect(after.state.evidence.filter((e: { id: string }) => e.id !== "E5")).toEqual(before.state.evidence.filter((e: { id: string }) => e.id !== "E5"));
-    expect(after.state.transcript).toEqual(before.state.transcript);
+    await expect(file(page).getByRole("listitem").filter({ hasText: admission.title }).getByText("New", { exact: true })).toHaveCount(0);
+    expect(await read(page)).toEqual(before);
     expect(await plays(page)).toBe(muted ? 0 : 3);
   });
 }
 
-test("changed pair replays each historical response for free and recovers the admission receipt silently", async ({ page, player }) => {
+test("payments first still earns the admission on the landing record and recovers a lost receipt", async ({ page, player }) => {
   expect(player.username).toBeTruthy();
   await start(page);
   await play(page, "E-Q2", 11);
@@ -97,20 +95,63 @@ test("changed pair replays each historical response for free and recovers the ad
   await repeatPayment(page);
   const deflection = (await read(page)).state.transcript.at(-1);
   await play(page, "J-Q2", 9);
-  await play(page, "C-nora-E3", 8);
   await expect.poll(() => plays(page)).toBe(2);
   await page.route("**/api/progress", async route => {
     if (route.request().postDataJSON().action.type !== "confront") { await route.continue(); return; }
     expect((await route.fetch()).headers()["readback-receipt"]).toBe("created");
     await route.abort("failed");
   });
-  await play(page, "C-nora-E4", 7);
+  await play(page, "C-nora-E3", 8);
   await repeatPayment(page);
   const state = (await read(page)).state;
   expect(state.transcript).toContainEqual(deflection);
-  expect(state.transcript.at(-1).answer).toBe(data.confrontations.find(p => p.id === "C-nora-E4")!.responses[0].text);
+  expect(state.transcript).toHaveLength(4);
+  expect(state.transcript.at(-1)).toMatchObject({ witnessId: "nora", evidenceId: "E3",
+    answer: data.confrontations.find(pair => pair.id === "C-nora-E3")!.responses.find(response => response.id === "C-nora-E3-admission")!.text });
+  expect(state.evidence.filter((card: { id: string }) => card.id === "E5")).toHaveLength(1);
   await expect(page.getByRole("complementary", { name: "Filing slip" })).toHaveCount(0);
   expect(await plays(page)).toBe(2);
+});
+
+test("each interviewee can see a document once, with a reason on hover and keyboard focus", async ({ page, player, isMobile }) => {
+  expect(player.username).toBeTruthy();
+  await start(page);
+  await play(page, "C-nora-E1", 11);
+  await page.reload();
+  const open = file(page).getByRole("button", { name: "Open Incident summary" });
+  await open.click();
+  const reader = page.getByRole("dialog", { name: "Incident summary" });
+  const present = reader.getByRole("button", { name: /Present to Nora Reed/ });
+  const hint = reader.getByRole("tooltip");
+  await expect(present).toBeDisabled();
+  if (!isMobile) {
+    await present.hover();
+    await expect(hint).toHaveText("Already presented to Nora Reed.");
+    await expect(hint).toBeVisible();
+    await reader.getByRole("heading").hover();
+  }
+  await present.focus();
+  await expect(present).toBeFocused();
+  await expect(hint).toBeVisible();
+  await expect(present).toHaveAccessibleDescription("Already presented to Nora Reed.");
+  const saved = await read(page);
+  let writes = 0;
+  page.on("request", request => {
+    if (request.method() === "POST" && new URL(request.url()).pathname === "/api/progress") writes++;
+  });
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Present this document?" })).toHaveCount(0);
+  await reader.getByRole("button", { name: "Read previous response free" }).click();
+  await expect(page.locator("#answer-nora-2")).toBeFocused();
+  expect(writes).toBe(0);
+  expect(await read(page)).toEqual(saved);
+  await play(page, "C-june-E1", 10);
+  expect(writes).toBe(1);
+  const witnesses = (await read(page)).state.transcript.map((entry: { witnessId: string }) => entry.witnessId);
+  expect(witnesses).toEqual(["nora", "june"]);
+  await select(page, "nora");
+  await open.click();
+  await expect(present).toBeDisabled();
 });
 
 test("compare beside testimony or choose from a quoted line, change document and cancel without spending", async ({ page, player, isMobile }) => {
@@ -128,7 +169,8 @@ test("compare beside testimony or choose from a quoted line, change document and
   await origin.press("Enter");
   if (isMobile) {
     const picker = page.getByRole("dialog", { name: "Choose a document" });
-    await expect(picker).toContainText("Nora Reed · Line 2");
+    await expect(picker).toContainText("Nora Reed");
+    await expect(picker).not.toContainText(/Line \d+/);
     await expect(picker).toContainText(entry.answer);
     await expect(picker.getByRole("button", { name: /Present to/ })).toHaveCount(0);
     await picker.getByRole("button", { name: "Open Incident summary" }).press("Enter");
