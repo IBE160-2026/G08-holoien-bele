@@ -29,3 +29,9 @@ The first CI run caught two persistence benchmarks that expected witness switche
 Daniel and Jakob requested that the Presented: prefix use the same bold type as Q. The driver updated the shared transcript renderer and checked both the interview and submission review. Existing presentation prompts retain the original title and spacing.
 
 Local Compose built and started healthy. All 28 confrontation and accusation browser checks passed in desktop and mobile Chrome viewports with zero retries. The checks verified a computed font weight of 700 for the label and 400 for the surrounding prompt. [Issue #60](https://github.com/IBE160-2026/G08-holoien-bele/issues/60) tracks integration through [PR #61](https://github.com/IBE160-2026/G08-holoien-bele/pull/61).
+
+### Production verification of transcript labels
+
+Daniel and Jakob requested the merge and a check of both transcript views on Vercel. Both GitHub checks passed before the driver merged PR #61 as `6bd99bd`. Vercel promoted deployment `dpl_5n7xCzF28EUck5eGsBXo6qx4DkFb` for that commit, and the production readiness endpoint returned HTTP 200.
+
+In Chrome, the driver asked Nora Reed a question, presented *Incident summary*, and checked the interview transcript. After submitting the accusation, the driver checked the same exchanges in submission review. Both views rendered **Presented:** and **Q.** at font weight 700 and the document title at 400 at widths of 1280 px and 360 px. The two disposable verification accounts were removed. [Production evidence on issue #60](https://github.com/IBE160-2026/G08-holoien-bele/issues/60#issuecomment-7677562326)
