@@ -18,6 +18,8 @@ The approved case uses the landing record to break Nora’s alibi and the paymen
 
 The driver reviewed the implementation and the browser regressions. The local Compose production build started with its own PostgreSQL. All 52 affected desktop and mobile Chrome tests passed with two workers and zero retries. The tests observed three witness switches without a progress POST, a single write for June’s question and restoration of June after browsing Nora. Evidence read markers persisted with the next paid action. Node 24 lint and all 15 unit tests passed. [PR #57 and CI results](https://github.com/IBE160-2026/G08-holoien-bele/pull/57/checks)
 
+The first CI run caught two persistence benchmarks that expected witness switches and document reads to write immediately. Commit `2894c8d` updated their setup and assertions to match turn-based saves. All seven persistence and timing tests then passed locally, including save and receipt retention after container recreation.
+
 ### Open items
 
 [Issue #56](https://github.com/IBE160-2026/G08-holoien-bele/issues/56) tracks integration of [PR #57](https://github.com/IBE160-2026/G08-holoien-bele/pull/57).
