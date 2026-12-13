@@ -48,10 +48,10 @@ test("a pending open submits once and both approved documents restore keyboard f
   await expect(page.getByText(/12 shared turns and no countdown/)).toBeVisible();
   await expect(page.getByText(/all three proof items/)).toBeVisible();
   const before = await (await context.request.get(path)).json();
-  await expect(page.getByRole("button", { name: /^Open / })).toHaveCount(2);
+  await expect(page.getByRole("region", { name: "Case documents" }).getByRole("button")).toHaveCount(2);
   for (const id of data.initial_evidence) {
     const { title, text } = data.evidence.find((row: { id: string }) => row.id === id);
-    const button = page.getByRole("button", { name: "Open " + title });
+    const button = page.getByRole("button", { name: title });
     await button.scrollIntoViewIfNeeded();
     await button.focus();
     await page.keyboard.press("Shift+Tab");
@@ -60,10 +60,10 @@ test("a pending open submits once and both approved documents restore keyboard f
     expect(await button.evaluate(el => getComputedStyle(el).outlineStyle)).toBe("solid");
     const scroll = await page.evaluate(() => window.scrollY);
     await page.keyboard.press("Enter");
-    const reader = page.getByRole("dialog", { name: title });
+    const reader = page.getByRole("region", { name: title, exact: true });
     await expect(reader.getByText(text, { exact: true })).toBeVisible();
-    const close = reader.getByRole("button", { name: "Close document" });
-    await expect(close).toBeFocused();
+    await expect(button).toHaveAttribute("aria-expanded", "true");
+    await expect(button).toBeFocused();
     expect(await reader.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await page.keyboard.press(id === data.initial_evidence[0] ? "Escape" : "Enter");
     await expect(reader).not.toBeVisible();

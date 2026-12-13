@@ -27,10 +27,10 @@ test("Resume restores the same briefing after reload and a new sign-in", async (
   await expect(page.getByText(saved.state.briefing)).toBeVisible();
   await expect(page.getByText(/You have 12 shared turns/)).toBeVisible();
   for (const card of saved.state.evidence) {
-    await page.getByRole("button", { name: "Open " + card.title }).click();
-    const dialog = page.getByRole("dialog", { name: card.title });
+    await page.getByRole("button", { name: card.title }).click();
+    const dialog = page.getByRole("region", { name: card.title, exact: true });
     await expect(dialog.getByText(card.text, { exact: true })).toBeVisible();
-    await dialog.getByRole("button", { name: "Close document" }).click();
+    await page.getByRole("button", { name: card.title, exact: true }).click();
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(await (await page.request.get(viewPath)).json()).toEqual(saved);

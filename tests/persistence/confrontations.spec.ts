@@ -28,8 +28,8 @@ test("saving an admission and opening unread evidence locally meet NFR-6", async
   await page.goto("/interview");
   const file = page.getByRole("region", { name: "Evidence file" });
   const card = data.evidence.find(item => item.id === "E5")!;
-  const openPayment = file.getByRole("button", { name: "Open Supplier payment report" });
-  const openAdmission = file.getByRole("button", { name: "Open " + card.title });
+  const openPayment = file.getByRole("button", { name: "Supplier payment report" });
+  const openAdmission = file.getByRole("button", { name: card.title });
   const present = page.getByRole("button", { name: "Present to Nora Reed · 1 turn" });
   const confirm = page.getByRole("button", { name: "Confirm presentation · 1 turn" });
   async function prepare(snapshot: string) {
@@ -50,9 +50,9 @@ test("saving an admission and opening unread evidence locally meet NFR-6", async
   }
   async function review() {
     await page.keyboard.press("Enter");
-    const reader = page.getByRole("dialog", { name: card.title });
+    const reader = page.getByRole("region", { name: card.title, exact: true });
     await expect(reader.getByText(card.text, { exact: true })).toBeVisible();
-    await expect(reader.getByRole("button", { name: "Close document" })).toBeFocused();
+    await expect(openAdmission).toBeFocused();
     await expect(reader.getByRole("button", { name: "Present to Nora Reed · 1 turn" })).toBeEnabled();
     await expect(file.getByRole("listitem").filter({ hasText: card.title }).getByText("New", { exact: true })).toHaveCount(0);
   }

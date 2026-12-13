@@ -79,7 +79,7 @@ test("after the final turn earns the admission, the earlier deflection can still
     if (request.url().endsWith("/api/progress") && request.postDataJSON()?.action.type === "confront") presentations++;
   });
   await payment.getByRole("button").press("Enter");
-  const reader = page.getByRole("dialog", { name: "Supplier payment report" });
+  const reader = page.getByRole("region", { name: "Supplier payment report", exact: true });
   await expect(reader).toContainText(data.evidence.find(card => card.id === "E4")!.text);
   await expect(reader.getByRole("button", { name: /Present to Nora Reed/ })).toBeDisabled();
   await reader.getByRole("button", { name: "Read previous response free" }).press("Enter");

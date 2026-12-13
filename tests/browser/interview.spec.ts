@@ -85,14 +85,14 @@ test("fresh and resumed register preserve the cast, free selection, budget and d
   await expect(witnesses.getByRole("button", { name: "June Park" })).toHaveAttribute("aria-pressed", "true");
   await checkLayout(page);
   for (const card of briefing.state.evidence) {
-    const open = page.getByRole("button", { name: "Open " + card.title });
+    const open = page.getByRole("button", { name: card.title });
     await open.scrollIntoViewIfNeeded();
     await open.focus();
     const scroll = await page.evaluate(() => scrollY);
     await open.press("Enter");
-    const dialog = page.getByRole("dialog", { name: card.title });
+    const dialog = page.getByRole("region", { name: card.title, exact: true });
     await expect(dialog.getByText(card.text, { exact: true })).toBeVisible();
-    await expect(dialog.getByRole("button", { name: "Close document" })).toBeFocused();
+    await expect(open).toBeFocused();
     expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await page.keyboard.press("Escape");
     await expect(open).toBeFocused();

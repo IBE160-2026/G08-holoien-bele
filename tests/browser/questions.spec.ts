@@ -20,7 +20,7 @@ async function interviewJune(page: Page) {
 }
 const plays = (page: Page) => page.evaluate(() => Number(sessionStorage.getItem("observed-plays")));
 
-test("evidence rows wrap the title between words and keep Open on one line", async ({ page, player }) => {
+test("evidence rows wrap titles between words without horizontal overflow", async ({ page, player }) => {
   expect(player.username).toBeTruthy();
   await interviewJune(page);
   await question(page, "Are there records of movement").click();
@@ -32,18 +32,15 @@ test("evidence rows wrap the title between words and keep Open on one line", asy
       const range = document.createRange();
       const title = item.querySelector("span")!.firstChild!;
       range.selectNodeContents(title);
-      const titleLines = range.getClientRects().length;
       const splitWords = [...title.textContent!.matchAll(/\S+/g)].filter(match => {
         range.setStart(title, match.index);
         range.setEnd(title, match.index + match[0].length);
         return range.getClientRects().length > 1;
       }).map(match => match[0]);
-      range.selectNodeContents(item.querySelector("button")!);
-      return { titleLines, splitWords, buttonLines: range.getClientRects().length };
+      return { splitWords, fits: item.scrollWidth <= item.clientWidth };
     });
-    expect(layout.titleLines).toBeGreaterThan(1);
     expect(layout.splitWords).toEqual([]);
-    expect(layout.buttonLines).toBe(1);
+    expect(layout.fits).toBe(true);
   }
 });
 
@@ -73,12 +70,14 @@ for (const sound of [true, false]) {
     await expect(file.getByText("New", { exact: true })).toHaveCount(2);
     await expect.poll(() => plays(page)).toBe(sound ? 2 : 0);
     const beforeRead = await (await page.request.get(viewPath)).json();
-    const opener = slip.getByRole("button", { name: "Open " + archive });
+    const opener = slip.getByRole("link", { name: archive });
     await opener.press("Enter");
-    const doc = page.getByRole("dialog", { name: archive });
-    await expect(doc.getByRole("button", { name: "Close document" })).toBeFocused();
+    const doc = page.getByRole("region", { name: archive, exact: true });
+    await expect(doc).toBeVisible();
+    const archiveTitle = file.getByRole("button", { name: archive, exact: true });
+    await expect(archiveTitle).toBeFocused();
     await page.keyboard.press("Escape");
-    await expect(opener).toBeFocused();
+    await expect(archiveTitle).toBeFocused();
 
     await expect(opener).toBeEnabled();
     await expect(file.getByRole("listitem").filter({ hasText: archive }).getByText("New", { exact: true })).toHaveCount(0);
@@ -115,9 +114,9 @@ for (const sound of [true, false]) {
     await page.keyboard.press("Escape");
     await expect(askLanding).toBeFocused();
     expect(await (await page.request.get(viewPath)).json()).toEqual(saved);
-    const fileOpener = file.getByRole("button", { name: "Open " + landing });
+    const fileOpener = file.getByRole("button", { name: landing });
     await fileOpener.press("Enter");
-    await page.getByRole("button", { name: "Close document" }).press("Enter");
+    await fileOpener.press("Enter");
     await expect(fileOpener).toBeFocused();
     await expect(file.getByText("New", { exact: true })).toHaveCount(0);
     expect(await plays(page)).toBe(sound ? 2 : 0);
@@ -209,25 +208,6 @@ test("at zero turns the resumed register keeps testimony free and disables new f
   await expect(review).toBeFocused();
   expect(await (await page.request.get(viewPath)).json()).toEqual(saved);
   await expect(page.getByRole("region", { name: "Transcript" }).getByText("A.", { exact: true })).toHaveCount(4);
-});
-
-test("closing a document respects the player's next focus move before the native close event arrives", async ({ page, player }) => {
-  expect(player.username).toBeTruthy();
-  await interviewJune(page);
-  await page.getByRole("button", { name: "Open Incident summary" }).click();
-  const reader = page.getByRole("dialog", { name: "Incident summary" });
-  await expect(reader.getByRole("button", { name: "Close document" })).toBeFocused();
-  await reader.evaluate(element => new Promise<void>(resolve => {
-    const close = element.querySelector("button")!;
-    const profile = document.querySelector<HTMLAnchorElement>('nav a[href="/profile"]')!;
-    element.addEventListener("close", () => requestAnimationFrame(() => resolve()), { once: true });
-    close.click();
-    profile.focus();
-  }));
-  await expect(page.getByRole("link", { name: "Profile" })).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/profile$/);
-  await expect(page.getByRole("button", { name: "Resume" })).toBeEnabled();
 });
 
 test("Evidence sound becomes interactive with the saved preference after hydration", async ({ page, player }) => {

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { evidenceSoundEnabled, useEvidenceSound } from "@/app/components/evidence-sound";
-import { DocumentFile, type DocumentReader } from "@/app/components/document-file";
+import { DocumentFile, documentTitleId, type DocumentReader } from "@/app/components/document-file";
 import { useCaseCommand } from "@/app/components/use-case-command";
 import { AccusationForm, type Result } from "./accusation";
 import { CompletedInvestigation } from "./submission-review";
@@ -98,14 +98,10 @@ export function InterviewRegister({ owner, initialState, initialRevision }: {
           {entries.length ? <ol className="statement-lines">{entries.map(entry =>
             <li key={entry.line}>
               <TranscriptLines entry={entry} answerId={answerId(entry)} />
-              <button className="document-control line-picker" type="button" aria-disabled={!command.ready}
-                onClick={event => file.current?.choose(event.currentTarget, entry, document.getElementById(answerId(entry)))}>Choose a document</button>
               {filing?.answerId === answerId(entry) && <aside className="filing-slip" aria-label="Filing slip">
                 <strong>New evidence filed</strong>
-                {filed.map(card => <button type="button" className="document-control" key={card.id} aria-disabled={!command.ready}
-                  onClick={event => file.current?.open(event.currentTarget, card, document.getElementById(answerId(entry)))}>
-                  Open {card.title}
-                </button>)}
+                {filed.map(card => <a key={card.id} href={`#${documentTitleId(card.id)}`} aria-disabled={!command.ready}
+                  onClick={event => { event.preventDefault(); file.current?.reveal(card); }}>{card.title}</a>)}
               </aside>}
             </li>)}</ol> : <p className="empty-transcript">{selected ? "No testimony recorded." : "Choose an interviewee to open their transcript."}</p>}
         </section>

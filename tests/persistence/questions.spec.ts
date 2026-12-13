@@ -25,7 +25,7 @@ test("warm single-player new question and transcript review meet NFR-6", async (
   }
   async function commitQuestion() {
     await page.keyboard.press("Enter");
-    await slip.getByRole("button", { name: "Open Supplier payment report" }).waitFor({ timeout: 5000 });
+    await slip.getByRole("link", { name: "Supplier payment report" }).waitFor({ timeout: 5000 });
     await expect(reread).toBeEnabled({ timeout: 5000 });
     await expect(page.getByRole("region", { name: "Turn budget" }).locator("strong")).toHaveText("11 turns remaining", { timeout: 5000 });
   }

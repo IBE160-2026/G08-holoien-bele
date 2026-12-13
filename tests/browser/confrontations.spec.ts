@@ -35,7 +35,7 @@ async function play(page: Page, action: string, turns: number) {
     const pair = data.confrontations.find(item => item.id === action)!;
     await select(page, pair.character_id);
     const card = data.evidence.find(item => item.id === pair.evidence_id)!;
-    await file(page).getByRole("button", { name: "Open " + card.title }).press("Enter");
+    await file(page).getByRole("button", { name: card.title }).press("Enter");
     const present = page.getByRole("button", { name: /Present to .*1 turn/ });
     await expect(present).toBeEnabled();
     await present.press("Enter");
@@ -45,7 +45,7 @@ async function play(page: Page, action: string, turns: number) {
 }
 async function repeatPayment(page: Page) {
   const before = await read(page);
-  await file(page).getByRole("button", { name: "Open Supplier payment report" }).press("Enter");
+  await file(page).getByRole("button", { name: "Supplier payment report" }).press("Enter");
   await page.getByRole("button", { name: "Read previous response free" }).press("Enter");
   const previous = before.state.transcript.filter((e: { evidenceId?: string }) => e.evidenceId === "E4").at(-1);
   await expect(page.locator("#answer-nora-" + (previous.line + 1))).toBeFocused();
@@ -76,12 +76,12 @@ for (const route of [
     await expect.poll(() => plays(page)).toBe(muted ? 0 : 3);
     await repeatPayment(page);
     await page.reload();
-    const open = file(page).getByRole("button", { name: "Open " + admission.title });
+    const open = file(page).getByRole("button", { name: admission.title });
     await expect(open).toBeEnabled();
     await expect(file(page).getByRole("listitem").filter({ hasText: admission.title })).toContainText("New");
     const before = await read(page);
     await open.press("Enter");
-    await expect(page.getByRole("button", { name: "Close document" })).toBeFocused();
+    await expect(open).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(open).toBeFocused();
     await expect(file(page).getByRole("listitem").filter({ hasText: admission.title }).getByText("New", { exact: true })).toHaveCount(0);
@@ -121,9 +121,9 @@ test("each interviewee can see a document once, with a reason on hover and keybo
   await start(page);
   await play(page, "C-nora-E1", 11);
   await page.reload();
-  const open = file(page).getByRole("button", { name: "Open Incident summary" });
+  const open = file(page).getByRole("button", { name: "Incident summary" });
   await open.click();
-  const reader = page.getByRole("dialog", { name: "Incident summary" });
+  const reader = page.getByRole("region", { name: "Incident summary", exact: true });
   const present = reader.getByRole("button", { name: /Present to Nora Reed/ });
   const hint = reader.getByRole("tooltip");
   await expect(present).toBeDisabled();
@@ -131,7 +131,7 @@ test("each interviewee can see a document once, with a reason on hover and keybo
     await present.hover();
     await expect(hint).toHaveText("Already presented to Nora Reed.");
     await expect(hint).toBeVisible();
-    await reader.getByRole("heading").hover();
+    await open.hover();
   }
   await present.focus();
   await expect(present).toBeFocused();
@@ -157,52 +157,40 @@ test("each interviewee can see a document once, with a reason on hover and keybo
   await expect(present).toBeDisabled();
 });
 
-test("compare beside testimony or choose from a quoted line, change document and cancel without spending", async ({ page, player, isMobile }) => {
+test("evidence titles expand in place and presentation requires confirmation for the selected witness", async ({ page, player, isMobile }) => {
   expect(player.username).toBeTruthy();
   await start(page);
+  const docs = file(page);
+  await expect(docs.getByText(/present it to/)).toHaveCount(0);
   await play(page, "N-Q1", 11);
   const before = await read(page);
-  const entry = before.state.transcript[0];
-  const choose = page.getByRole("button", { name: "Choose a document" });
-  const open = file(page).getByRole("button", { name: "Open Incident summary" });
-  const origin = isMobile ? choose : open;
-  await origin.scrollIntoViewIfNeeded();
-  await origin.focus();
-  const scroll = await page.evaluate(() => scrollY);
-  await origin.press("Enter");
-  if (isMobile) {
-    const picker = page.getByRole("dialog", { name: "Choose a document" });
-    await expect(picker).toContainText("Nora Reed");
-    await expect(picker).not.toContainText(/Line \d+/);
-    await expect(picker).toContainText(entry.answer);
-    await expect(picker.getByRole("button", { name: /Present to/ })).toHaveCount(0);
-    await picker.getByRole("button", { name: "Open Incident summary" }).press("Enter");
-  } else {
-    await expect(choose).toHaveCount(0);
-    const sheet = await page.getByRole("article").boundingBox();
-    const reader = await page.getByRole("dialog", { name: "Incident summary" }).boundingBox();
-    expect(reader!.x).toBeGreaterThanOrEqual(sheet!.x + sheet!.width);
-    expect(await page.getByRole("dialog", { name: "Incident summary" }).evaluate(el => el.matches(":modal"))).toBe(false);
-  }
-  await page.getByRole("button", { name: "Change document" }).press("Enter");
-  const picker = page.getByRole("dialog", { name: "Choose a document" });
-  await picker.getByRole("button", { name: "Open Appointment note" }).press("Enter");
-  const present = page.getByRole("button", { name: "Present to Nora Reed · 1 turn" });
-  await present.press("Enter");
+  await expect(docs.getByText("Open a document to read it or present it to Nora Reed.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^(Choose a document|Change document|Open(?: |$))/ })).toHaveCount(0);
+  const first = docs.getByRole("button", { name: "Incident summary", exact: true });
+  const second = docs.getByRole("button", { name: "Appointment note", exact: true });
+  await expect(first).toHaveAttribute("aria-expanded", "false");
+  if (isMobile) await first.tap();
+  else await first.press("Enter");
+  await expect(docs.getByRole("region", { name: "Incident summary" })).toBeVisible();
+  if (isMobile) await second.tap();
+  else await second.press("Space");
+  await expect(second).toHaveAttribute("aria-expanded", "true");
+  await expect(first).toHaveAttribute("aria-expanded", "false");
+  await expect(docs.getByRole("region", { name: "Incident summary" })).toHaveCount(0);
+  await expect(docs.getByRole("region", { name: "Appointment note" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Change document" })).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const present = docs.getByRole("button", { name: "Present to Nora Reed · 1 turn" });
+  await present.click();
   const confirm = page.getByRole("dialog", { name: "Present this document?" });
-  await expect(confirm).toContainText("for 1 turn");
-  await confirm.getByRole("button", { name: "Cancel" }).press("Enter");
+  await expect(confirm).toContainText("Present Appointment note to Nora Reed for 1 turn");
+  await confirm.getByRole("button", { name: "Cancel" }).click();
   await expect(present).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(origin).toBeFocused();
-  expect(await page.evaluate(() => scrollY)).toBe(scroll);
+  await second.press("Enter");
+  await expect(second).toHaveAttribute("aria-expanded", "false");
+  await select(page, "june");
+  await expect(docs.getByText("Open a document to read it or present it to June Park.")).toBeVisible();
   expect(await read(page)).toEqual(before);
-  if (isMobile) {
-    await choose.press("Enter");
-    await page.setViewportSize({ width: 1100, height: 800 });
-    await page.getByRole("button", { name: "Return to testimony" }).press("Enter");
-    await expect(page.locator("#answer-nora-2")).toBeFocused();
-  }
 });
 
 test("an exhausted interview keeps the saved presentation free and disables a new one", async ({ page, player, baseURL }) => {
@@ -231,12 +219,12 @@ test("an exhausted interview keeps the saved presentation free and disables a ne
   const before = await read(page);
   expect(before.state.turns).toBe(0);
   await page.goto("/interview");
-  const open = file(page).getByRole("button", { name: "Open Appointment note" });
+  const open = file(page).getByRole("button", { name: "Appointment note" });
   await expect(open).toBeEnabled();
   await open.press("Enter");
   await expect(page.getByRole("button", { name: "Present to Nora Reed · 1 turn" })).toBeDisabled();
   await page.keyboard.press("Escape");
-  await file(page).getByRole("button", { name: "Open Incident summary" }).press("Enter");
+  await file(page).getByRole("button", { name: "Incident summary" }).press("Enter");
   await page.getByRole("button", { name: "Read previous response free" }).press("Enter");
   await expect(page.locator("#answer-nora-2")).toBeFocused();
   expect(await read(page)).toEqual(before);
