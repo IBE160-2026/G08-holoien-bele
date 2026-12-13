@@ -9,8 +9,8 @@ export type ProgressAction =
   | { type: "open" | "enter-register" | "restart" | "replay" }
   | { type: "select-witness"; witnessId: WitnessId }
   | { type: "read-evidence"; evidenceId: EvidenceId }
-  | { type: "ask"; witnessId: WitnessId; questionId: string }
-  | { type: "confront"; witnessId: WitnessId; evidenceId: EvidenceId }
+  | { type: "ask"; witnessId: WitnessId; questionId: string; readEvidenceIds?: EvidenceId[] }
+  | { type: "confront"; witnessId: WitnessId; evidenceId: EvidenceId; readEvidenceIds?: EvidenceId[] }
   | { type: "accuse"; witnessId: WitnessId; evidenceIds: EvidenceId[] };
 
 export interface ProgressCommand {
@@ -47,7 +47,11 @@ export interface ActiveView {
   briefing: string;
   turns: number;
   selectedWitnessId: WitnessId | null;
-  witnesses: { id: WitnessId; name: string; role: string }[];
+  witnesses: {
+    id: WitnessId; name: string; role: string;
+    questions: ActiveView["questions"];
+    presentations: Record<EvidenceId, EvidenceCard["presentation"]>;
+  }[];
   questions: { id: string; prompt: string; cost: 0 | 1 }[];
   evidence: EvidenceCard[];
   transcript: Testimony[];

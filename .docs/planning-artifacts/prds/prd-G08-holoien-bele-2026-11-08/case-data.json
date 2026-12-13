@@ -1,6 +1,6 @@
 {
   "case_id": "the-last-invoice",
-  "version": "1.2",
+  "version": "1.3",
   "status": "approved",
   "title": "The North Quay File",
   "language": "English",
@@ -10,7 +10,7 @@
     "Business partner, accountant and building caretaker are the three interviewable characters.",
     "Two initial supporting evidence items; four discovered items including all three key items."
   ],
-  "approval_boundary": "The user explicitly approved this complete case as drafted, including the admission-based ending, on 2026-11-08. This freezes the authored facts, dialogue, conditions and hint table for implementation. Changes require a recorded scope/content revision and renewed validation.",
+  "approval_boundary": "The user explicitly approved this complete case as drafted, including the admission-based ending, on 2026-11-08. This freezes the authored facts, dialogue, conditions and hint table for implementation. Changes require a recorded scope/content revision and renewed validation. Version 1.3 incorporates the team's approved revision to evidence presentations.",
   "culprit_id": "nora",
   "initial_evidence": [
     "E1",
@@ -32,7 +32,7 @@
     "Elias was in the records archive from 18:55 until 19:12, verified by the archive entry/exit recording. He had incorrectly claimed a GBP 300 personal expense, but did not murder Martin.",
     "June remained at the lobby desk until going to the office at 19:10. She holds an emergency key but did not use it during the murder interval and did not murder Martin.",
     "The payment report documents GBP 18,000 diverted to a supplier controlled by Nora, using her sole payment authorization. The GBP 300 expense issue is separate and must not be described as the GBP 18,000 diversion.",
-    "Nora gives the recorded admission only after the player has collected the landing record and payment report and has confronted her with the landing record. No hidden trust score, exact wording puzzle or extra prerequisite exists."
+    "Nora gives the recorded admission when the player has presented both the landing record and the supplier payment report to her. Either record can be presented first."
   ],
   "characters": [
     {
@@ -148,7 +148,7 @@
       "title": "Recorded admission",
       "initial": false,
       "author_kind": "key",
-      "source": "Nora, C-nora-E4-admission",
+      "source": "Nora, C-nora-E3-admission or C-nora-E4-admission",
       "text": "Nora's recorded statement: \"You have the record of my return and the payments. Martin had found the money I diverted and said he would expose me at the review. During our argument I struck him with the desk paperweight. I acted alone and left at 19:08. That is my statement.\""
     },
     {
@@ -559,6 +559,23 @@
       "evidence_id": "E3",
       "responses": [
         {
+          "id": "C-nora-E3-admission",
+          "requires_all": [
+            "E3",
+            "E4",
+            "nora_payments_presented"
+          ],
+          "text": "You have the record of my return and the payments. Martin had found the money I diverted and said he would expose me at the review. During our argument I struck him with the desk paperweight. I acted alone and left at 19:08. That is my statement.",
+          "grant_evidence": [
+            "E5"
+          ],
+          "set_flags": [
+            "nora_return_admitted",
+            "nora_confessed"
+          ],
+          "author_truth_note": "Truthful admission, corroborated by E3/E4; creates text evidence E5."
+        },
+        {
           "id": "C-nora-E3-return",
           "requires_all": [
             "E3"
@@ -589,7 +606,8 @@
             "E5"
           ],
           "set_flags": [
-            "nora_confessed"
+            "nora_confessed",
+            "nora_payments_presented"
           ],
           "author_truth_note": "Truthful admission, corroborated by E3/E4; creates text evidence E5."
         },
@@ -600,8 +618,10 @@
           ],
           "text": "I authorized those transfers as loans. Martin and I disagreed over the paperwork. A payment report does not tell you what happened in his office after I left.",
           "grant_evidence": [],
-          "set_flags": [],
-          "author_truth_note": "False loan explanation and misleading departure claim. No evidence or milestone is granted."
+          "set_flags": [
+            "nora_payments_presented"
+          ],
+          "author_truth_note": "False loan explanation and misleading departure claim."
         }
       ]
     },
@@ -866,6 +886,11 @@
       "meaning": "Nora confronted with landing record and admits return"
     },
     {
+      "id": "M-present-payments",
+      "token": "nora_payments_presented",
+      "meaning": "Nora has seen the supplier payment report"
+    },
+    {
       "id": "M-admission",
       "token": "nora_confessed",
       "meaning": "Corroborated admission obtained; E5 collected in the same action"
@@ -936,13 +961,14 @@
     }
   ],
   "solution_text": "Nora Reed killed Martin Hale. She claimed she never returned after 18:50, but the landing and intercom record places her alone with him while he was alive at 19:04, before she left at 19:08 and June found him at 19:10. The supplier payment report explains why she wanted the review stopped: Martin had found GBP 18,000 diverted through her authorizations. Confronted with her return and the payment report, Nora admitted striking Martin with the desk paperweight and leaving at 19:08. The required proof set is the landing/intercom record, supplier payment report and corroborated recorded admission. The appointment note and incident summary establish context; the archive record supports Elias's account. Elias's separate GBP 300 expense mistake and June's emergency key do not make either the murderer.",
-  "approved_on": "2026-12-03",
+  "approved_on": "2026-12-13",
   "approved_design_choices": [
     "Approved finale: the advanced confrontation yields an explicit corroborated admission. The introductory challenge is exposing the false account and assembling proof, rather than concealing the culprit until the verdict.",
     "Approved routes: an expert can prove the case in four charged actions; the example investigation takes nine. Twelve is a ceiling, not a minimum.",
     "Approved evidence split: two initial supporting cards and four discoveries, including all three required proof items. Other dialogue remains in the transcript rather than creating additional evidence cards.",
     "The user approved the complete case as drafted, including names, culprit, timeline, exact dialogue, graph, hint table and admission-based ending, on 2026-11-08. Any revision requires a recorded approval and revalidation.",
     "On 2026-12-03 the user approved the neutral Ordrett evidence-card wording for players. Version 1.1 adopts that copy.",
-    "On 2026-12-03 the user selected Readback as the game title and The North Quay File as the case title. Version 1.2 records the title change."
+    "On 2026-12-03 the user selected Readback as the game title and The North Quay File as the case title. Version 1.2 records the title change.",
+    "On 2026-12-13 the team approved one presentation per document and interviewee. Showing Nora the landing record and supplier payment report in either order earns the recorded admission on the second presentation."
   ]
 }

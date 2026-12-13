@@ -146,6 +146,12 @@ html:has(.game-bar) { scroll-padding-top: 5rem; }
 .line-picker { display: none; }
 .reader-actions { display: grid; gap: .6rem; margin-top: .75rem; }
 .reader-actions .primary-action { margin: 0; }
+.used-presentation .primary-action { width: 100%; color: #555; background: #e6e6e6; border-color: #aaa; cursor: not-allowed; }
+.used-presentation [role="tooltip"] { display: none; margin-top: .35rem; }
+.used-presentation:hover [role="tooltip"], .used-presentation:focus-within [role="tooltip"] { display: block; }
+@media (hover: none) {
+  .used-presentation [role="tooltip"] { display: block; }
+}
 .document-reader blockquote { margin: 1rem 0; padding-left: .75rem; border-left: .2rem solid #888; }
 @media (min-width: 761px) {
   .register-layout .document-file:has(.document-reader[open]) { position: sticky; top: 5rem; max-height: calc(100dvh - 6rem); overflow: auto; }

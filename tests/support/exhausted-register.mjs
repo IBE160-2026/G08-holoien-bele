@@ -1,4 +1,4 @@
-// Spend the last turn unlocking a new payment response after recording the deflection.
+// Present the payments first, then earn the admission on the final turn with the landing record.
 export async function exhaustWithDeflection(act) {
   await act({ type: "enter-register" });
   const route = [

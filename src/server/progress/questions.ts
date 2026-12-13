@@ -51,26 +51,21 @@ function recordExchange(save: RegisterSave, answer: Response, prompt: Omit<Testi
   };
 }
 
-// Authored priority selects a response before considering its delivery history.
-// This keeps the most advanced eligible branch as the free replay target.
 function presentation(pairs: Confrontation[], save: RegisterSave, evidenceId: string) {
   if (!save.collected.includes(evidenceId)) return null;
+  const previous = save.transcript.findLast(entry =>
+    entry.witnessId === save.selectedWitnessId && entry.evidenceId === evidenceId);
+  if (previous) return { previous };
   const pair = pairs.find(entry => entry.character_id === save.selectedWitnessId && entry.evidence_id === evidenceId);
   const response = pair?.responses.find(branch => qualifies(save, branch.requires_all));
-  if (!response) return null;
-  const previous = save.transcript.find(entry => entry.responseId === response.id);
-  return { response, previous };
+  return response ? { response } : null;
 }
 
 export function presentationTerms(pairs: Confrontation[], save: RegisterSave, evidenceId: string) {
   const offer = presentation(pairs, save, evidenceId);
   if (!offer) return undefined;
   if (offer.previous) return { cost: 0 as const, previousLine: offer.previous.line };
-  // A new branch still costs a turn. At exhaustion, link to the saved
-  // exchange independently so reading it never invokes that branch.
-  const historical = save.turns === 0 && save.transcript.findLast(entry =>
-    entry.witnessId === save.selectedWitnessId && entry.evidenceId === evidenceId);
-  return historical ? { cost: 1 as const, previousLine: historical.line } : { cost: 1 as const };
+  return { cost: 1 as const };
 }
 
 export function confront(data: CaseData, save: RegisterSave, witnessId: unknown, evidenceId: unknown): RegisterSave | null {
