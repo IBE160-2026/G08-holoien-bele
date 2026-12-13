@@ -35,4 +35,16 @@ All three Open labels occupied one line at each of the eight widths listed above
 
 ### Open items
 
-None for [issue #53](https://github.com/IBE160-2026/G08-holoien-bele/issues/53). The game still acknowledges each save before the next action, as agreed for this PR.
+None for [issue #53](https://github.com/IBE160-2026/G08-holoien-bele/issues/53).
+
+## 2026-12-13 kl. 18:48 — NorskNoobing
+
+### Task and plan
+
+Daniel and Jakob requested a relevance check of the three open documentation PRs and authorized merge commits after both checks pass. The driver compared each diff with main and checked the public links and issue status.
+
+### Result
+
+The December 9 measurement above included writes on witness switches. [PR #57](https://github.com/IBE160-2026/G08-holoien-bele/pull/57) subsequently made those switches local. The 105 ms figure documents the effect of moving the functions to Stockholm on the version tested.
+
+[PR #51](https://github.com/IBE160-2026/G08-holoien-bele/pull/51) preserves the pre-release traffic checks. [PR #52](https://github.com/IBE160-2026/G08-holoien-bele/pull/52) adds the playable URL to the README and documents the first production release. Both the homepage and readiness route returned HTTP 200 during this review. [PR #55](https://github.com/IBE160-2026/G08-holoien-bele/pull/55) preserves the live latency and wrapping measurements. Each PR carries its own final CI results and merge record.
