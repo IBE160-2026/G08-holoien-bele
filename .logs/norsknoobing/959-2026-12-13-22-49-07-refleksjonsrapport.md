@@ -71,3 +71,5 @@ I 5.2 svarte gruppen på malens spørsmål om åpenhet overfor brukerne. De fore
 I 5.3 beskrev gruppen hvordan de fikk øvd på promptformulering og planlegging, og fikk mindre trening i kodeforståelse. De fremhevet spørsmål om løsningsvalg og alternativer, særlig ved valg av teknologi i planleggingsfasen.
 
 I 5.4 beskrev gruppen hvordan KI etter deres syn kan gi utviklere mer tid til idémyldring og planlegging når de bruker mindre tid på å skrive kode selv.
+
+Gruppen utdypet hvorfor kodeforståelse og kjennskap til teknologi er viktig for nyutdannede. Det gjør det lettere å stille presise spørsmål om endringer og beskrive en mulig løsning for KI-en.
