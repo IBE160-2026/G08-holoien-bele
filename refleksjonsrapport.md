@@ -123,6 +123,10 @@ Selv om KI blir bedre til å skrive kode, mener vi at utviklerne bør lede idém
 
 ### 7.1 Viktigste lærdommer
 
+1. **Avklare målet før vi ber KI bygge.** Spørsmålene i BMAD fikk oss til å ta stilling til valg vi hadde oversett. Da kunne vi beskrive hva vi ønsket før Codex begynte å implementere.
+2. **Prøve produktet selv.** Da vi byttet vitne midt i et avhør, kjente vi hvor mye en kort pause kunne forstyrre spillet. Det var den opplevelsen som fikk oss til å spørre hvorfor spillet lagret akkurat da.
+3. **Forstå nok av teknologien til å stille gode spørsmål.** Litt innsikt i hvordan en funksjon er bygd opp, gjør det lettere å forklare hva vi vil endre, spørre hvorfor Codex foreslår en bestemt løsning og vurdere et alternativ.
+
 ### 7.2 Hva ville vi gjort annerledes?
 
 ### 7.3 Anbefalinger
