@@ -43,7 +43,7 @@ I avhøret med Nora oppdaget vi at vi kunne legge fram betalingsrapporten og der
 
 ### 3.2 Samarbeidsutfordringer
 
-<!-- Hvilke deler av samarbeidet krevde mest av dere? -->
+Vi var enige om hva slags spill vi ville ende opp med, og det var ingen valg vi var sterkt uenige om. Vi kunne likevel ha ulike tanker om hvordan en del av spillet burde fungere. Begge var åpne for innspill. Når vi så flere muligheter, kunne vi bruke Codex til å drøfte hva som talte for og imot dem. Da hadde vi et felles utgangspunkt for å velge: Hvilken løsning passet best til spillet vi ville lage?
 
 ### 3.3 KI-spesifikke utfordringer
 
