@@ -57,3 +57,5 @@ Gruppen fremhevet oppfølgingsspørsmål og forslag i punkt 4.1. Punkt 2.3 forkl
 Gruppen utdypet punkt 4.1 med designkonseptene. Å se forslagene gjorde det lettere å beskrive ønsket design. Spørsmålene hjalp også gruppen å oppdage oversette valg og holde oversikt over rekkefølgen på oppgavene.
 
 I punkt 4.2 beskrev gruppen hvordan de valgte blant gode forslag, tok opp egne ideer og ba om avklaring eller endringer når de var skeptiske til planen.
+
+I punkt 4.3 vurderte gruppen hva de selv kunne ha fått til uten KI, hvordan BMAD påvirket planleggingen og hvorfor et tilsvarende sluttprodukt ville krevd flere arbeidstimer.
