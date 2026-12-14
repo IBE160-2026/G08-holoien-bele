@@ -59,6 +59,8 @@ Vi satte også pris på spørsmålene underveis i planleggingen. Noen gjorde oss
 
 ### 4.2 Begrensninger og ulemper
 
+Codex kom ofte med flere forslag vi syntes var gode. Da valgte vi gjerne det vi mente passet best til spillet. Noen ganger hadde vi selv en annen idé, og da tok vi den opp. Andre ganger var det noe i planen vi stusset på. Da ba vi Codex forklare forslaget nærmere eller endre planen før vi gikk videre.
+
 ### 4.3 Sammenligning med og uten KI
 
 ### 4.4 Samlet vurdering
