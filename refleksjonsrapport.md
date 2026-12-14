@@ -69,6 +69,8 @@ Det kan hende vi hadde rukket å lage det samme spillet innen fristen. Da tror v
 
 ### 4.4 Samlet vurdering
 
+For oss var planleggingen den viktigste delen av prosjektet. Det var da vi bestemte hva vi faktisk ville at Codex skulle lage. Målet måtte være tydelig, og vi måtte beskrive de valgene som hadde betydning for spillet. Hvis vi lot et slikt valg stå åpent, overlot vi til Codex å tolke hva vi mente. Spørsmålene i BMAD hjalp oss å formulere et mål vi begge var enige om. Derfor ville vi brukt BMAD eller et lignende rammeverk fra starten av i et nytt utviklingsprosjekt.
+
 ## 5. Etiske implikasjoner
 
 ### 5.1 Ansvar og eierskap
