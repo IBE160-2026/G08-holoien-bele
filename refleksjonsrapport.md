@@ -19,7 +19,7 @@ Vi utviklet Readback, et etterforskningsspill der spilleren skal oppklare saken 
 
 ### 2.2 Arbeidsmetodikk
 
-Vi jobbet sammen over Discord med skjermdeling. Vi diskuterte prosjektvalg og formulerte instrukser til KI-verktøyene sammen. Mesteparten av arbeidet gikk gjennom Daniels abonnement, som hadde høyere bruksgrense. Det forklarer hvorfor flere økter ble loggført på hans konto. Vi brukte GitHub Issues til å følge oppgaver og feil, og pull requests til å samle endringen, begrunnelsen og testresultatene. [Felles arbeidsregister](https://github.com/IBE160-2026/G08-holoien-bele/blob/main/.docs/team-work.md)
+<!-- Skriv avsnittet etter første fellessamtale. Be Daniel og Jakob beskrive en økt de begge husker, hvem som gjorde hva, og hvordan de brukte svaret fra KI-en. Arbeidsregisteret kan brukes til å sjekke detaljer: https://github.com/IBE160-2026/G08-holoien-bele/blob/main/.docs/team-work.md -->
 
 ### 2.3 Teknologi og verktøy
 
@@ -31,15 +31,13 @@ Vi bygde brukergrensesnittet med React og skrev applikasjonen i TypeScript med N
 
 **Utvikling og utprøving.** Vi delte leveransen i 14 utviklingsoppgaver fordelt på fire epics. Etter at spillet kunne spilles fra start til slutt, fulgte vi opp med seks blinde og seks styrte agentøkter. Alle seks blinde agenter pekte ut Nora. Fem bygde en sak som holdt til domfellelse. Den sjette valgte et dokument som ga en annen person alibi, og manglet Noras innrømmelse. Vi gjennomførte også tre spilltester med personer utenfor gruppen. [Resultater fra spilltestene](https://github.com/IBE160-2026/G08-holoien-bele/blob/main/.docs/implementation-artifacts/agent-playtests-20.md)
 
-<!-- Utvid med fasene fra første idé til manuell sluttest, konkrete prompter, hva dere vurderte selv og hva dere endret etter hvert. -->
+<!-- Avsnittene over er eksempler fra prosjekthistorikken. Gruppen velger selv hvilke hendelser som beskriver hver fase. Spør for hver fase hva dere brukte KI til, og hva dere gjorde med et konkret svar. -->
 
 ## 3. Utfordringer og løsninger
 
 ### 3.1 Tekniske utfordringer
 
-Da vi prøvde den publiserte versjonen, ble spillet stående på «Saving progress» etter gjentatte knappetrykk. En lagring tok omtrent to sekunder på Vercel, mot elleve millisekunder lokalt. Vi tok tak i både ventetiden og hvilke handlinger som burde utløse lagring. Å bytte vitne skulle være gratis, og vi ba om at spillet lagret når en handling kostet en tur. [Arbeidet med ventetid](https://github.com/IBE160-2026/G08-holoien-bele/pull/54) · [Endring av når spillet lagrer](https://github.com/IBE160-2026/G08-holoien-bele/pull/57)
-
-En blind spilltest avdekket senere en følge av å utsette lagringen. I gjennomgangen etter anklagen kunne spilleren se «New» på et dokument som allerede var lest. Vi fikk gjenskapt feilen ved å åpne et dokument og gå direkte til anklagen. Løsningen var å ta med opplysningen om leste dokumenter når anklagen ble lagret. Vi prøvde dette med to dokumenter, slik at vi også kunne kontrollere at det uåpnede dokumentet fremdeles var merket som nytt. [Feilen, rettelsen og testresultatet](https://github.com/IBE160-2026/G08-holoien-bele/issues/64)
+<!-- Mulig hendelse fra loggen: KI-en målte to sekunder per lagring på Vercel og elleve millisekunder lokalt. I samtalen spurte gruppen også hvorfor spilleren måtte vente på lagring ved hvert knappetrykk. Hvis dere velger dette eksemplet, hva opplevde dere at KI-en først forsto av problemet, og hva måtte dere selv forklare? Kilder: https://github.com/IBE160-2026/G08-holoien-bele/pull/54 og https://github.com/IBE160-2026/G08-holoien-bele/pull/57 -->
 
 ### 3.2 Samarbeidsutfordringer
 
@@ -102,4 +100,4 @@ En blind spilltest avdekket senere en følge av å utsette lagringen. I gjennomg
 - [Prosjektets GitHub-repo](https://github.com/IBE160-2026/G08-holoien-bele)
 - [Manuell utprøving av den lokale versjonen](https://github.com/IBE160-2026/G08-holoien-bele/pull/70)
 
-<!-- Før levering: Oppgi omtrentlig ordantall. Malen angir 3 000–5 000 ord avhengig av gruppestørrelse og prosjektets kompleksitet. -->
+<!-- Oppgi faktisk ordantall før levering. Følg opp erfaringene gruppen har valgt å ta med, i tråd med presiseringen fra siste forelesning. -->
