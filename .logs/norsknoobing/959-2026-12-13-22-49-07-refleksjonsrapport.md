@@ -81,3 +81,5 @@ I punkt 6.1 beskrev gruppen hvorfor det ville vært vanskelig å finne en framti
 I punkt 6.2 beskrev gruppen hvordan de vurderte foreslåtte implementasjoner og ga konkrete tilbakemeldinger på grensesnittet etter egen spilltesting. Knappeteksten i dokumentlisten er et eksempel fra PR #54.
 
 I 6.3 forklarte gruppen hvorfor utviklerne bør styre idémyldring, planlegging og brukeropplevelse, mens KI kan foreslå løsninger og hjelpe dem å gjennomføre ideen.
+
+Gruppen bekreftet de tre lærdommene i 7.1: avklare målet før implementering, prøve produktet selv og forstå nok av teknologien til å vurdere KI-ens forslag.
