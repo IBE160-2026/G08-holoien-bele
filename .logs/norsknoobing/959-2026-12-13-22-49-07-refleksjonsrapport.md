@@ -83,3 +83,5 @@ I punkt 6.2 beskrev gruppen hvordan de vurderte foreslåtte implementasjoner og 
 I 6.3 forklarte gruppen hvorfor utviklerne bør styre idémyldring, planlegging og brukeropplevelse, mens KI kan foreslå løsninger og hjelpe dem å gjennomføre ideen.
 
 Gruppen bekreftet de tre lærdommene i 7.1: avklare målet før implementering, prøve produktet selv og forstå nok av teknologien til å vurdere KI-ens forslag.
+
+I 7.2 forklarte gruppen at de ville avgrenset prosjektet til avhør uten KI under kjøring fra første dag. Lærerens tilbakemelding og åpne tolkningsspørsmål i planen lå bak valget.
