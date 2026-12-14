@@ -45,3 +45,5 @@ Punkt 2.1 bygger nå på gruppas beskrivelse av Jakobs spillidé, det tidlige fo
 Gruppen beskrev sin vanlige arbeidsmåte. Punkt 2.2 gjengir hvordan Daniel og Jakob diskuterte valgene i BMAD over Discord og skrev promptene sammen. Punkt 2.4 følger deres beskrivelse fra brief og designutprøving til implementering og nye spilltester. Neste tema er hvilke KI-verktøy gruppen faktisk brukte i de ulike fasene.
 
 Gruppen bekreftet at den brukte Codex gjennom hele prosjektet. Dette er ført inn i punkt 2.3.
+
+I punkt 3.1 valgte gruppen to eksempler fra egen utprøving. Vitnebyttet på Vercel viste hvorfor de måtte presisere hvilke handlinger som skulle lagres. I Noras avhør forklarte de hvorfor opptaket brøt alibiet hennes i begge dokumentrekkefølgene. Neste fellespunkt er samarbeidserfaringene i 3.2.
