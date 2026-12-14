@@ -59,3 +59,5 @@ Gruppen utdypet punkt 4.1 med designkonseptene. Å se forslagene gjorde det lett
 I punkt 4.2 beskrev gruppen hvordan de valgte blant gode forslag, tok opp egne ideer og ba om avklaring eller endringer når de var skeptiske til planen.
 
 I punkt 4.3 vurderte gruppen hva de selv kunne ha fått til uten KI, hvordan BMAD påvirket planleggingen og hvorfor et tilsvarende sluttprodukt ville krevd flere arbeidstimer.
+
+I punkt 4.4 fremhevet gruppen detaljert planlegging og et tydelig mål som sin viktigste lærdom. De ville brukt BMAD eller et lignende rammeverk i et nytt prosjekt.
