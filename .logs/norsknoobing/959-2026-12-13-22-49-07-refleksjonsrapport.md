@@ -51,3 +51,5 @@ I punkt 3.1 valgte gruppen to eksempler fra egen utprøving. Vitnebyttet på Ver
 Punkt 3.2 bygger på gruppas forklaring om felles spillvisjon, åpenhet for innspill og bruk av Codex til å veie ulike forslag før de tok en beslutning sammen.
 
 Gruppen presiserte at den ønsket både raskere lagring og færre avbrudd. Punkt 3.1 gjengir begge hensynene. I 3.3 forklarer gruppen hvordan planleggingen ga grunnlag for å la Codex implementere og deretter prøve resultatet selv.
+
+Gruppen fremhevet oppfølgingsspørsmål og forslag i punkt 4.1. Punkt 2.3 forklarer verktøyvalget med eksisterende abonnementer og gruppas vurdering av nytten de fikk for prisen. Gruppen prøvde ingen andre KI-verktøy i prosjektet.
