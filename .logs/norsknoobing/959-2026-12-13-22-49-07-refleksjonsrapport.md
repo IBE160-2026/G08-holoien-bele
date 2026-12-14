@@ -61,3 +61,5 @@ I punkt 4.2 beskrev gruppen hvordan de valgte blant gode forslag, tok opp egne i
 I punkt 4.3 vurderte gruppen hva de selv kunne ha fått til uten KI, hvordan BMAD påvirket planleggingen og hvorfor et tilsvarende sluttprodukt ville krevd flere arbeidstimer.
 
 I punkt 4.4 fremhevet gruppen detaljert planlegging og et tydelig mål som sin viktigste lærdom. De ville brukt BMAD eller et lignende rammeverk i et nytt prosjekt.
+
+I punkt 5.1 beskrev gruppen sitt ansvar for spillet den leverer. Å gjenoppta en lagring etter utlogging er gruppens eksempel på egen kontroll. Den dokumenterte feilen med leste dokumenter viser hva agenttestene bidro med.
