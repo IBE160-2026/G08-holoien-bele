@@ -55,3 +55,5 @@ Gruppen presiserte at den ønsket både raskere lagring og færre avbrudd. Punkt
 Gruppen fremhevet oppfølgingsspørsmål og forslag i punkt 4.1. Punkt 2.3 forklarer verktøyvalget med eksisterende abonnementer og gruppas vurdering av nytten de fikk for prisen. Gruppen prøvde ingen andre KI-verktøy i prosjektet.
 
 Gruppen utdypet punkt 4.1 med designkonseptene. Å se forslagene gjorde det lettere å beskrive ønsket design. Spørsmålene hjalp også gruppen å oppdage oversette valg og holde oversikt over rekkefølgen på oppgavene.
+
+I punkt 4.2 beskrev gruppen hvordan de valgte blant gode forslag, tok opp egne ideer og ba om avklaring eller endringer når de var skeptiske til planen.
