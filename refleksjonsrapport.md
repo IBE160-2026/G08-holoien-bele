@@ -109,6 +109,8 @@ Med ekte spillere ville vi gitt Codex et eget testmiljø med testdata. Da kunne 
 
 ### 6.1 Kodekvalitet og vedlikehold
 
+Hvis vi åpnet Readback igjen om et halvt år og fant en feil, ville det vært vanskelig å rette den på egen hånd. Vi kjenner spillet godt nok til å beskrive hva som skjer og hva vi forventet, men vi ville vært usikre på hvor i koden vi skulle begynne å lete. Med Codex kunne vi tatt utgangspunkt i det vi så som spillere. Vi tror Codex da raskt ville funnet den delen av koden som forklarer feilen, og hjulpet oss å rette den. Det er særlig den veien fra «dette skjer i spillet» til «her ligger feilen» som gjør at vi tror denne arbeidsmåten vil gjøre vedlikeholdet lettere for oss.
+
 ### 6.2 Standarder og beste praksis
 
 ### 6.3 Fremtidig utvikling
