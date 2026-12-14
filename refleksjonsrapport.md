@@ -63,6 +63,10 @@ Codex kom ofte med flere forslag vi syntes var gode. Da valgte vi gjerne det vi 
 
 ### 4.3 Sammenligning med og uten KI
 
+Uten KI tror vi at vi kunne kommet et godt stykke med Readback. Vi ville brukt mer tid på å finne informasjon på egen hånd, og enda mer på å lære oss programmeringen og teknologiene vi trengte for å bygge spillet. Vi er også usikre på om planen vår hadde blitt like gjennomarbeidet. BMAD guidet oss fra start til slutt og hjalp oss å se hvilke valg vi måtte ta underveis.
+
+Det kan hende vi hadde rukket å lage det samme spillet innen fristen. Da tror vi begge måtte ha lagt ned mange flere arbeidstimer enn vi gjorde. For oss var KI derfor avgjørende både for hvordan vi planla prosjektet, og for hvor mye vi rakk å bygge på den tiden vi brukte.
+
 ### 4.4 Samlet vurdering
 
 ## 5. Etiske implikasjoner
