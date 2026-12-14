@@ -19,7 +19,7 @@ Etter tilbakemeldingen fra læreren kom vi fram til at fritekst og svar generert
 
 ### 2.2 Arbeidsmetodikk
 
-<!-- Skriv avsnittet etter første fellessamtale. Be Daniel og Jakob beskrive en økt de begge husker, hvem som gjorde hva, og hvordan de brukte svaret fra KI-en. Arbeidsregisteret kan brukes til å sjekke detaljer: https://github.com/IBE160-2026/G08-holoien-bele/blob/main/.docs/team-work.md -->
+De fleste oppgavene vi selv jobbet med, handlet om å planlegge spillet. Vi satt i samtale på Discord, delte skjerm og formulerte promptene sammen. Ofte brukte vi den veiledede prosessen i BMAD. Da stilte KI-en oss spørsmål om valg vi måtte ta. Vi diskuterte hva vi ville, og ble enige om hva vi skulle svare før vi gikk videre. Det var slik vi tok beslutningene gjennom prosjektet. Selve implementeringen ba vi KI-en om å gjøre.
 
 ### 2.3 Teknologi og verktøy
 
@@ -27,11 +27,9 @@ Vi bygde brukergrensesnittet med React og skrev applikasjonen i TypeScript med N
 
 ### 2.4 Utviklingsfaser
 
-**Planlegging.** Vi beskrev spillideen i et produktnotat og konkretiserte kravene i en PRD. Et spørsmål var om spilleren skulle velge sak på en egen skjerm. Vi hadde bare én ferdig sak. Vi valgte derfor å la spilleren gå rett til saken og dokumenterte når en valgskjerm ville vært nyttig. [Beslutningen om saksvalg](https://github.com/IBE160-2026/G08-holoien-bele/pull/32)
+**Planlegging.** Vi gikk først gjennom prosjektbeskrivelsen (briefen), deretter kravdokumentet (PRD-en) og til slutt hvordan spillet skulle se ut og fungere for spilleren. Allerede mens vi jobbet med grensesnittet, fikk vi KI-en til å lage spilltester. Vi prøvde ut designet og sendte tilbake punkter vi ville endre. Da vi var ferdige med planleggingen, ba vi KI-en bruke dokumentene til å dele opp prosjektet i fire større deler (*epics*) med til sammen 14 utviklingsoppgaver (*stories*).
 
-**Utvikling og utprøving.** Vi delte leveransen i 14 utviklingsoppgaver fordelt på fire epics. Etter at spillet kunne spilles fra start til slutt, fulgte vi opp med seks blinde og seks styrte agentøkter. Alle seks blinde agenter pekte ut Nora. Fem bygde en sak som holdt til domfellelse. Den sjette valgte et dokument som ga en annen person alibi, og manglet Noras innrømmelse. Vi gjennomførte også tre spilltester med personer utenfor gruppen. [Resultater fra spilltestene](https://github.com/IBE160-2026/G08-holoien-bele/blob/main/.docs/implementation-artifacts/agent-playtests-20.md)
-
-<!-- Avsnittene over er eksempler fra prosjekthistorikken. Gruppen velger selv hvilke hendelser som beskriver hver fase. Spør for hver fase hva dere brukte KI til, og hva dere gjorde med et konkret svar. -->
+**Utvikling og utprøving.** Med oppgavene på plass brukte vi goal-kommandoen til å be KI-en bygge spillet. Da vi kunne spille det selv, fikk vi en ny runde med utprøving. Vi spilte, skrev ned det vi ville endre, og prøvde på nytt etter at KI-en hadde gjort endringene. Slik jobbet vi oss fram til et spill vi var fornøyde med, og som lignet det vi hadde sett for oss. Vi fikk også spillet prøvd i seks blinde og seks styrte agentøkter, og av tre personer utenfor gruppen. [Resultater fra spilltestene](https://github.com/IBE160-2026/G08-holoien-bele/blob/main/.docs/implementation-artifacts/agent-playtests-20.md)
 
 ## 3. Utfordringer og løsninger
 
