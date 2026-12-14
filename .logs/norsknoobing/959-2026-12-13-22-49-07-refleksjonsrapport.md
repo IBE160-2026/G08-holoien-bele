@@ -79,3 +79,5 @@ I punkt 5.5 beskrev gruppen situasjonen da Codex la inn testdata i Supabase, hvi
 I punkt 6.1 beskrev gruppen hvorfor det ville vært vanskelig å finne en framtidig feil manuelt, og hvordan de forventer å kunne bruke Codex til å finne og rette den ut fra det de observerer i spillet.
 
 I punkt 6.2 beskrev gruppen hvordan de vurderte foreslåtte implementasjoner og ga konkrete tilbakemeldinger på grensesnittet etter egen spilltesting. Knappeteksten i dokumentlisten er et eksempel fra PR #54.
+
+I 6.3 forklarte gruppen hvorfor utviklerne bør styre idémyldring, planlegging og brukeropplevelse, mens KI kan foreslå løsninger og hjelpe dem å gjennomføre ideen.
