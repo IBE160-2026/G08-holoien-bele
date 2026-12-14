@@ -95,6 +95,8 @@ Når det gjelder teknologi og verktøy, ville vi helst tatt den diskusjonen alle
 
 ### 5.4 Arbeidsmarkedet
 
+Ut fra erfaringen vår med Readback tror vi utviklere som bruker KI, vil bruke mindre av arbeidsdagen på å skrive kode selv. Det kan gi teamet mer tid til å diskutere ideer og planlegge hva de vil bygge.
+
 ### 5.5 Datasikkerhet og personvern
 
 ## 6. Teknologiske implikasjoner
