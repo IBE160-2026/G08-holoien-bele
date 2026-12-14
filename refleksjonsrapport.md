@@ -13,9 +13,9 @@
 
 ### 2.1 Oversikt over prosjektet
 
-Vi utviklet Readback, et etterforskningsspill der spilleren skal oppklare saken *The North Quay File*. Spilleren avhører vitner, leser dokumenter og velger hvilke opplysninger et vitne skal konfronteres med. En spiller kan peke ut riktig person og likevel få en mislykket etterforskning hvis bevisene ikke holder. Det gir spørsmålene i avhøret en konkret funksjon: Spilleren trenger opplysninger som kan begrunne den endelige anklagen.
+Vi var først litt innom «AI CV & Job Application Assistant», et av prosjektforslagene fra læreren. Vi fant ganske fort ut at vi hadde mer lyst til å lage noe vi hadde funnet på selv. Jakob foreslo et etterforskningsspill der spilleren kunne avhøre ulike personer. Vi så for oss at spilleren skulle skrive sine egne spørsmål, og at KI skulle svare underveis i rollen som den som ble avhørt. Det hørtes ut som noe KI kunne være god på.
 
-<!-- Hva var utgangspunktet deres, og hvordan fant dere fram til akkurat denne spillideen? -->
+Etter tilbakemeldingen fra læreren kom vi fram til at fritekst og svar generert underveis ble for ambisiøst. Hvordan skulle vi teste et avhør hvis det samme spørsmålet kunne gi et annet svar neste gang? Vi måtte også kunne stole på at hver person holdt seg til det de visste på det tidspunktet i saken. Ett svar som røpet for mye, kunne ødelegge det spilleren selv skulle finne ut. I Readback endte vi derfor med forhåndsskrevne spørsmål og svar. Spilleren velger hvem som skal avhøres, og hvilke dokumenter de vil legge fram. Målet er å kunne bruke det som kommer fram i avhørene og dokumentene, til å bevise hvem som står bak.
 
 ### 2.2 Arbeidsmetodikk
 
