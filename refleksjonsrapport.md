@@ -75,6 +75,10 @@ For oss var planleggingen den viktigste delen av prosjektet. Det var da vi beste
 
 ### 5.1 Ansvar og eierskap
 
+Hvis en spiller hadde mistet framgangen sin, hadde det vært vårt ansvar. Codex skrev koden, men det er vi som leverer spillet. For å kunne stole på lagringen måtte vi kunne prøve den som spillere. Vi kunne for eksempel spille noen turer, logge ut og sjekke om vi fikk fortsette akkurat der vi slapp da vi logget inn igjen.
+
+KI-agenter kjørte også tekniske tester og spilte gjennom saken. Det ga oss flere anledninger til å oppdage feil. Én av agentene fant for eksempel at et dokument den hadde lest, dukket opp som nytt igjen etter anklagen. Slike tester gjorde oss tryggere på spillet vi leverte. [Resultater fra spilltestene](https://github.com/IBE160-2026/G08-holoien-bele/blob/main/.docs/implementation-artifacts/agent-playtests-20.md)
+
 ### 5.2 Transparens
 
 ### 5.3 Påvirkning på læring og kompetanse
