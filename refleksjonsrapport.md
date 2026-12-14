@@ -97,6 +97,8 @@ Når det gjelder teknologi og verktøy, ville vi helst tatt den diskusjonen alle
 
 Ut fra erfaringen vår med Readback tror vi utviklere som bruker KI, vil bruke mindre av arbeidsdagen på å skrive kode selv. Det kan gi teamet mer tid til å diskutere ideer og planlegge hva de vil bygge.
 
+Vi tror en nyutdannet utvikler fortsatt trenger en grunnleggende forståelse av kode. Når vi skjønner litt av hvordan en funksjon er bygd opp, er det lettere å stille presise spørsmål om det vi vil endre. Det hjelper også å vite i grove trekk hva ulike teknologier kan brukes til. Da kan vi forklare KI-en hva vi vil oppnå, og gi den en pekepinn om hvordan vi ser for oss å løse oppgaven.
+
 ### 5.5 Datasikkerhet og personvern
 
 ## 6. Teknologiske implikasjoner
