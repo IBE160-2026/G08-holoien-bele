@@ -67,3 +67,5 @@ I punkt 5.1 beskrev gruppen sitt ansvar for spillet den leverer. Å gjenoppta en
 Gruppen utdypet 5.1 med egen spillidé, bruk av etablerte biblioteker og hva de selv tenkte om treningsdata og muligheten for å gjenkjenne kopiert kode.
 
 I 5.2 svarte gruppen på malens spørsmål om åpenhet overfor brukerne. De foreslo å kreditere verktøyet på GitHub og beskrive bidragene i README-filen. Skjult KI-bruk kan etter deres syn svekke brukernes tillit.
+
+I 5.3 beskrev gruppen hvordan de fikk øvd på promptformulering og planlegging, og fikk mindre trening i kodeforståelse. De fremhevet spørsmål om løsningsvalg og alternativer, særlig ved valg av teknologi i planleggingsfasen.
