@@ -117,6 +117,8 @@ Når Codex foreslo hvordan en funksjon skulle bygges, vurderte vi om løsningen 
 
 ### 6.3 Fremtidig utvikling
 
+Selv om KI blir bedre til å skrive kode, mener vi at utviklerne bør lede idémyldringen og planleggingen. Det er de som må bestemme hva de vil bygge, og hvordan det skal fungere for brukeren. KI kan foreslå løsninger og hjelpe til med å gjennomføre ideen. I Readback var det vi som visste hvordan vi ville at et avhør skulle oppleves. Først da vi selv satt i spillerens rolle, kunne vi avgjøre om det Codex hadde bygd, fungerte slik vi hadde sett for oss.
+
 ## 7. Konklusjon og læring
 
 ### 7.1 Viktigste lærdommer
