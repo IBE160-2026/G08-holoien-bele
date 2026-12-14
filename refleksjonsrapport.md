@@ -1,13 +1,12 @@
 # Refleksjonsrapport – Programmering med KI
 
-*Arbeidsutkast. De faglige vurderingene og de individuelle refleksjonene fylles ut etter samtaler med Daniel og Jakob.*
-
 ## 1. Gruppeinformasjon
 
 **Gruppe:** G08 – Skarmory
+
 **Gruppemedlemmer:** Daniel Holøien og Jakob Saleh Bele
 
-<!-- Før levering: Fyll inn dato og ønsket student-ID eller student-e-post i innleveringskopien. -->
+**Dato:** 14.12.2026
 
 ## 2. Utviklingsprosessen
 
@@ -139,15 +138,23 @@ Vi ville anbefalt neste gruppe å bruke BMAD eller et lignende rammeverk før de
 
 **Daniel Holøien**
 
-<!-- Fylles ut med Daniels egne erfaringer. -->
+Da vi startet, ante jeg ikke hvor vi skulle begynne, eller hvordan vi skulle komme oss fra en spillidé til noe som faktisk kunne spilles. Forelesningene ga meg oversikt over stegene, og med den veiledede prosessen i BMAD fikk jeg prøve dem på vårt eget prosjekt. Det er særlig den måten å planlegge på jeg vil ta med meg videre. Neste gang vil jeg også bruke BMAD eller et lignende rammeverk til å få fram valgene jeg må ta før jeg ber KI-en om å bygge noe.
+
+Fra før er jeg vant til at KI-en ofte gir meg rett så fort jeg stiller et kritisk spørsmål. Noen ganger har jeg selv kunnet foreslå en bedre måte å løse oppgaven på. Denne gangen opplevde jeg flere ganger at Codex holdt fast ved forslaget sitt og kunne forklare hvorfor. Jeg husker særlig diskusjonen om API-et. I arkitekturmaterialet hadde vi sett et oppsett med Python og FastAPI. Codex foreslo å la Next.js håndtere HTTP-kallene direkte, slik at vi slapp å sette opp en egen Python-tjeneste. Da jeg utfordret det valget, fikk jeg en begrunnelse jeg syntes var god. Det gjorde diskusjonen mer nyttig for meg enn om Codex bare hadde sagt seg enig med meg.
+
+Det jeg savnet mest, var å jobbe parallelt med en annen utvikler. Vi brukte egne greiner og pull requests, og hadde regler for hvordan endringer skulle flettes inn. Likevel satt vi som oftest med den samme endringen på én skjerm over Discord. Jeg skulle gjerne ha prøvd å utvikle hver vår del samtidig og løse en flettekonflikt når endringene møttes. Det er en situasjon jeg har lyst til å ha erfaring med før jeg møter den i en jobb.
 
 **Jakob Saleh Bele**
 
-<!-- Fylles ut med Jakobs egne erfaringer. -->
+Jeg husker best første gang vi leste gjennom historien. Ideen til spillet var min, og nå ville vi se om fortellingen faktisk hang på greip når vi spilte den. Under gjennomspillingen oppdaget vi noen åpenbare feil. Likevel satt jeg igjen med mer tro på ideen enn før. Det å få prøve den som spiller gjorde meg sikrere på at den hadde potensial.
+
+Det var uvant for meg å jobbe sammen med noen i GitHub. I starten strakk ikke abonnementet mitt til for det vi ville gjøre, så vi gikk over til å jobbe fra Daniels konto med skjermdeling. Da gikk arbeidet raskere. Samtidig hadde jeg håpet å få jobbe mer parallelt og bruke mer tid på å forstå koden selv. Nå har jeg en bedre idé om hvordan vi kunne delt opp arbeidet i et større prosjekt, slik at vi faktisk kunne jobbet med hver vår del.
+
+I neste prosjekt vil jeg gi meg selv mer tid til å utforske ideen før jeg sier meg fornøyd og går videre til koding. Hadde jeg hatt bedre tid med Readback, ville jeg brukt mer av den på å utdype selve spillideen.
 
 ## 8. Vedlegg
 
 - [Prosjektets GitHub-repo](https://github.com/IBE160-2026/G08-holoien-bele)
 - [Manuell utprøving av den lokale versjonen](https://github.com/IBE160-2026/G08-holoien-bele/pull/70)
 
-<!-- Oppgi faktisk ordantall før levering. Følg opp erfaringene gruppen har valgt å ta med, i tråd med presiseringen fra siste forelesning. -->
+**Ordantall:** Ca. 2 860 ord i hovedteksten.
