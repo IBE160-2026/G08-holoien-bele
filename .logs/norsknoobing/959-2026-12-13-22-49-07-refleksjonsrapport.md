@@ -65,3 +65,5 @@ I punkt 4.4 fremhevet gruppen detaljert planlegging og et tydelig mål som sin v
 I punkt 5.1 beskrev gruppen sitt ansvar for spillet den leverer. Å gjenoppta en lagring etter utlogging er gruppens eksempel på egen kontroll. Den dokumenterte feilen med leste dokumenter viser hva agenttestene bidro med.
 
 Gruppen utdypet 5.1 med egen spillidé, bruk av etablerte biblioteker og hva de selv tenkte om treningsdata og muligheten for å gjenkjenne kopiert kode.
+
+I 5.2 svarte gruppen på malens spørsmål om åpenhet overfor brukerne. De foreslo å kreditere verktøyet på GitHub og beskrive bidragene i README-filen. Skjult KI-bruk kan etter deres syn svekke brukernes tillit.
