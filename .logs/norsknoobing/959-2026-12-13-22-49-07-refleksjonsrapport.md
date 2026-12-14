@@ -87,3 +87,7 @@ Gruppen bekreftet de tre lærdommene i 7.1: avklare målet før implementering, 
 I 7.2 forklarte gruppen at de ville avgrenset prosjektet til avhør uten KI under kjøring fra første dag. Lærerens tilbakemelding og åpne tolkningsspørsmål i planen lå bak valget.
 
 I 7.3 anbefalte gruppen å bruke BMAD eller tilsvarende for å bli enige om spillidé og realistisk omfang før implementering. Fellesintervjuet er gjennomført. Daniel og Jakob får samme spørsmål til 7.4 og kan svare uavhengig av hverandre.
+
+### Individuelle refleksjoner og gjennomlesing
+
+Daniel og Jakob leverte hvert sitt svar på fire spørsmål. Rapporten gjengir begge i jeg-form i punkt 7.4. Daniels eksempel på API-valget er kontrollert mot teknologioversikten og beslutningen om HTTP-endepunkter i Next.js. Jakobs avsnitt bygger på hans beskrivelse av den første gjennomspillingen, arbeidet på delt skjerm og ønsket om mer tid til idéutvikling. Rapporten er datert 14. desember og har omtrent 2 860 ord i hovedteksten. Før levering leser begge gjennom sin egen tekst og fyller inn student-ID eller student-e-post i innleveringskopien. [Utkast-PR #71](https://github.com/IBE160-2026/G08-holoien-bele/pull/71)
