@@ -129,6 +129,8 @@ Selv om KI blir bedre til å skrive kode, mener vi at utviklerne bør lede idém
 
 ### 7.2 Hva ville vi gjort annerledes?
 
+Hvis vi startet på nytt, ville vi fra første dag planlagt for forhåndsskrevne avhør. I starten holdt vi muligheten åpen for at en språkmodell kunne svare spilleren underveis, for eksempel via OpenRouter. Etter tilbakemeldingen fra læreren så vi hvor mye av planen modellen måtte tolke selv. Vi kunne beskrive hva et vitne visste, men det var vanskelig å forutse hva vitnet ville røpe hvis spilleren stilte spørsmålet på en annen måte. Hadde vi tatt det valget tidligere, kunne vi brukt planleggingstiden på selve avhørene og på hvilke bevis spilleren trengte for å komme videre.
+
 ### 7.3 Anbefalinger
 
 ### 7.4 Personlig refleksjon (individuelt)
