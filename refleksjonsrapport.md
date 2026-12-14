@@ -53,7 +53,9 @@ Vi hadde tatt de fleste beslutningene i planleggingsfasen. Slik læreren hadde a
 
 ### 4.1 Fordeler med KI-assistanse
 
-Vi satte særlig pris på oppfølgingsspørsmålene og forslagene fra Codex. Når vi satt sammen på Discord og fikk et spørsmål om hvordan spillet skulle fungere, hadde vi noe konkret å diskutere før vi svarte. Vi tror andre verktøy, som Claude, kunne hjulpet oss på samme måte. Det har vi ikke prøvd selv.
+Da vi ba Codex lage designkonsepter for nettsiden, fikk vi se flere forslag. Codex spurte hvilket som passet best, eller om vi så for oss noe annet. Vi hadde allerede en idé om hvordan vi ville at spillet skulle se ut, men det var først da vi så forslagene ved siden av hverandre at vi klarte å sette bedre ord på den.
+
+Vi satte også pris på spørsmålene underveis i planleggingen. Noen gjorde oss oppmerksomme på valg vi hadde oversett. Andre hjalp oss å holde oversikt over hva vi fortsatt skulle gjøre, og i hvilken rekkefølge. Vi tror andre verktøy, som Claude, kunne hjulpet oss på samme måte. Det har vi ikke prøvd selv.
 
 ### 4.2 Begrensninger og ulemper
 
