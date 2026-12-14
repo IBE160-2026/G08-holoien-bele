@@ -133,6 +133,8 @@ Hvis vi startet på nytt, ville vi fra første dag planlagt for forhåndsskrevne
 
 ### 7.3 Anbefalinger
 
+Vi ville anbefalt neste gruppe å bruke BMAD eller et lignende rammeverk før de ber KI begynne å kode. Sett dere ned sammen og bli enige om hva spilleren skal kunne gjøre, og hva dere realistisk rekker å lage. Da kan dere beskrive de viktigste valgene i planen, så KI-en slipper å gjette på hva dere mente når den skal bygge spillet.
+
 ### 7.4 Personlig refleksjon (individuelt)
 
 **Daniel Holøien**
