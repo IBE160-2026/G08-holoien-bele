@@ -43,3 +43,5 @@ Punkt 2.1 bygger nå på gruppas beskrivelse av Jakobs spillidé, det tidlige fo
 ### Fellessvar om arbeidsmåte og utviklingsfaser
 
 Gruppen beskrev sin vanlige arbeidsmåte. Punkt 2.2 gjengir hvordan Daniel og Jakob diskuterte valgene i BMAD over Discord og skrev promptene sammen. Punkt 2.4 følger deres beskrivelse fra brief og designutprøving til implementering og nye spilltester. Neste tema er hvilke KI-verktøy gruppen faktisk brukte i de ulike fasene.
+
+Gruppen bekreftet at den brukte Codex gjennom hele prosjektet. Dette er ført inn i punkt 2.3.
