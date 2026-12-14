@@ -101,6 +101,10 @@ Vi tror en nyutdannet utvikler fortsatt trenger en grunnleggende forståelse av 
 
 ### 5.5 Datasikkerhet og personvern
 
+Da vi lot Codex legge inn testdata i Supabase, hadde ingen spillere registrert seg ennå. Databasen inneholdt derfor ingen opplysninger om faktiske spillere på det tidspunktet. Det sensitive i oppsettet vårt var tilgangsnøklene til Vercel og Supabase.
+
+Med ekte spillere ville vi gitt Codex et eget testmiljø med testdata. Da kunne vi fortsatt ha prøvd endringer i spillet uten å gi verktøyet tilgang til spillernes kontoer og lagrede framgang i produksjonsdatabasen.
+
 ## 6. Teknologiske implikasjoner
 
 ### 6.1 Kodekvalitet og vedlikehold
