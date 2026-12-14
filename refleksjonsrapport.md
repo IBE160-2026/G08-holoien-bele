@@ -113,6 +113,8 @@ Hvis vi åpnet Readback igjen om et halvt år og fant en feil, ville det vært v
 
 ### 6.2 Standarder og beste praksis
 
+Når Codex foreslo hvordan en funksjon skulle bygges, vurderte vi om løsningen passet til det vi ville oppnå. Hvis vi var i tvil, ba vi om en forklaring eller et annet forslag. For grensesnittet fikk vi de mest konkrete innspillene våre da vi spilte selv. I dokumentlisten så vi for eksempel at teksten på en «Open»-knapp ble delt over to linjer. Da kunne vi forklare nøyaktig hva vi ønsket: Hele ordet skulle få plass på knappen, og lange dokumenttitler kunne brytes mellom ordene. [Endringen i dokumentlisten](https://github.com/IBE160-2026/G08-holoien-bele/pull/54)
+
 ### 6.3 Fremtidig utvikling
 
 ## 7. Konklusjon og læring
