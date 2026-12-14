@@ -37,7 +37,7 @@ Vi bygde brukergrensesnittet med React og skrev applikasjonen i TypeScript med N
 
 ### 3.1 Tekniske utfordringer
 
-Vi merket problemet med lagringen først da vi spilte på Vercel. Vi kunne sitte midt i et avhør, bytte vitne og måtte vente nesten to sekunder før vi fikk gjøre noe mer. Codex undersøkte hvordan lagringen kunne gå raskere. For oss var det selve vitnebyttet som gjorde problemet tydelig. Vi hadde jo ikke brukt en tur ennå. Vi måtte forklare hvilken regel vi ønsket: Spilleren skulle kunne bytte vitne fritt, og spillet skulle lagre etter en handling som kostet en tur. [Endringen i når spillet lagrer](https://github.com/IBE160-2026/G08-holoien-bele/pull/57)
+Vi merket problemet med lagringen først da vi spilte på Vercel. Vi kunne sitte midt i et avhør, bytte vitne og måtte vente nesten to sekunder før vi fikk gjøre noe mer. Vi ville at hver lagring skulle gå raskere. Samtidig hadde vi jo ikke brukt en tur bare ved å bytte vitne. Derfor ba vi også om at spillet først skulle lagre når vi gjorde noe som kostet en tur. Begge endringene gjorde spillet bedre å spille. Vi kunne bytte vitne med en gang, og etter handlingene som faktisk skulle lagres, ble pausen kortere. [Raskere lagring](https://github.com/IBE160-2026/G08-holoien-bele/pull/54) · [Endringen i når spillet lagrer](https://github.com/IBE160-2026/G08-holoien-bele/pull/57)
 
 I avhøret med Nora oppdaget vi at vi kunne legge fram betalingsrapporten og deretter «Landing and intercom record» uten å få en tilståelse. Da måtte vi vise henne betalingsrapporten en gang til, selv om hun allerede hadde sett den. For oss var det opptaket som brøt alibiet hennes. Det viste at hun hadde kommet tilbake, uansett når vi hadde vist henne betalingsrapporten. Derfor ba vi Codex endre regelen slik at Nora tilsto når hun hadde sett begge dokumentene, uansett hvilket vi la fram først. [Endringen i Noras avhør](https://github.com/IBE160-2026/G08-holoien-bele/issues/58)
 
@@ -47,7 +47,7 @@ Vi var enige om hva slags spill vi ville ende opp med, og det var ingen valg vi 
 
 ### 3.3 KI-spesifikke utfordringer
 
-<!-- Velg en faktisk misforståelse. Hva ba dere om, hva kom tilbake, og hvordan oppdaget dere forskjellen? -->
+Vi hadde tatt de fleste beslutningene i planleggingsfasen. Slik læreren hadde anbefalt, stolte vi på at Codex kunne bruke planen til å implementere det vi hadde beskrevet. For oss fungerte det greit å prøve spillet først og presisere etterpå. Da vi selv satt og ventet midt i et avhør, var det lett å forklare både hvilken pause vi ville bli kvitt, og når det ga mening at spillet lagret.
 
 ## 4. Kritisk vurdering av KIs påvirkning
 
