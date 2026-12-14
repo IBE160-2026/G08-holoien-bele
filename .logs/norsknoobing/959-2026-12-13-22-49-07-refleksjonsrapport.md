@@ -35,3 +35,7 @@ I `2a5fa72` ble arbeidsfordeling og opplevelser med KI gjort til åpne spørsmå
 ### Åpne punkter
 
 Gjennomføre fellessamtalen og de individuelle refleksjonene. [Sak #21](https://github.com/IBE160-2026/G08-holoien-bele/issues/21)
+
+### Første fellessvar om prosjektideen
+
+Punkt 2.1 bygger nå på gruppas beskrivelse av Jakobs spillidé, det tidlige forslaget om fritekstavhør og avgrensningen etter lærerens tilbakemelding. Tittelen på det alternative CV-prosjektet ble kontrollert på side 1 i lærerens prosjektforslag. Neste fellesspørsmål gjelder arbeidsfordeling og bruk av KI i punkt 2.2.
