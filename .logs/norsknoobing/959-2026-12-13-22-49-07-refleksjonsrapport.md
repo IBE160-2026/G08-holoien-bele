@@ -17,3 +17,21 @@ Kontrollerte at den importerte malen hadde samme SHA-256-kontrollsum som den ned
 ### Åpne punkter
 
 Samle begge deltakernes erfaringer, skrive videre, lese gjennom sammen og levere rapporten som Markdown i WISEflow. [Refleksjonssak #21](https://github.com/IBE160-2026/G08-holoien-bele/issues/21)
+
+## 2026-12-14 kl. 13:12 — NorskNoobing
+
+### Oppgave
+
+Gå gjennom hele malen med utgangspunkt i lærerens presisering om personlige erfaringer. Punkt 2.2 var ett eksempel fra forelesningen.
+
+### Plan
+
+Begynn med spillideen i 2.1 og gå gjennom fellespunktene sammen. Ta vare på individuelle spørsmål underveis. Etter fellesdelen kan Daniel og Jakob svare hver for seg samtidig.
+
+### Resultat
+
+I `2a5fa72` ble arbeidsfordeling og opplevelser med KI gjort til åpne spørsmål i utkastet. Git-historikken gir mulige eksempler til samtalen. Gruppen velger hvilke erfaringer som skal utdypes.
+
+### Åpne punkter
+
+Gjennomføre fellessamtalen og de individuelle refleksjonene. [Sak #21](https://github.com/IBE160-2026/G08-holoien-bele/issues/21)
