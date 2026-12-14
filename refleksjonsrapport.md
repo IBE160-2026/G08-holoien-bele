@@ -79,6 +79,10 @@ Hvis en spiller hadde mistet framgangen sin, hadde det vært vårt ansvar. Codex
 
 KI-agenter kjørte også tekniske tester og spilte gjennom saken. Det ga oss flere anledninger til å oppdage feil. Én av agentene fant for eksempel at et dokument den hadde lest, dukket opp som nytt igjen etter anklagen. Slike tester gjorde oss tryggere på spillet vi leverte. [Resultater fra spilltestene](https://github.com/IBE160-2026/G08-holoien-bele/blob/main/.docs/implementation-artifacts/agent-playtests-20.md)
 
+Spillideen var vår egen, og vi ga aldri Codex et eksisterende spill som forbilde. Vi utviklet saken og spillinnholdet til Readback sammen med Codex. Til deler av applikasjonen brukte vi biblioteker andre har skrevet. For oss var det naturlig å bygge på verktøy som allerede er testet og i bruk av mange.
+
+Vi tenkte lite på opphavsretten til koden som kan ha inngått i treningen av Codex. Vi så det ikke som vår oppgave i prosjektet å undersøke modellens treningsgrunnlag. Vi syntes også det ville vært vanskelig å påvise at generert kode var kopiert, med mindre vi kunne sammenligne et større kodestykke med en konkret kilde.
+
 ### 5.2 Transparens
 
 ### 5.3 Påvirkning på læring og kompetanse
