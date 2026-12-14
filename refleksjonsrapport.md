@@ -37,7 +37,9 @@ Vi bygde brukergrensesnittet med React og skrev applikasjonen i TypeScript med N
 
 ### 3.1 Tekniske utfordringer
 
-<!-- Mulig hendelse fra loggen: KI-en målte to sekunder per lagring på Vercel og elleve millisekunder lokalt. I samtalen spurte gruppen også hvorfor spilleren måtte vente på lagring ved hvert knappetrykk. Hvis dere velger dette eksemplet, hva opplevde dere at KI-en først forsto av problemet, og hva måtte dere selv forklare? Kilder: https://github.com/IBE160-2026/G08-holoien-bele/pull/54 og https://github.com/IBE160-2026/G08-holoien-bele/pull/57 -->
+Vi merket problemet med lagringen først da vi spilte på Vercel. Vi kunne sitte midt i et avhør, bytte vitne og måtte vente nesten to sekunder før vi fikk gjøre noe mer. Codex undersøkte hvordan lagringen kunne gå raskere. For oss var det selve vitnebyttet som gjorde problemet tydelig. Vi hadde jo ikke brukt en tur ennå. Vi måtte forklare hvilken regel vi ønsket: Spilleren skulle kunne bytte vitne fritt, og spillet skulle lagre etter en handling som kostet en tur. [Endringen i når spillet lagrer](https://github.com/IBE160-2026/G08-holoien-bele/pull/57)
+
+I avhøret med Nora oppdaget vi at vi kunne legge fram betalingsrapporten og deretter «Landing and intercom record» uten å få en tilståelse. Da måtte vi vise henne betalingsrapporten en gang til, selv om hun allerede hadde sett den. For oss var det opptaket som brøt alibiet hennes. Det viste at hun hadde kommet tilbake, uansett når vi hadde vist henne betalingsrapporten. Derfor ba vi Codex endre regelen slik at Nora tilsto når hun hadde sett begge dokumentene, uansett hvilket vi la fram først. [Endringen i Noras avhør](https://github.com/IBE160-2026/G08-holoien-bele/issues/58)
 
 ### 3.2 Samarbeidsutfordringer
 
