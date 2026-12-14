@@ -39,3 +39,7 @@ Gjennomføre fellessamtalen og de individuelle refleksjonene. [Sak #21](https://
 ### Første fellessvar om prosjektideen
 
 Punkt 2.1 bygger nå på gruppas beskrivelse av Jakobs spillidé, det tidlige forslaget om fritekstavhør og avgrensningen etter lærerens tilbakemelding. Tittelen på det alternative CV-prosjektet ble kontrollert på side 1 i lærerens prosjektforslag. Neste fellesspørsmål gjelder arbeidsfordeling og bruk av KI i punkt 2.2.
+
+### Fellessvar om arbeidsmåte og utviklingsfaser
+
+Gruppen beskrev sin vanlige arbeidsmåte. Punkt 2.2 gjengir hvordan Daniel og Jakob diskuterte valgene i BMAD over Discord og skrev promptene sammen. Punkt 2.4 følger deres beskrivelse fra brief og designutprøving til implementering og nye spilltester. Neste tema er hvilke KI-verktøy gruppen faktisk brukte i de ulike fasene.
