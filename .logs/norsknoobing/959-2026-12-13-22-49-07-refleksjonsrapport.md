@@ -73,3 +73,5 @@ I 5.3 beskrev gruppen hvordan de fikk øvd på promptformulering og planlegging,
 I 5.4 beskrev gruppen hvordan KI etter deres syn kan gi utviklere mer tid til idémyldring og planlegging når de bruker mindre tid på å skrive kode selv.
 
 Gruppen utdypet hvorfor kodeforståelse og kjennskap til teknologi er viktig for nyutdannede. Det gjør det lettere å stille presise spørsmål om endringer og beskrive en mulig løsning for KI-en.
+
+I punkt 5.5 beskrev gruppen situasjonen da Codex la inn testdata i Supabase, hvilke tilganger som var sensitive, og hvorfor de ville brukt et eget testmiljø med ekte spillere i produksjon.
