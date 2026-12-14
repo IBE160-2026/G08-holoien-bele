@@ -85,3 +85,5 @@ I 6.3 forklarte gruppen hvorfor utviklerne bør styre idémyldring, planlegging 
 Gruppen bekreftet de tre lærdommene i 7.1: avklare målet før implementering, prøve produktet selv og forstå nok av teknologien til å vurdere KI-ens forslag.
 
 I 7.2 forklarte gruppen at de ville avgrenset prosjektet til avhør uten KI under kjøring fra første dag. Lærerens tilbakemelding og åpne tolkningsspørsmål i planen lå bak valget.
+
+I 7.3 anbefalte gruppen å bruke BMAD eller tilsvarende for å bli enige om spillidé og realistisk omfang før implementering. Fellesintervjuet er gjennomført. Daniel og Jakob får samme spørsmål til 7.4 og kan svare uavhengig av hverandre.
