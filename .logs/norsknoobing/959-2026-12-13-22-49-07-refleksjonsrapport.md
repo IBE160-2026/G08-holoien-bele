@@ -75,3 +75,5 @@ I 5.4 beskrev gruppen hvordan KI etter deres syn kan gi utviklere mer tid til id
 Gruppen utdypet hvorfor kodeforståelse og kjennskap til teknologi er viktig for nyutdannede. Det gjør det lettere å stille presise spørsmål om endringer og beskrive en mulig løsning for KI-en.
 
 I punkt 5.5 beskrev gruppen situasjonen da Codex la inn testdata i Supabase, hvilke tilganger som var sensitive, og hvorfor de ville brukt et eget testmiljø med ekte spillere i produksjon.
+
+I punkt 6.1 beskrev gruppen hvorfor det ville vært vanskelig å finne en framtidig feil manuelt, og hvordan de forventer å kunne bruke Codex til å finne og rette den ut fra det de observerer i spillet.
