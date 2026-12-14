@@ -49,3 +49,5 @@ Gruppen bekreftet at den brukte Codex gjennom hele prosjektet. Dette er ført in
 I punkt 3.1 valgte gruppen to eksempler fra egen utprøving. Vitnebyttet på Vercel viste hvorfor de måtte presisere hvilke handlinger som skulle lagres. I Noras avhør forklarte de hvorfor opptaket brøt alibiet hennes i begge dokumentrekkefølgene. Neste fellespunkt er samarbeidserfaringene i 3.2.
 
 Punkt 3.2 bygger på gruppas forklaring om felles spillvisjon, åpenhet for innspill og bruk av Codex til å veie ulike forslag før de tok en beslutning sammen.
+
+Gruppen presiserte at den ønsket både raskere lagring og færre avbrudd. Punkt 3.1 gjengir begge hensynene. I 3.3 forklarer gruppen hvordan planleggingen ga grunnlag for å la Codex implementere og deretter prøve resultatet selv.
