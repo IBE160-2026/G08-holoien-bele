@@ -85,6 +85,8 @@ Vi tenkte lite på opphavsretten til koden som kan ha inngått i treningen av Co
 
 ### 5.2 Transparens
 
+Vi mener at utviklere bør være åpne om hvordan de har brukt KI. I et offentlig prosjekt kan man for eksempel kreditere KI-verktøyet som bidragsyter på GitHub. I README-filen er det plass til å forklare hva verktøyet faktisk gjorde. For Readback kunne en slik beskrivelse fortalt at vi tok beslutningene om spillet sammen, og at vi brukte Codex til blant annet planlegging, implementering og testing. Hvis brukerne først senere oppdager at KI hadde en stor rolle, kan de føle seg lurt, særlig hvis de får inntrykk av at utviklerne bevisst holdt det skjult.
+
 ### 5.3 Påvirkning på læring og kompetanse
 
 ### 5.4 Arbeidsmarkedet
