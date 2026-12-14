@@ -89,6 +89,10 @@ Vi mener at utviklere bør være åpne om hvordan de har brukt KI. I et offentli
 
 ### 5.3 Påvirkning på læring og kompetanse
 
+Vi fikk mye trening i å planlegge og formulere prompter. Vi måtte finne ut hva vi ville lage og beskrive det presist nok til at Codex kunne bygge det. Vi fikk mindre trening i å lese og forstå selve koden. Etter hvert ble vi bedre kjent med prosjektet. Her mener vi det er viktig å stoppe opp og spørre hvorfor en oppgave er løst akkurat slik, og hvilke andre løsninger som kunne fungert.
+
+Når det gjelder teknologi og verktøy, ville vi helst tatt den diskusjonen allerede i planleggingsfasen. Hvis Codex foreslår et verktøy, kan vi be den forklare hva som gjør det egnet for spillet vårt, og hvilke alternativer vi har. Da får vi selv øvd på å vurdere valget før vi ber Codex gå videre med implementeringen.
+
 ### 5.4 Arbeidsmarkedet
 
 ### 5.5 Datasikkerhet og personvern
