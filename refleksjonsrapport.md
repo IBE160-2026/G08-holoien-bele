@@ -23,7 +23,7 @@ De fleste oppgavene vi selv jobbet med, handlet om å planlegge spillet. Vi satt
 
 ### 2.3 Teknologi og verktøy
 
-Vi brukte Codex gjennom hele prosjektet. Under planleggingen fulgte vi ofte BMAD i Codex. Senere brukte vi Codex til å implementere spillet og følge opp endringene vi ønsket etter spilltestene.
+Vi valgte Codex fordi vi begge allerede hadde abonnement og syntes vi fikk mye igjen for prisen. Under planleggingen fulgte vi ofte BMAD i Codex. Senere brukte vi Codex til å implementere spillet og følge opp endringene vi ønsket etter spilltestene.
 
 Vi bygde brukergrensesnittet med React og skrev applikasjonen i TypeScript med Next.js. PostgreSQL lagrer blant annet kontoer og spillprogresjon. Med Docker Compose kan en ny spiller starte applikasjonen og databasen lokalt uten skynøkler. Den publiserte versjonen kjører på Vercel med en separat database i Supabase. Playwright lot oss prøve de samme handlingene i nettleseren på ulike skjermstørrelser. [Oppsett og kjøreinstruksjoner](https://github.com/IBE160-2026/G08-holoien-bele#lokal-utvikling-og-evaluering)
 
@@ -52,6 +52,8 @@ Vi hadde tatt de fleste beslutningene i planleggingsfasen. Slik læreren hadde a
 ## 4. Kritisk vurdering av KIs påvirkning
 
 ### 4.1 Fordeler med KI-assistanse
+
+Vi satte særlig pris på oppfølgingsspørsmålene og forslagene fra Codex. Når vi satt sammen på Discord og fikk et spørsmål om hvordan spillet skulle fungere, hadde vi noe konkret å diskutere før vi svarte. Vi tror andre verktøy, som Claude, kunne hjulpet oss på samme måte. Det har vi ikke prøvd selv.
 
 ### 4.2 Begrensninger og ulemper
 
